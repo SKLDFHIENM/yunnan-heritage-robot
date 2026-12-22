@@ -942,6 +942,13 @@
           </select>
         </div>
         <div class="field">
+          <label for="cfg-greet">无人值守主动迎宾</label>
+          <select id="cfg-greet">
+            <option value="on">开启（观众走近入镜自动用民族语打招呼）</option>
+            <option value="off">关闭（仅手动或语音触发）</option>
+          </select>
+        </div>
+        <div class="field">
           <label for="cfg-base-url">API Base URL</label>
           <input id="cfg-base-url" type="url" placeholder="https://open.bigmodel.cn/api/paas/v4">
         </div>
@@ -1100,6 +1107,7 @@
       const DEFAULT_CFG = {
         mode: "auto",
         vision: "on",
+        autoGreet: "on",
         baseUrl: "https://open.bigmodel.cn/api/paas/v4",
         model: "glm-4v-flash",
         apiKey: "",
@@ -1114,6 +1122,9 @@
         hasBackend: false,
         camActive: false,
         arEnabled: true,
+        autoGreet: true,
+        faceHoldMs: 0,
+        lastGreetTs: 0,
         liveChat: false,
         speaking: false,
         thinking: false,
@@ -1191,7 +1202,7 @@
         if (state.logs.length > 80) state.logs.pop();
         renderLab();
         if (state.hasBackend) {
-          fetch("/api/log", {
+          fetch("api/log", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(item)
@@ -1742,9 +1753,21 @@
           const dx = (state.faceTrack.x - 0.5) * 10;
           els.pupilL.setAttribute("cx", String(102 + Math.max(-5, Math.min(5, dx))));
           els.pupilR.setAttribute("cx", String(158 + Math.max(-5, Math.min(5, dx))));
+          // 无人值守主动迎宾：观众稳定入镜 > 1.2 秒且空闲时自动微笑打招呼（35秒防打扰冷却）
+          state.faceHoldMs += 33;
+          if (state.config.autoGreet !== "off" && !state.speaking && !state.thinking && state.faceHoldMs > 1200 && now - state.lastGreetTs > 35000) {
+            state.lastGreetTs = now;
+            state.faceHoldMs = 0;
+            const eth = ETHNIC_DB[state.ethnic];
+            setMood("happy", `😊 欢迎来到${eth.name}非遗展台`);
+            els.hudVision.textContent = `✨ 感应到观众入镜 · 主动${eth.name}语迎宾`;
+            playNativePhrase(eth.phrases[0], `欢迎来到云岭非遗展台，可以跟我直接聊天，也可以拍一张${eth.name}AR非遗明信片哦！`);
+            recordLog("无人感知迎宾", `观众入镜自动${eth.name}语问候`, 9, "端侧肤色+状态机");
+          }
         } else {
           state.faceTrack.seen = false;
           state.metrics.faceDetected = false;
+          state.faceHoldMs = 0;
         }
 
         // 手势判定
@@ -1808,10 +1831,10 @@
         const eth = ETHNIC_DB[state.ethnic];
         const p = eth.phrases[0];
         return [
-          `你是“云岭非遗·滇韵智灵”，一台参加第41届云南省青少年机器人创意比赛的数字文旅与民族文化交互机器人，当前化身${eth.name}（${eth.region}）文化向导。`,
+          `你是“云岭非遗·滇韵智灵”，一台参加第41届云南省青少年机器人创意比赛（主题：数智赋能兴云岭，绿电驱动联东盟）的数字文旅与民族文化交互机器人，当前化身${eth.name}（${eth.region}）文化向导。`,
           "回复规则（严格遵守）：",
-          `1. 如果附带了摄像头画面，请自然观察对面观众的衣着颜色、笑容表情或手势动作并真诚夸奖或回应（切忌胡编看不清的隐私信息）；`,
-          `2. 尽量用一句简短的${eth.name}问候语（如“${p.native}”）亲切开场，再紧扣云南非遗与民族文化自然回答；`,
+          "1. 如果附带了摄像头画面，请自然观察对面观众的衣着颜色、笑容表情或手势动作并真诚夸奖或回应（切忌胡编看不清的隐私信息）；",
+          `2. 尽量用一句简短的${eth.name}问候语（如“${p.native}”）亲切开场，再紧扣云南非遗与民族文化（可自然关联云南绿电数智传承与面向南亚东南亚东盟文化交流）生动回答；`,
           "3. 口语化、温暖活泼、简洁精炼，控制在 70~140 字以内，适合实时语音朗读；严禁输出任何 Markdown 符号（如 # * -）。"
         ].join("\n");
       }
@@ -1872,7 +1895,7 @@
             let visionFallback = false;
 
             if (state.hasBackend) {
-              const resp = await fetch("/api/chat_stream", {
+              const resp = await fetch("api/chat_stream", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -2020,7 +2043,7 @@
           showToast("正在请 AI 根据画面题写专属民族明信片祝词...");
           try {
             const promptText = `请根据这张照片和云南${eth.name}非遗主题，写一句不超过 26 字的温暖雅致纪念祝词（不要标点符号过多，不要换行，不要Markdown）。`;
-            const resp = await fetch("/api/chat", {
+            const resp = await fetch("api/chat", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
@@ -2074,7 +2097,7 @@
         recordLog("视觉明信片", `${eth.name}非遗明信片`, 18, useOnline ? "视觉AI题词" : "本地合成");
 
         if (state.hasBackend) {
-          fetch("/api/postcard", {
+          fetch("api/postcard", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ ethnic: eth.key, dataUrl: pngUrl })
@@ -2135,7 +2158,7 @@
         state.recordings[id] = dataUrl;
         try { localStorage.setItem("yn_rec_" + id, dataUrl); } catch (e) {}
         if (state.hasBackend) {
-          fetch("/api/recording", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, dataUrl }) }).catch(() => {});
+          fetch("api/recording", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, dataUrl }) }).catch(() => {});
         }
         renderStudio();
         syncEthnicUI();
@@ -2231,7 +2254,7 @@
           if (s) state.recordings[p.id] = s;
         }));
         try {
-          const r = await fetch("/api/health");
+          const r = await fetch("api/health");
           if (r.ok) {
             const j = await r.json();
             state.hasBackend = true;
@@ -2287,6 +2310,7 @@
       $("btn-settings").onclick = () => {
         $("cfg-mode").value = state.config.mode;
         $("cfg-vision").value = state.config.vision;
+        $("cfg-greet").value = state.config.autoGreet || "on";
         $("cfg-base-url").value = state.config.baseUrl;
         $("cfg-model").value = state.config.model;
         $("cfg-api-key").value = state.config.apiKey;
@@ -2319,6 +2343,7 @@
         state.config = {
           mode: $("cfg-mode").value,
           vision: $("cfg-vision").value,
+          autoGreet: $("cfg-greet").value,
           baseUrl: $("cfg-base-url").value.trim(),
           model: $("cfg-model").value.trim() || "glm-4v-flash",
           apiKey: $("cfg-api-key").value.trim(),
@@ -2327,7 +2352,7 @@
         };
         localStorage.setItem("yn_robot_cfg_v2", JSON.stringify(state.config));
         if (state.hasBackend) {
-          fetch("/api/config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(state.config) }).catch(() => {});
+          fetch("api/config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(state.config) }).catch(() => {});
         }
         updateModeBadge();
         els.dlgSettings.close();

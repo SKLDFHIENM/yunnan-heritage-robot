@@ -53,7 +53,7 @@ def list_recordings():
     for fname in os.listdir(RECORDINGS_DIR):
         stem, ext = os.path.splitext(fname)
         if ext.lower() in {".webm", ".mp3", ".wav", ".ogg", ".m4a"} and SAFE_ID_RE.match(stem):
-            result[stem] = f"/recordings/{fname}"
+            result[stem] = f"recordings/{fname}"
     return result
 
 
@@ -309,7 +309,7 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
                 target = os.path.join(RECORDINGS_DIR, rec_id + ext)
                 with open(target, "wb") as f:
                     f.write(base64.b64decode(b64_part))
-                self._send_json(200, {"ok": True, "url": f"/recordings/{rec_id}{ext}"})
+                self._send_json(200, {"ok": True, "url": f"recordings/{rec_id}{ext}"})
             except Exception as exc:
                 self._send_json(500, {"ok": False, "error": str(exc)})
             return
@@ -332,7 +332,7 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
                 target = os.path.join(POSTCARDS_DIR, fname)
                 with open(target, "wb") as f:
                     f.write(base64.b64decode(b64_part))
-                self._send_json(200, {"ok": True, "url": f"/postcards/{fname}", "filename": fname})
+                self._send_json(200, {"ok": True, "url": f"postcards/{fname}", "filename": fname})
             except Exception as exc:
                 self._send_json(500, {"ok": False, "error": str(exc)})
             return
