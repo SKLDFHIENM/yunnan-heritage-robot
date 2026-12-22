@@ -1,0 +1,47 @@
+{
+  "bai_male": {
+    "head": "assets/costumes/bai_male_head.png",
+    "body": "assets/costumes/bai_male_body.png",
+    "headW": 294,
+    "headH": 332,
+    "bodyW": 540,
+    "bodyH": 325,
+    "archYRatio": 0.361
+  },
+  "bai_female": {
+    "head": "assets/costumes/bai_female_head.png",
+    "body": "assets/costumes/bai_female_body.png",
+    "headW": 308,
+    "headH": 369,
+    "bodyW": 466,
+    "bodyH": 307,
+    "archYRatio": 0.398
+  },
+  "yi": {
+    "head": "assets/costumes/yi_head.png",
+    "body": "assets/costumes/yi_body.png",
+    "headW": 308,
+    "headH": 369,
+    "bodyW": 466,
+    "bodyH": 307,
+    "archYRatio": 0.398
+  },
+  "dai": {
+    "head": "assets/costumes/dai_head.png",
+    "body": "assets/costumes/dai_body.png",
+    "headW": 294,
+    "headH": 332,
+    "bodyW": 540,
+    "bodyH": 325,
+    "archYRatio": 0.361
+  },
+  "naxi": {
+    "head": "assets/costumes/naxi_head.png",
+    "body": "assets/costumes/naxi_body.png",
+    "headW": 242,
+    "headH": 305,
+    "bodyW": 492,
+    "bodyH": 363,
+    "archYRatio": 0.397
+  }
+}

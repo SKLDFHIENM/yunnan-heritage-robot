@@ -197,6 +197,15 @@ def build_llm_request(base_url, api_key, model, messages, stream=False, max_toke
 
 
 class HeritageRobotHandler(SimpleHTTPRequestHandler):
+    extensions_map = {
+        **SimpleHTTPRequestHandler.extensions_map,
+        ".mjs": "application/javascript; charset=utf-8",
+        ".js": "application/javascript; charset=utf-8",
+        ".wasm": "application/wasm",
+        ".task": "application/octet-stream",
+        ".json": "application/json; charset=utf-8",
+    }
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=BASE_DIR, **kwargs)
 

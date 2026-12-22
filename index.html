@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>云岭非遗 · 滇韵智灵 v3.5 真人神经语音与写实民族盛装交互机器人</title>
+  <title>云岭非遗 · 滇韵智灵 v4.0 — Google MediaPipe 468点3D民族盛装AR交互机器人</title>
   <style>
     :root {
       --bg-page: #f5f1e8;
@@ -1193,6 +1193,7 @@
             <span style="font-size:13px;font-weight:800;color:var(--primary-dark);">👘 写实民族盛装微调：</span>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button class="mini-btn" id="btn-gender-toggle">👔 白族款：男装(阿鹏)</button>
+              <button class="mini-btn" id="btn-mesh-toggle">🕸️ 468点网格：关</button>
               <button class="mini-btn" id="btn-ar-smaller">➖ 缩小</button>
               <button class="mini-btn" id="btn-ar-larger">➕ 放大</button>
               <button class="mini-btn" id="btn-ar-reset">🎯 复位</button>
@@ -1640,9 +1641,10 @@
         camActive: false,
         tryonPhotoImg: null,
         arEnabled: true,
+        showMesh: false,
         baiStyle: "male", // male(阿鹏哥) | female(金花)
         arScale: 1.0,
-        manualAnchor: null, // 若用户手动点击/拖动画面，精准锁定盛装中心
+        manualAnchor: null, // 若用户手动点击/拖动画面，微调偏移量
         faceHoldMs: 0,
         lastGreetTs: 0,
         liveChat: false,
@@ -2005,49 +2007,216 @@
         }
       }
 
-      /* ================= 7. 博物馆级写实高清民族盛装（头冠 + 完整半身衣袍）AR 实时换装引擎 ================= */
-      const COSTUME_PATHS = {
-        bai_male: "assets/costumes/bai_male.png",
-        bai_female: "assets/costumes/bai_female.png",
-        yi: "assets/costumes/yi.png",
-        dai: "assets/costumes/dai.png",
-        naxi: "assets/costumes/naxi.png"
+      /* ================= 7. 工业级 AR 虚拟试穿引擎：Google MediaPipe 468点3D人脸网格 + 52维ARKit微表情 + 独立头冠/衣袍刚体仿射变换 ================= */
+      const COSTUME_MANIFEST_FALLBACK = {
+        bai_male:   { head: "assets/costumes/bai_male_head.png",   body: "assets/costumes/bai_male_body.png",   archYRatio: 0.361, headFactor: 1.78, bodyFactor: 3.15, archOffset: 0.08, neckOffset: 0.12 },
+        bai_female: { head: "assets/costumes/bai_female_head.png", body: "assets/costumes/bai_female_body.png", archYRatio: 0.398, headFactor: 1.98, bodyFactor: 2.95, archOffset: 0.10, neckOffset: 0.13 },
+        yi:         { head: "assets/costumes/yi_head.png",         body: "assets/costumes/yi_body.png",         archYRatio: 0.398, headFactor: 1.98, bodyFactor: 2.95, archOffset: 0.10, neckOffset: 0.13 },
+        dai:        { head: "assets/costumes/dai_head.png",        body: "assets/costumes/dai_body.png",        archYRatio: 0.361, headFactor: 1.78, bodyFactor: 3.15, archOffset: 0.08, neckOffset: 0.12 },
+        naxi:       { head: "assets/costumes/naxi_head.png",       body: "assets/costumes/naxi_body.png",       archYRatio: 0.397, headFactor: 1.66, bodyFactor: 3.10, archOffset: 0.07, neckOffset: 0.11 }
       };
-      const COSTUME_IMGS = {};
-      Object.entries(COSTUME_PATHS).forEach(([k, url]) => {
-        const im = new Image();
-        im.onload = () => {
-          COSTUME_IMGS[k] = im;
-          if (state.tryonPhotoImg && !state.camActive) renderTryonPhotoFrame();
-        };
-        im.src = url;
+      const COSTUME_PARTS = {};
+      Object.entries(COSTUME_MANIFEST_FALLBACK).forEach(([k, cfg]) => {
+        const hImg = new Image(), bImg = new Image();
+        COSTUME_PARTS[k] = { cfg, head: hImg, body: bImg };
+        const onImg = () => { if (state.tryonPhotoImg && !state.camActive) renderTryonPhotoFrame(); };
+        hImg.onload = onImg; bImg.onload = onImg;
+        hImg.src = cfg.head; bImg.src = cfg.body;
       });
+
+      const mpEngine = {
+        ready: false,
+        loading: false,
+        failed: false,
+        landmarker: null,
+        lastVideoTime: -1,
+        landmarks: null,    // 468 点原始归一化坐标
+        smoothPose: null,   // EMA 平滑后的解剖关键点与欧拉角
+        smileScore: 0,
+        jawOpen: 0,
+        lastSmileToast: 0
+      };
+
+      async function initMediaPipeFaceEngine() {
+        if (mpEngine.ready || mpEngine.loading) return;
+        mpEngine.loading = true;
+        els.hudVision.textContent = "⏳ 正在加载 Google MediaPipe 468点3D视觉引擎...";
+        try {
+          const vision = await import("./vendor/mediapipe/vision_bundle.mjs");
+          const fileset = await vision.FilesetResolver.forVisionTasks("./vendor/mediapipe/wasm");
+          try {
+            mpEngine.landmarker = await vision.FaceLandmarker.createFromOptions(fileset, {
+              baseOptions: { modelAssetPath: "./vendor/mediapipe/face_landmarker.task", delegate: "GPU" },
+              runningMode: "VIDEO",
+              numFaces: 1,
+              outputFaceBlendshapes: true,
+              minFaceDetectionConfidence: 0.45,
+              minFacePresenceConfidence: 0.45,
+              minTrackingConfidence: 0.45
+            });
+          } catch (gpuErr) {
+            mpEngine.landmarker = await vision.FaceLandmarker.createFromOptions(fileset, {
+              baseOptions: { modelAssetPath: "./vendor/mediapipe/face_landmarker.task", delegate: "CPU" },
+              runningMode: "VIDEO",
+              numFaces: 1,
+              outputFaceBlendshapes: true
+            });
+          }
+          mpEngine.ready = true;
+          mpEngine.loading = false;
+          els.hudVision.textContent = `🟢 MediaPipe 468点3D引擎就绪 · ${ETHNIC_DB[state.ethnic].name}盛装跟随`;
+          showToast("Google MediaPipe 468点3D人脸网格与微表情引擎已就绪！");
+        } catch (err) {
+          console.warn("MediaPipe 初始化降级:", err);
+          mpEngine.loading = false;
+          mpEngine.failed = true;
+          els.hudVision.textContent = `👑 ${ETHNIC_DB[state.ethnic].name}盛装（兼容跟踪模式）`;
+        }
+      }
 
       function activeCostumeKey() {
         if (state.ethnic === "bai") return state.baiStyle === "female" ? "bai_female" : "bai_male";
         return state.ethnic;
       }
 
-      function drawFullEthnicAccessories(ctx, w, h) {
+      function mapLmToCanvas(lm, vw, vh, cw, ch, mirror) {
+        const sc = Math.max(cw / vw, ch / vh);
+        const dw = vw * sc, dh = vh * sc;
+        const ox = (cw - dw) / 2, oy = (ch - dh) / 2;
+        const nx = mirror ? (1 - lm.x) : lm.x;
+        return { x: ox + nx * dw, y: oy + lm.y * dh };
+      }
+
+      function computePoseFromLandmarks(lms, vw, vh, cw, ch, mirror) {
+        const forehead = mapLmToCanvas(lms[10], vw, vh, cw, ch, mirror);
+        const chin     = mapLmToCanvas(lms[152], vw, vh, cw, ch, mirror);
+        const lTemple  = mapLmToCanvas(lms[234], vw, vh, cw, ch, mirror);
+        const rTemple  = mapLmToCanvas(lms[454], vw, vh, cw, ch, mirror);
+        const lEye     = mapLmToCanvas(lms[33], vw, vh, cw, ch, mirror);
+        const rEye     = mapLmToCanvas(lms[263], vw, vh, cw, ch, mirror);
+        const nose     = mapLmToCanvas(lms[1], vw, vh, cw, ch, mirror);
+
+        // 镜像模式下屏幕左眼是 rEye(263)、屏幕右眼是 lEye(33)，统一按 x 从左到右计算 roll 角
+        const leftPt = lEye.x <= rEye.x ? lEye : rEye;
+        const rightPt = lEye.x <= rEye.x ? rEye : lEye;
+        const roll = Math.atan2(rightPt.y - leftPt.y, rightPt.x - leftPt.x);
+        const faceW = Math.hypot(rTemple.x - lTemple.x, rTemple.y - lTemple.y);
+        const faceH = Math.hypot(chin.x - forehead.x, chin.y - forehead.y);
+        const midX = (lTemple.x + rTemple.x) * 0.5;
+        const yawRatio = (nose.x - midX) / Math.max(1, faceW);
+        return { forehead, chin, lTemple, rTemple, leftPt, rightPt, nose, roll, faceW, faceH, yawRatio };
+      }
+
+      function drawFullEthnicAccessories(ctx, w, h, srcW = 0, srcH = 0) {
         if (!state.arEnabled) return;
         const eth = ETHNIC_DB[state.ethnic];
         const cKey = activeCostumeKey();
-        const img = COSTUME_IMGS[cKey];
+        const part = COSTUME_PARTS[cKey];
         const baseUnit = Math.min(w, h);
+        const mirror = state.config.facing !== "environment";
+
+        // 计算当前目标画布 (w x h) 上的 3D 解剖姿态
+        let pose = null;
+        if (mpEngine.landmarks && state.camActive && els.video.videoWidth > 0) {
+          const vw = srcW || els.video.videoWidth;
+          const vh = srcH || els.video.videoHeight;
+          const rawPose = computePoseFromLandmarks(mpEngine.landmarks, vw, vh, w, h, mirror);
+          if (w === els.canvas.width && h === els.canvas.height) {
+            if (!mpEngine.smoothPose) {
+              mpEngine.smoothPose = rawPose;
+            } else {
+              const a = 0.42;
+              const sp = mpEngine.smoothPose;
+              const lerpPt = (p0, p1) => ({ x: p0.x + (p1.x - p0.x) * a, y: p0.y + (p1.y - p0.y) * a });
+              mpEngine.smoothPose = {
+                forehead: lerpPt(sp.forehead, rawPose.forehead),
+                chin: lerpPt(sp.chin, rawPose.chin),
+                lTemple: lerpPt(sp.lTemple, rawPose.lTemple),
+                rTemple: lerpPt(sp.rTemple, rawPose.rTemple),
+                leftPt: lerpPt(sp.leftPt, rawPose.leftPt),
+                rightPt: lerpPt(sp.rightPt, rawPose.rightPt),
+                nose: lerpPt(sp.nose, rawPose.nose),
+                roll: sp.roll + (rawPose.roll - sp.roll) * a,
+                faceW: sp.faceW + (rawPose.faceW - sp.faceW) * a,
+                faceH: sp.faceH + (rawPose.faceH - sp.faceH) * a,
+                yawRatio: sp.yawRatio + (rawPose.yawRatio - sp.yawRatio) * a
+              };
+            }
+            pose = mpEngine.smoothPose;
+          } else {
+            pose = rawPose;
+          }
+        }
+
+        // 若未检测到 MediaPipe 人脸（如刚开启瞬间或静态照片试穿），用优雅人体几何默认锚点
+        if (!pose) {
+          const an = state.manualAnchor || (state.faceTrack.seen ? state.faceTrack : { x: 0.5, y: 0.42, w: 0.30 });
+          const cx = an.x * w, cy = an.y * h;
+          const fw = Math.max(baseUnit * 0.24, Math.min(baseUnit * 0.44, (an.w || 0.30) * baseUnit));
+          const fh = fw * 1.24;
+          pose = {
+            forehead: { x: cx, y: cy - fh * 0.52 },
+            chin: { x: cx, y: cy + fh * 0.48 },
+            roll: 0, faceW: fw, faceH: fh, yawRatio: 0
+          };
+        }
+
+        // 叠加用户手动拖拽微调偏移（可选微调，默认 0）
+        const offX = state.manualAnchor && mpEngine.landmarks ? (state.manualAnchor.x - 0.5) * w * 0.45 : 0;
+        const offY = state.manualAnchor && mpEngine.landmarks ? (state.manualAnchor.y - 0.42) * h * 0.45 : 0;
 
         ctx.save();
-        if (img && img.complete && img.naturalWidth > 0) {
-          // 以人脸定位或手动拖拽锚点为基准，将 3:4 真实高清民族盛装（头冠+完整双肩衣服）严丝合缝套在人像上
-          const anchor = state.manualAnchor || (state.faceTrack.seen ? state.faceTrack : { x: 0.5, y: 0.44, w: 0.36 });
-          const cx = anchor.x * w;
-          const cy = anchor.y * h;
-          // 盛装目标高度自适应画布与用户手动缩放
-          const drawH = h * 0.96 * state.arScale;
-          const drawW = drawH * (img.naturalWidth / img.naturalHeight);
-          // 盛装镂空脸部中心约位于整张 3:4 图的 y = 0.415 处，让它对准人像中心 cy
-          const dx = cx - drawW * 0.5;
-          const dy = cy - drawH * 0.415;
-          ctx.drawImage(img, dx, dy, drawW, drawH);
+        if (part && part.cfg) {
+          const cfg = part.cfg;
+
+          // 1) 独立半身民族衣袍层（锚定在下巴下方真实脖颈锁骨处，随肩宽自适应，极微弱倾角不显僵硬）
+          if (part.body.complete && part.body.naturalWidth > 0) {
+            const bodyW = pose.faceW * cfg.bodyFactor * state.arScale;
+            const bodyH = bodyW * (part.body.naturalHeight / part.body.naturalWidth);
+            const neckX = pose.chin.x + offX - Math.sin(pose.roll) * pose.faceH * 0.08;
+            const neckY = pose.chin.y + offY + pose.faceH * cfg.neckOffset;
+            ctx.save();
+            ctx.translate(neckX, neckY);
+            ctx.rotate(pose.roll * 0.22);
+            ctx.drawImage(part.body, -bodyW * 0.5, 0, bodyW, bodyH);
+            ctx.restore();
+          }
+
+          // 2) 独立民族头冠/流苏层（精准锚定在发际额头顶 #10，实时 1:1 刚体旋转跟随歪头与缩放！）
+          if (part.head.complete && part.head.naturalWidth > 0) {
+            const headW = pose.faceW * cfg.headFactor * state.arScale;
+            const headH = headW * (part.head.naturalHeight / part.head.naturalWidth);
+            const hx = pose.forehead.x + offX + pose.yawRatio * pose.faceW * 0.08;
+            const hy = pose.forehead.y + offY + pose.faceH * cfg.archOffset;
+            ctx.save();
+            ctx.translate(hx, hy);
+            ctx.rotate(pose.roll);
+            ctx.drawImage(part.head, -headW * 0.5, -headH * cfg.archYRatio, headW, headH);
+            ctx.restore();
+          }
+        }
+
+        // 3) 评委工程模式：468 点 3D 人脸网格 + 解剖锚点 + 实时欧拉角与微笑度可视化
+        if (state.showMesh && mpEngine.landmarks && state.camActive && w === els.canvas.width) {
+          const vw = els.video.videoWidth, vh = els.video.videoHeight;
+          ctx.fillStyle = "rgba(86, 240, 226, 0.78)";
+          for (let i = 0; i < mpEngine.landmarks.length; i += 2) {
+            const pt = mapLmToCanvas(mpEngine.landmarks[i], vw, vh, w, h, mirror);
+            ctx.fillRect(pt.x - 1.2, pt.y - 1.2, 2.4, 2.4);
+          }
+          // 标红关键解剖点：发际线#10、下巴#152、左右太阳穴#234/#454
+          ctx.fillStyle = "#ffd166";
+          [pose.forehead, pose.chin, pose.lTemple, pose.rTemple].filter(Boolean).forEach((p) => {
+            ctx.beginPath(); ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2); ctx.fill();
+          });
+          // 顶部欧拉角与微表情工程读数条
+          const deg = (pose.roll * 180 / Math.PI).toFixed(1);
+          const smPct = Math.round(mpEngine.smileScore * 100);
+          ctx.fillStyle = "rgba(10, 22, 34, 0.82)";
+          ctx.beginPath(); ctx.roundRect(14, h - 82, 268, 28, 8); ctx.fill();
+          ctx.fillStyle = "#6bf5e4";
+          ctx.font = "bold 12px monospace";
+          ctx.fillText(`MediaPipe 468pts | Roll:${deg}° | Smile:${smPct}%`, 22, h - 64);
         }
 
         // 雅致非遗相框暗金角线
@@ -2152,8 +2321,9 @@
           prevPixels = null;
           waveTrail = [];
           syncCanvasSize();
+          initMediaPipeFaceEngine();
           visionLoop();
-          showToast("前置摄像头已开启！轻触画面可随时微调配饰位置");
+          showToast("前置摄像头已开启！正在启用 MediaPipe 468点3D人脸精确穿衣");
         } catch (err) {
           stopCamera();
           showToast(`视频播放失败 (${err.name || "Error"})，请刷新重试或点「🖼️ 照片试戴」`);
@@ -2183,6 +2353,56 @@
         if (now - fpsStamp >= 1000) { state.metrics.fps = fpsFrames; fpsFrames = 0; fpsStamp = now; renderLab(); }
         if (els.video.readyState < 2) return;
 
+        // 1) 首选 Google MediaPipe 468 点 3D 人脸与 52 维 ARKit 微表情实时推理
+        let mpFound = false;
+        if (mpEngine.ready && mpEngine.landmarker && els.video.currentTime !== mpEngine.lastVideoTime) {
+          mpEngine.lastVideoTime = els.video.currentTime;
+          try {
+            const res = mpEngine.landmarker.detectForVideo(els.video, now);
+            if (res && res.faceLandmarks && res.faceLandmarks.length > 0) {
+              mpEngine.landmarks = res.faceLandmarks[0];
+              mpFound = true;
+              state.faceTrack.seen = true;
+              state.metrics.faceDetected = true;
+              // 驱动小精灵视线精准跟随鼻尖 #1
+              const noseX = state.config.facing !== "environment" ? (1 - mpEngine.landmarks[1].x) : mpEngine.landmarks[1].x;
+              const dx = (noseX - 0.5) * 10;
+              els.pupilL.setAttribute("cx", String(102 + Math.max(-5, Math.min(5, dx))));
+              els.pupilR.setAttribute("cx", String(158 + Math.max(-5, Math.min(5, dx))));
+
+              // 提取 52 维 ARKit 微表情：真实微笑置信度与张嘴度
+              if (res.faceBlendshapes && res.faceBlendshapes.length > 0) {
+                const cats = res.faceBlendshapes[0].categories || [];
+                const getB = (n) => (cats.find((c) => c.categoryName === n) || { score: 0 }).score;
+                mpEngine.smileScore = (getB("mouthSmileLeft") + getB("mouthSmileRight")) * 0.5;
+                mpEngine.jawOpen = getB("jawOpen");
+                if (mpEngine.smileScore > 0.56 && now - mpEngine.lastSmileToast > 18000 && !state.speaking) {
+                  mpEngine.lastSmileToast = now;
+                  setMood("happy", `😊 捕捉到灿烂微笑 (${Math.round(mpEngine.smileScore * 100)}%)`);
+                  els.hudVision.textContent = `😊 MediaPipe 微表情识别：微笑 ${Math.round(mpEngine.smileScore * 100)}%`;
+                  recordLog("微表情识别", `观众微笑(${Math.round(mpEngine.smileScore * 100)}%)`, 6, "MediaPipe 52维Blendshapes");
+                }
+              }
+
+              // 无人值守主动迎宾（基于 468 点真实人脸入镜，绝不被背景墙误触发！）
+              state.faceHoldMs += 33;
+              if (state.config.autoGreet !== "off" && !state.speaking && !state.thinking && state.faceHoldMs > 1200 && now - state.lastGreetTs > 38000) {
+                state.lastGreetTs = now;
+                state.faceHoldMs = 0;
+                const eth = ETHNIC_DB[state.ethnic];
+                setMood("happy", `😊 嘿！欢迎来到${eth.name}小院`);
+                playNativePhrase(eth.phrases[0], `哎呀，你站这儿穿上咱们${eth.name}盛装也太精神啦！想听云南和东盟的非遗故事，随时点我聊，或者拍张专属明信片带走呀！`);
+                recordLog("无人迎宾", `468点人脸入镜自动${eth.name}语迎宾`, 8, "MediaPipe 468点");
+              }
+            } else {
+              mpEngine.landmarks = null;
+              mpEngine.smoothPose = null;
+              state.faceHoldMs = 0;
+            }
+          } catch (e) {}
+        }
+
+        // 2) 轻量离屏帧差（保留横向挥手切换民族手势；若 MediaPipe 尚未就绪则兼作兼容定位）
         procCtx.save();
         if (state.config.facing !== "environment") { procCtx.scale(-1, 1); procCtx.drawImage(els.video, -160, 0, 160, 120); }
         else procCtx.drawImage(els.video, 0, 0, 160, 120);
@@ -2194,7 +2414,7 @@
           for (let x = 0; x < 160; x += 2) {
             const idx = (y * 160 + x) * 4;
             const r = curr[idx], g = curr[idx + 1], b = curr[idx + 2];
-            if (x > 20 && x < 140 && y > 10 && y < 105) {
+            if (!mpEngine.ready && x > 20 && x < 140 && y > 10 && y < 105) {
               const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
               const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
               if (cr >= 133 && cr <= 173 && cb >= 77 && cb <= 127 && r > 65) {
@@ -2209,32 +2429,22 @@
           }
         }
 
-        if (sc > 90) {
-          const tx = (sx / sc) / 160;
-          const ty = (sy / sc) / 120;
-          const tw = Math.max(0.24, Math.min(0.48, (maxX - minX) / 160));
-          state.faceTrack.x += (tx - state.faceTrack.x) * 0.2;
-          state.faceTrack.y += (ty - state.faceTrack.y) * 0.2;
-          state.faceTrack.w += (tw - state.faceTrack.w) * 0.16;
-          state.faceTrack.seen = true;
-          state.metrics.faceDetected = true;
-          const dx = (state.faceTrack.x - 0.5) * 10;
-          els.pupilL.setAttribute("cx", String(102 + Math.max(-5, Math.min(5, dx))));
-          els.pupilR.setAttribute("cx", String(158 + Math.max(-5, Math.min(5, dx))));
-          // 无人值守主动迎宾
-          state.faceHoldMs += 33;
-          if (state.config.autoGreet !== "off" && !state.speaking && !state.thinking && state.faceHoldMs > 1300 && now - state.lastGreetTs > 38000) {
-            state.lastGreetTs = now;
-            state.faceHoldMs = 0;
-            const eth = ETHNIC_DB[state.ethnic];
-            setMood("happy", `😊 嘿！欢迎来到${eth.name}小院`);
-            playNativePhrase(eth.phrases[0], `哎呀，你站这儿穿上咱们${eth.name}盛装也太精神啦！想听云南和东盟的非遗故事，随时点我聊，或者拍张专属明信片带走呀！`);
-            recordLog("无人迎宾", `入镜自动${eth.name}语迎宾`, 8, "端侧肤色跟踪");
+        if (!mpEngine.ready) {
+          if (sc > 90) {
+            const tx = (sx / sc) / 160, ty = (sy / sc) / 120;
+            const tw = Math.max(0.24, Math.min(0.48, (maxX - minX) / 160));
+            state.faceTrack.x += (tx - state.faceTrack.x) * 0.2;
+            state.faceTrack.y += (ty - state.faceTrack.y) * 0.2;
+            state.faceTrack.w += (tw - state.faceTrack.w) * 0.16;
+            state.faceTrack.seen = true;
+            state.metrics.faceDetected = true;
+          } else {
+            state.faceTrack.seen = false;
+            state.metrics.faceDetected = false;
           }
-        } else {
+        } else if (!mpFound) {
           state.faceTrack.seen = false;
           state.metrics.faceDetected = false;
-          state.faceHoldMs = 0;
         }
 
         // 横向大幅挥手切换民族配饰
@@ -3241,6 +3451,11 @@
         $("btn-gender-toggle").textContent = state.baiStyle === "male" ? "👔 白族款：男装(阿鹏)" : "👗 白族款：女装(金花)";
         syncEthnicUI();
         showToast(state.baiStyle === "male" ? "已换上大理白族阿鹏哥男装盛装" : "已换上大理白族金花女装盛装");
+      };
+      $("btn-mesh-toggle").onclick = () => {
+        state.showMesh = !state.showMesh;
+        $("btn-mesh-toggle").textContent = state.showMesh ? "🕸️ 468点网格：开" : "🕸️ 468点网格：关";
+        showToast(state.showMesh ? "已开启 Google MediaPipe 468点3D特征网格与欧拉角/微笑度可视化" : "已隐藏3D工程网格");
       };
       $("btn-ar-smaller").onclick = () => {
         state.arScale = Math.max(0.65, Number((state.arScale - 0.08).toFixed(2)));
