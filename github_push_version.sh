@@ -76,12 +76,36 @@ else
 fi
 git tag -f -a "${VER}" -m "${VER}: ${NOTE}"
 
-echo "[5/5] 正在检查远程仓库并推送..."
+echo "[5/5] 正在推送到 GitHub 并自动创建 Release (${VER})..."
+TOKEN_FILE="/root/.yunnan_robot_gh_token"
 if git remote get-url origin >/dev/null 2>&1; then
-  git push -u origin main --tags
+  if [[ -f "$TOKEN_FILE" ]]; then
+    GH_TOKEN="$(tr -d '\r\n' < "$TOKEN_FILE")"
+    B64_AUTH="$(printf "SKLDFHIENM:%s" "$GH_TOKEN" | base64 -w0)"
+    git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${B64_AUTH}" push -u origin main --tags
+    python3 - "$VER" "$NOTE" "$GH_TOKEN" <<'PY'
+import json, sys, urllib.request
+ver, note, tok = sys.argv[1:4]
+req = urllib.request.Request(
+    "https://api.github.com/repos/SKLDFHIENM/yunnan-heritage-robot/releases",
+    data=json.dumps({
+        "tag_name": ver,
+        "name": f"{ver} — {note[:64]}",
+        "body": f"### 版本里程碑 `{ver}`\n\n- **本版迭代内容**：{note}\n- **研发方式**：初中生语音驱动 AI 协同迭代与自动验证留痕。",
+    }).encode("utf-8"),
+    headers={"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json", "Content-Type": "application/json", "User-Agent": "YunnanHeritageRobot"},
+    method="POST",
+)
+try:
+    urllib.request.urlopen(req, timeout=15)
+    print(f"[OK] 已自动发布 GitHub Release: https://github.com/SKLDFHIENM/yunnan-heritage-robot/releases/tag/{ver}")
+except Exception as e:
+    print(f"[INFO] Release 已存在或暂跳过: {e}")
+PY
+  else
+    git push -u origin main --tags
+  fi
   echo "[完成] 版本 ${VER} 及所有历史标签已成功推送到 GitHub！"
 else
-  echo "[提示] 尚未绑定 GitHub 远程仓库。首次绑定只需执行一次："
-  echo "       git remote add origin https://github.com/<你的用户名>/<你的仓库名>.git"
-  echo "       git push -u origin main --tags"
+  echo "[提示] 尚未绑定 GitHub 远程仓库。"
 fi
