@@ -2,58 +2,58 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>云岭非遗 · 滇韵智灵 v2.0 实时视觉对话机器人</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>云岭非遗 · 滇韵智灵 v3.0 多模态民族文化交互机器人</title>
   <style>
     :root {
-      --bg-page: #f5f2ea;
-      --bg-card: #ffffff;
-      --bg-soft: #ede7da;
-      --primary: #1e4d7b;
-      --primary-dark: #133454;
-      --accent: #2c7e8c;
-      --gold: #c68b2c;
-      --text-main: #1d232a;
-      --text-sub: #57636f;
-      --border: #dfd7c5;
-      --shadow: 0 10px 28px rgba(24, 39, 58, 0.08);
-      --ok: #1d7a52;
-      --warn: #c47616;
-      --danger: #b83333;
-      --pattern: rgba(30, 77, 123, 0.055);
+      --bg-page: #f5f1e8;
+      --bg-card: #fffdf9;
+      --bg-soft: #ece5d6;
+      --primary: #1b4973;
+      --primary-dark: #10304f;
+      --accent: #277987;
+      --gold: #c68a28;
+      --text-main: #1b2228;
+      --text-sub: #53606c;
+      --border: #ddd4c0;
+      --shadow: 0 12px 32px rgba(22, 36, 54, 0.08);
+      --ok: #1b7850;
+      --warn: #c47414;
+      --danger: #b53232;
+      --pattern: rgba(27, 73, 115, 0.045);
     }
 
     body[data-ethnic="yi"] {
-      --bg-page: #f9f3eb;
-      --bg-soft: #f0e2d1;
-      --primary: #a62c2b;
-      --primary-dark: #751b1a;
-      --accent: #c77a22;
-      --gold: #d4962a;
-      --border: #e4d1bb;
-      --pattern: rgba(166, 44, 43, 0.055);
+      --bg-page: #f9f2e8;
+      --bg-soft: #efe0ce;
+      --primary: #9f2726;
+      --primary-dark: #701817;
+      --accent: #c5761f;
+      --gold: #d29426;
+      --border: #e3ceb6;
+      --pattern: rgba(159, 39, 38, 0.045);
     }
 
     body[data-ethnic="dai"] {
-      --bg-page: #f2f7f2;
-      --bg-soft: #e0ede2;
-      --primary: #196f5d;
-      --primary-dark: #104d40;
-      --accent: #2b8e70;
-      --gold: #c9932b;
-      --border: #cce0d2;
-      --pattern: rgba(25, 111, 93, 0.055);
+      --bg-page: #f1f6f1;
+      --bg-soft: #dfece0;
+      --primary: #166a58;
+      --primary-dark: #0e483c;
+      --accent: #288c6f;
+      --gold: #c99128;
+      --border: #c9dfd0;
+      --pattern: rgba(22, 106, 88, 0.045);
     }
 
     body[data-ethnic="naxi"] {
-      --bg-page: #f2f5f7;
-      --bg-soft: #e1e7ec;
-      --primary: #2c4356;
-      --primary-dark: #1b2c3b;
-      --accent: #b84a39;
-      --gold: #c28a38;
-      --border: #cfd9e0;
-      --pattern: rgba(44, 67, 86, 0.055);
+      --bg-page: #f1f4f6;
+      --bg-soft: #dfe6eb;
+      --primary: #294054;
+      --primary-dark: #182938;
+      --accent: #b54736;
+      --gold: #c08834;
+      --border: #ccd7df;
+      --pattern: rgba(41, 64, 84, 0.045);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -62,36 +62,37 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100%;
+      min-height: 100%;
       font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
       background-color: var(--bg-page);
       background-image: radial-gradient(var(--pattern) 1.5px, transparent 1.5px);
-      background-size: 24px 24px;
+      background-size: 26px 26px;
       color: var(--text-main);
-      overflow: hidden;
       touch-action: manipulation;
       transition: background-color 0.35s ease;
     }
 
+    /* 大屏（13-16寸触屏/桌面）：全屏锁定、零滚动、极简大气 */
     .app {
       display: grid;
       grid-template-rows: auto 1fr;
       height: 100dvh;
-      width: 100vw;
-      padding: 12px 16px;
-      gap: 12px;
+      width: 100%;
+      padding: clamp(10px, 1.4vw, 18px);
+      gap: clamp(10px, 1.2vw, 16px);
+      overflow: hidden;
     }
 
-    /* 极简顶栏 */
+    /* 顶栏：极致清爽大气 */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 8px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 10px 16px;
       box-shadow: var(--shadow);
       flex-wrap: wrap;
     }
@@ -99,37 +100,38 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
 
-    .brand-mark {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
+    .brand-seal {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
       background: var(--primary);
-      color: #fff;
+      color: #fffdf8;
       display: grid;
       place-items: center;
       font-weight: 800;
-      font-size: 18px;
+      font-size: 20px;
+      letter-spacing: 1px;
       flex-shrink: 0;
-      transition: background 0.3s;
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25);
     }
 
-    .brand-name {
-      font-size: 17px;
+    .brand-title {
+      font-size: clamp(17px, 1.4vw, 22px);
       font-weight: 800;
       color: var(--primary-dark);
       line-height: 1.2;
     }
 
-    .brand-state {
+    .brand-sub {
       font-size: 12px;
       color: var(--text-sub);
       display: flex;
       align-items: center;
       gap: 6px;
-      margin-top: 2px;
+      margin-top: 3px;
     }
 
     .dot {
@@ -141,88 +143,91 @@
     }
     .dot.offline { background: var(--warn); }
 
-    .ethnic-bar {
+    .ethnic-nav {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
+      justify-content: center;
     }
 
     .eth-btn {
       border: 1.5px solid var(--border);
       background: var(--bg-soft);
       color: var(--text-main);
-      border-radius: 999px;
-      padding: 7px 15px;
-      font-size: 14px;
-      font-weight: 700;
+      border-radius: 14px;
+      padding: 10px 18px;
+      font-size: clamp(14px, 1.1vw, 17px);
+      font-weight: 800;
       cursor: pointer;
-      min-height: 38px;
-      transition: all 0.2s;
+      min-height: 46px;
+      transition: all 0.2s ease;
     }
 
     .eth-btn.active {
       background: var(--primary);
       border-color: var(--primary);
       color: #fff;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
     }
 
     .top-tools {
       display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
     }
 
-    .tool-btn {
-      border: 1px solid var(--border);
+    .icon-btn {
+      border: 1.5px solid var(--border);
       background: #fff;
       color: var(--text-main);
-      border-radius: 11px;
-      padding: 7px 11px;
-      font-size: 13px;
+      border-radius: 13px;
+      padding: 9px 14px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
-      min-height: 38px;
+      min-height: 44px;
     }
 
-    .tool-btn:hover, .tool-btn:active {
+    .icon-btn:hover, .icon-btn:active {
       background: var(--bg-soft);
       border-color: var(--primary);
     }
 
-    /* 主双画布 */
-    .workspace {
+    /* 主双屏容器：黄金 48% : 52% */
+    .stage {
       display: grid;
-      grid-template-columns: minmax(340px, 46%) 1fr;
-      gap: 14px;
+      grid-template-columns: minmax(360px, 48%) 1fr;
+      gap: clamp(12px, 1.4vw, 18px);
       min-height: 0;
       overflow: hidden;
     }
 
-    /* 左画布：AI 视觉实景魔镜 + 民族精灵 */
-    .mirror-panel {
+    /* 左侧：沉浸式 AR 民族魔镜 */
+    .mirror-card {
       background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 22px;
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
       box-shadow: var(--shadow);
-      padding: 12px;
+      padding: 14px;
       display: grid;
       grid-template-rows: 1fr auto;
-      gap: 10px;
+      gap: 12px;
       min-height: 0;
       overflow: hidden;
     }
 
-    .mirror-stage {
+    .mirror-viewport {
       position: relative;
-      border-radius: 16px;
+      border-radius: 18px;
       overflow: hidden;
-      background: linear-gradient(160deg, #1b2836 0%, #243647 100%);
+      background: linear-gradient(155deg, #172432 0%, #24394c 100%);
       border: 2px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 0;
+      min-height: 260px;
+      cursor: pointer;
     }
 
     .mirror-video {
@@ -234,7 +239,7 @@
       transform: scaleX(-1);
       display: none;
     }
-
+    .mirror-video.rear { transform: none; }
     .mirror-video.active { display: block; }
 
     .mirror-canvas {
@@ -242,177 +247,191 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      pointer-events: none;
+      z-index: 2;
+      touch-action: none;
     }
 
-    .mirror-hud-top {
+    .hud-top {
       position: absolute;
-      top: 10px;
-      left: 10px;
-      right: 10px;
+      top: 12px;
+      left: 12px;
+      right: 12px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       gap: 8px;
+      z-index: 4;
       pointer-events: none;
-      z-index: 3;
+      flex-wrap: wrap;
     }
 
     .hud-pill {
-      background: rgba(18, 28, 38, 0.72);
-      color: #f4f7fa;
-      backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(16, 26, 36, 0.74);
+      color: #f8f5ee;
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12px;
+      padding: 7px 14px;
+      font-size: 13px;
       font-weight: 700;
     }
 
-    /* 未开摄像头时的居中精灵 / 开摄像头时左下角悬浮徽章 */
-    .avatar-holder {
+    /* 未开摄像头时的居中精灵 / 开启后移至左下角 */
+    .avatar-box {
       position: relative;
-      z-index: 2;
+      z-index: 3;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
+      text-align: center;
+      padding: 16px;
       transition: all 0.35s ease;
     }
 
-    .mirror-stage.cam-on .avatar-holder {
+    .mirror-viewport.cam-on .avatar-box {
       position: absolute;
       left: 12px;
       bottom: 12px;
-      background: rgba(20, 30, 40, 0.76);
+      background: rgba(18, 28, 38, 0.76);
       backdrop-filter: blur(8px);
       border: 1.5px solid rgba(255, 255, 255, 0.22);
       border-radius: 18px;
-      padding: 8px 10px;
+      padding: 8px 12px;
       gap: 4px;
     }
 
     .robot-svg {
-      width: 220px;
+      width: clamp(160px, 18vw, 230px);
       height: auto;
-      cursor: pointer;
-      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.25));
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.28));
       transition: width 0.35s ease;
     }
 
-    .mirror-stage.cam-on .robot-svg {
-      width: 96px;
-    }
+    .mirror-viewport.cam-on .robot-svg { width: 84px; }
+    .robot-svg.speaking #robot-body-group { animation: gentleBob 1s ease-in-out infinite; }
+    @keyframes gentleBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 
-    .robot-svg.speaking #robot-body-group {
-      animation: gentleBob 1s ease-in-out infinite;
-    }
-
-    @keyframes gentleBob {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
-    }
-
-    .cam-cta-btn {
-      border: none;
-      background: var(--gold);
-      color: #1c1608;
-      border-radius: 999px;
-      padding: 12px 22px;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.26);
-    }
-
-    .mirror-stage.cam-on .cam-cta-btn {
-      display: none;
-    }
-
-    .avatar-mini-mood {
-      color: #f6e7c4;
-      font-size: 12px;
+    .avatar-mood {
+      color: #f7e7c3;
+      font-size: 13px;
       font-weight: 700;
     }
 
-    .mirror-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
+    .hero-cam-btn {
+      border: none;
+      background: var(--gold);
+      color: #1c1506;
+      border-radius: 16px;
+      padding: 15px 26px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      min-height: 56px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
     }
 
-    .m-btn {
+    .mirror-viewport.cam-on .hero-cam-btn,
+    .mirror-viewport.cam-on .hero-cam-tip {
+      display: none;
+    }
+
+    .hero-cam-tip {
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 13px;
+      max-width: 300px;
+      line-height: 1.5;
+    }
+
+    /* 魔镜底部大气三键 */
+    .mirror-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .big-btn {
       border: 1.5px solid var(--border);
       background: var(--bg-soft);
       color: var(--text-main);
-      border-radius: 13px;
-      padding: 11px 10px;
-      font-size: 14px;
+      border-radius: 16px;
+      padding: 12px 10px;
+      font-size: clamp(14px, 1.1vw, 16px);
       font-weight: 800;
       cursor: pointer;
-      min-height: 46px;
-      transition: all 0.18s;
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.18s ease;
     }
 
-    .m-btn.primary {
+    .big-btn.primary {
       background: var(--primary);
       border-color: var(--primary);
       color: #fff;
     }
 
-    .m-btn:active { transform: scale(0.98); }
+    .big-btn:active { transform: scale(0.98); }
 
-    /* 右画布：极简实时多轮对话中枢 */
-    .chat-panel {
+    /* 右侧：双模式大展台（实时对话 / 非遗文化深度馆） */
+    .right-card {
       background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 22px;
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
       box-shadow: var(--shadow);
       padding: 14px 16px;
       display: grid;
-      grid-template-rows: auto 1fr auto auto;
-      gap: 10px;
+      grid-template-rows: auto 1fr;
+      gap: 12px;
       min-height: 0;
       overflow: hidden;
     }
 
-    .phrase-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .mode-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
       background: var(--bg-soft);
-      border-left: 5px solid var(--gold);
-      border-radius: 12px;
-      padding: 9px 12px;
+      padding: 6px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
     }
 
-    .phrase-info {
-      min-width: 0;
-      font-size: 14px;
-      line-height: 1.45;
-    }
-
-    .phrase-info strong {
-      color: var(--primary-dark);
-      font-size: 15px;
-    }
-
-    .mini-play {
+    .mode-tab {
       border: none;
+      background: transparent;
+      color: var(--text-sub);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: clamp(15px, 1.15vw, 18px);
+      font-weight: 800;
+      cursor: pointer;
+      min-height: 50px;
+      transition: all 0.2s;
+    }
+
+    .mode-tab.active {
       background: var(--primary);
       color: #fff;
-      border-radius: 10px;
-      padding: 7px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
     }
 
-    /* 对话消息流 */
-    .chat-stream {
+    .tab-pane {
+      display: none;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .tab-pane.active { display: grid; }
+
+    /* 标签页 1：实时视觉对话 */
+    #pane-chat {
+      grid-template-rows: 1fr auto auto;
+      gap: 12px;
+    }
+
+    .chat-list {
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -421,148 +440,140 @@
       min-height: 0;
     }
 
-    .msg {
-      max-width: 90%;
-      padding: 12px 15px;
-      border-radius: 16px;
-      font-size: 17px;
-      line-height: 1.65;
+    .bubble {
+      max-width: 92%;
+      padding: 14px 18px;
+      border-radius: 18px;
+      font-size: clamp(16px, 1.2vw, 19px);
+      line-height: 1.7;
       white-space: pre-wrap;
       word-break: break-word;
     }
 
-    .msg.bot {
+    .bubble.bot {
       align-self: flex-start;
       background: var(--bg-soft);
       border: 1px solid var(--border);
-      border-top-left-radius: 5px;
-      color: var(--text-main);
+      border-top-left-radius: 6px;
     }
 
-    .msg.user {
+    .bubble.user {
       align-self: flex-end;
       background: var(--primary);
       color: #fff;
-      border-top-right-radius: 5px;
+      border-top-right-radius: 6px;
     }
 
-    .msg-meta {
-      font-size: 11px;
+    .bubble-meta {
+      font-size: 12px;
       opacity: 0.72;
-      margin-bottom: 4px;
       font-weight: 700;
+      margin-bottom: 4px;
     }
 
-    .msg-thumb {
-      width: 110px;
-      height: 74px;
+    .bubble-thumb {
+      width: 118px;
+      height: 80px;
       object-fit: cover;
-      border-radius: 8px;
-      margin-top: 6px;
+      border-radius: 10px;
+      margin-top: 8px;
       display: block;
-      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      border: 1.5px solid rgba(255, 255, 255, 0.5);
     }
 
-    /* 三个极简创意触发胶囊 */
-    .scene-row {
+    .quick-prompts {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
     }
 
-    .scene-btn {
+    .prompt-btn {
       border: 1.5px solid var(--border);
       background: #fff;
       color: var(--primary-dark);
-      border-radius: 13px;
-      padding: 10px 8px;
-      font-size: 14px;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: clamp(14px, 1.05vw, 16px);
       font-weight: 800;
       cursor: pointer;
-      min-height: 44px;
+      min-height: 52px;
+      text-align: center;
       transition: all 0.18s;
     }
 
-    .scene-btn:hover, .scene-btn:active {
+    .prompt-btn:hover, .prompt-btn:active {
       background: var(--primary);
       border-color: var(--primary);
       color: #fff;
     }
 
-    /* 底部实时自由对话核心区 */
-    .voice-console {
+    .voice-dock {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
       border-top: 1px solid var(--border);
       padding-top: 10px;
     }
 
-    .live-btn-wrap {
+    .live-row {
       display: grid;
       grid-template-columns: 1fr auto;
-      gap: 8px;
-      align-items: center;
+      gap: 10px;
     }
 
     .live-btn {
       border: none;
       background: var(--primary);
       color: #fff;
-      border-radius: 16px;
-      padding: 14px 18px;
-      font-size: 18px;
+      border-radius: 18px;
+      padding: 16px 20px;
+      font-size: clamp(16px, 1.25vw, 20px);
       font-weight: 800;
       cursor: pointer;
-      min-height: 58px;
+      min-height: 64px;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
-      transition: all 0.2s;
     }
 
     .live-btn.active {
       background: var(--ok);
-      box-shadow: 0 0 0 6px rgba(29, 122, 82, 0.18);
+      box-shadow: 0 0 0 6px rgba(27, 120, 80, 0.18);
     }
-
-    .live-btn.speaking {
-      background: var(--warn);
-    }
+    .live-btn.speaking { background: var(--warn); }
 
     .wave-canvas {
-      width: 92px;
-      height: 30px;
+      width: 84px;
+      height: 28px;
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.18);
       display: none;
     }
-
     .live-btn.active .wave-canvas { display: block; }
 
-    .stop-btn {
+    .mute-btn {
       border: 1.5px solid var(--border);
       background: #fff;
       color: var(--text-main);
-      border-radius: 16px;
-      padding: 0 16px;
-      min-height: 58px;
-      font-size: 15px;
+      border-radius: 18px;
+      padding: 0 18px;
+      min-height: 64px;
+      font-size: 16px;
       font-weight: 800;
       cursor: pointer;
     }
 
-    .interim-bar {
+    .interim-line {
       font-size: 13px;
       color: var(--primary);
-      min-height: 18px;
       font-weight: 600;
+      min-height: 18px;
       padding: 0 4px;
     }
 
-    .text-row {
+    .input-row {
       display: grid;
       grid-template-columns: 1fr auto;
       gap: 8px;
@@ -570,167 +581,243 @@
 
     .text-input {
       border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 9px 14px;
-      font-size: 15px;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 16px;
       background: var(--bg-page);
-      color: var(--text-main);
+      min-height: 48px;
       outline: none;
-      min-height: 44px;
     }
-
-    .text-input:focus {
-      border-color: var(--primary);
-      background: #fff;
-    }
+    .text-input:focus { border-color: var(--primary); background: #fff; }
 
     .send-btn {
       border: none;
       background: var(--accent);
       color: #fff;
-      border-radius: 12px;
-      padding: 0 18px;
-      font-size: 15px;
+      border-radius: 14px;
+      padding: 0 22px;
+      font-size: 16px;
       font-weight: 800;
       cursor: pointer;
+      min-height: 48px;
     }
 
-    /* 原生弹窗 */
-    dialog {
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 0;
-      width: min(760px, 94vw);
-      max-height: 88dvh;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
-      background: #fff;
+    /* 标签页 2：非遗文化深度馆 */
+    #pane-culture {
+      grid-template-rows: auto 1fr;
+      gap: 12px;
+    }
+
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .sub-tab {
+      border: 1.5px solid var(--border);
+      background: var(--bg-soft);
       color: var(--text-main);
+      border-radius: 14px;
+      padding: 11px 8px;
+      font-size: clamp(13px, 1vw, 16px);
+      font-weight: 800;
+      cursor: pointer;
+      min-height: 50px;
     }
 
-    dialog::backdrop {
-      background: rgba(15, 23, 34, 0.56);
-      backdrop-filter: blur(3px);
+    .sub-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
     }
 
-    .dlg-head {
+    .culture-scroll {
+      overflow-y: auto;
+      padding-right: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .heritage-banner {
+      background: linear-gradient(125deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fffdf8;
+      border-radius: 18px;
+      padding: 16px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--border);
-      background: var(--bg-soft);
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
-    .dlg-head h3 { margin: 0; font-size: 17px; color: var(--primary-dark); }
+    .heritage-banner h2 {
+      margin: 4px 0 0;
+      font-size: clamp(19px, 1.5vw, 24px);
+    }
 
-    .dlg-close {
+    .banner-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .speak-hero-btn {
       border: none;
-      background: transparent;
-      font-size: 22px;
+      background: var(--gold);
+      color: #1e1607;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 800;
       cursor: pointer;
-      padding: 2px 8px;
+      min-height: 48px;
+      white-space: nowrap;
     }
 
-    .dlg-body {
+    .story-card {
+      background: var(--bg-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
       padding: 16px 18px;
-      overflow-y: auto;
-      max-height: calc(88dvh - 120px);
+    }
+
+    .story-card h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      color: var(--primary-dark);
+    }
+
+    .story-card p {
+      margin: 0;
+      font-size: clamp(15px, 1.15vw, 18px);
+      line-height: 1.8;
+      color: var(--text-main);
+      white-space: pre-wrap;
+    }
+
+    .craft-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .craft-step {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .craft-step h4 { margin: 0 0 6px; font-size: 16px; color: var(--primary-dark); }
+    .craft-step p { margin: 0; font-size: 14px; line-height: 1.65; color: var(--text-sub); }
+
+    .lang-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .lang-native { font-size: 18px; font-weight: 800; color: var(--primary-dark); }
+    .lang-sub { font-size: 14px; color: var(--text-sub); margin-top: 4px; }
+
+    .quiz-box {
+      background: #fffaf0;
+      border: 1.5px solid var(--gold);
+      border-radius: 18px;
+      padding: 16px 18px;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
-    .dlg-foot {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      padding: 12px 18px;
-      border-top: 1px solid var(--border);
-      background: #faf9f6;
-    }
-
-    .form-grid {
+    .quiz-opts {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 10px;
     }
 
+    .quiz-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 13px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      min-height: 52px;
+    }
+    .quiz-btn.ok { background: #e6f6ee; border-color: var(--ok); color: var(--ok); }
+    .quiz-btn.no { background: #fdecec; border-color: var(--danger); color: var(--danger); }
+
+    /* 原生弹窗 */
+    dialog {
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 0;
+      width: min(760px, 94vw);
+      max-height: 88dvh;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+      background: #fff;
+    }
+    dialog::backdrop { background: rgba(15, 23, 34, 0.58); backdrop-filter: blur(3px); }
+    .dlg-head { display: flex; align-items: center; justify-content: space-between; padding: 15px 18px; background: var(--bg-soft); border-bottom: 1px solid var(--border); }
+    .dlg-head h3 { margin: 0; font-size: 18px; color: var(--primary-dark); }
+    .dlg-close { border: none; background: transparent; font-size: 22px; cursor: pointer; padding: 4px 10px; }
+    .dlg-body { padding: 16px 18px; overflow-y: auto; max-height: calc(88dvh - 124px); display: flex; flex-direction: column; gap: 12px; }
+    .dlg-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--border); background: #faf8f4; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
     .field { display: flex; flex-direction: column; gap: 5px; }
     .field label { font-size: 13px; font-weight: 700; color: var(--text-sub); }
-    .field input, .field select {
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 11px;
-      font-size: 14px;
-    }
-
+    .field input, .field select { border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
     .preset-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .preset-btn {
-      border: 1px solid var(--border);
-      background: var(--bg-soft);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .studio-item {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 9px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .mini-btn {
-      border: 1px solid var(--border);
-      background: #fff;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .preset-btn { border: 1px solid var(--border); background: var(--bg-soft); border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .studio-item { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .mini-btn { border: 1px solid var(--border); background: #fff; border-radius: 9px; padding: 7px 11px; font-size: 13px; font-weight: 700; cursor: pointer; }
     .mini-btn.rec { background: #fdecec; border-color: var(--danger); color: var(--danger); }
     .mini-btn.has-audio { background: #e6f6ee; border-color: var(--ok); color: var(--ok); }
-
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 8px;
-    }
-    .metric-card {
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-    }
+    .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+    .metric-card { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
     .metric-val { font-size: 20px; font-weight: 800; color: var(--primary); }
     .metric-label { font-size: 12px; color: var(--text-sub); }
-
     .log-table { width: 100%; border-collapse: collapse; font-size: 12px; }
     .log-table th, .log-table td { border-bottom: 1px solid var(--border); padding: 6px 8px; text-align: left; }
     .log-table th { background: var(--bg-soft); position: sticky; top: 0; }
-
-    .postcard-preview {
-      width: 100%;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-    }
+    .postcard-img { width: 100%; border-radius: 14px; border: 1px solid var(--border); }
 
     .toast {
       position: fixed;
-      top: 72px;
+      top: 76px;
       left: 50%;
       transform: translateX(-50%) translateY(-14px);
-      background: #18212b;
+      background: #17212b;
       color: #fff;
-      padding: 10px 18px;
+      padding: 11px 20px;
       border-radius: 999px;
       font-size: 14px;
       font-weight: 700;
@@ -738,36 +825,70 @@
       pointer-events: none;
       transition: all 0.24s;
       z-index: 999;
+      max-width: 90vw;
+      text-align: center;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    @media (max-width: 960px), (orientation: portrait) {
-      .workspace {
-        grid-template-columns: 1fr;
-        grid-template-rows: minmax(260px, 42%) 1fr;
+    /* ================= 手机与竖屏触屏完美自适应 ================= */
+    @media (max-width: 980px), (orientation: portrait) {
+      .app {
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible;
+        display: flex;
+        flex-direction: column;
+        padding: 10px;
+        gap: 10px;
       }
-      .mirror-actions { grid-template-columns: repeat(3, 1fr); }
-      .m-btn { font-size: 12px; padding: 8px 6px; }
-      .scene-btn { font-size: 12px; }
+      .topbar { padding: 10px 12px; }
+      .ethnic-nav {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+      }
+      .eth-btn { padding: 9px 4px; font-size: 14px; min-height: 44px; }
+      .stage {
+        display: flex;
+        flex-direction: column;
+        overflow: visible;
+        gap: 12px;
+      }
+      .mirror-card { padding: 10px; }
+      .mirror-viewport {
+        height: 48vh;
+        min-height: 310px;
+        max-height: 460px;
+      }
+      .right-card {
+        min-height: 520px;
+        overflow: visible;
+      }
+      .chat-list { max-height: 340px; }
+      .culture-scroll { max-height: none; overflow: visible; }
+      .craft-grid { grid-template-columns: 1fr; }
+      .sub-tabs { grid-template-columns: repeat(2, 1fr); }
+      .big-btn { min-height: 50px; font-size: 13px; padding: 8px 6px; }
     }
   </style>
 </head>
 <body data-ethnic="bai">
   <div class="app">
-    <!-- 顶栏 -->
+    <!-- 极简大气顶栏 -->
     <header class="topbar">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">滇</div>
+        <div class="brand-seal" aria-hidden="true">滇</div>
         <div>
-          <div class="brand-name">云岭非遗 · 滇韵智灵 v2.0</div>
-          <div class="brand-state">
+          <div class="brand-title">云岭非遗 · 滇韵智灵</div>
+          <div class="brand-sub">
             <span id="mode-dot" class="dot offline"></span>
-            <span id="mode-label">离线非遗双语内核（点右上角配置视觉大模型）</span>
+            <span id="mode-label">离线非遗双语内核就绪</span>
           </div>
         </div>
       </div>
 
-      <nav class="ethnic-bar" aria-label="云南民族切换">
+      <nav class="ethnic-nav" aria-label="云南民族切换">
         <button class="eth-btn active" data-ethnic="bai">🌿 白族</button>
         <button class="eth-btn" data-ethnic="yi">🔥 彝族</button>
         <button class="eth-btn" data-ethnic="dai">🦚 傣族</button>
@@ -775,32 +896,32 @@
       </nav>
 
       <div class="top-tools">
-        <button class="tool-btn" id="btn-studio">🎙️ 原声</button>
-        <button class="tool-btn" id="btn-settings">⚙️ 大模型配置</button>
-        <button class="tool-btn" id="btn-lab">🔬 评委数据</button>
-        <button class="tool-btn" id="btn-full">⛶ 全屏</button>
+        <button class="icon-btn" id="btn-studio">🎙️ 原声</button>
+        <button class="icon-btn" id="btn-settings">⚙️ 设置</button>
+        <button class="icon-btn" id="btn-lab">🔬 数据</button>
+        <button class="icon-btn" id="btn-full">⛶ 全屏</button>
       </div>
     </header>
 
-    <!-- 主双画布 -->
-    <main class="workspace">
-      <!-- 左：AI 实景魔镜 + AR 民族头饰 + 精灵 -->
-      <section class="mirror-panel" aria-label="AI 视觉实景魔镜">
-        <div class="mirror-stage" id="mirror-stage">
+    <!-- 主舞台 -->
+    <main class="stage">
+      <!-- 左侧：沉浸式前置摄像头 AR 民族配饰魔镜 -->
+      <section class="mirror-card" aria-label="AR 民族配饰魔镜">
+        <div class="mirror-viewport" id="mirror-viewport">
           <video id="mirror-video" class="mirror-video" playsinline muted autoplay></video>
-          <canvas id="mirror-canvas" class="mirror-canvas" width="640" height="480"></canvas>
+          <canvas id="mirror-canvas" class="mirror-canvas"></canvas>
 
-          <div class="mirror-hud-top">
-            <span class="hud-pill" id="hud-vision">👁️ 摄像头未开启 · 离线精灵模式</span>
-            <span class="hud-pill" id="hud-gesture">👋 挥手切民族 · 举手触发互动</span>
+          <div class="hud-top">
+            <span class="hud-pill" id="hud-vision">👑 白族「风花雪月」AR 配饰就绪</span>
+            <span class="hud-pill" id="hud-tip">👆 轻触画面可微调配饰位置</span>
           </div>
 
-          <div class="avatar-holder">
-            <svg id="robot-svg" class="robot-svg" viewBox="0 0 260 250" role="img" aria-label="滇韵智灵表情">
+          <div class="avatar-box">
+            <svg id="robot-svg" class="robot-svg" viewBox="0 0 260 250" role="img" aria-label="滇韵智灵形象">
               <defs>
                 <linearGradient id="faceGrad" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stop-color="#fffdf8"/>
-                  <stop offset="100%" stop-color="#f0e9db"/>
+                  <stop offset="100%" stop-color="#efe8da"/>
                 </linearGradient>
                 <linearGradient id="screenGrad" x1="0" y1="0" x2="1" y2="1">
                   <stop offset="0%" stop-color="#172636"/>
@@ -808,28 +929,28 @@
                 </linearGradient>
               </defs>
               <g id="robot-body-group">
-                <circle id="aura-ring" cx="130" cy="136" r="95" fill="none" stroke="var(--gold)" stroke-width="3" stroke-dasharray="10 8" opacity="0.35"/>
+                <circle cx="130" cy="136" r="95" fill="none" stroke="var(--gold)" stroke-width="3" stroke-dasharray="10 8" opacity="0.4"/>
                 <g id="hat-bai">
-                  <path d="M52 94 Q130 22 208 94 Q190 66 130 62 Q70 66 52 94 Z" fill="#1e4d7b"/>
+                  <path d="M52 94 Q130 22 208 94 Q190 66 130 62 Q70 66 52 94 Z" fill="#1b4973"/>
                   <path d="M68 84 Q130 40 192 84" fill="none" stroke="#f7f4ec" stroke-width="5" stroke-dasharray="6 5"/>
-                  <circle cx="130" cy="48" r="11" fill="#c68b2c"/>
-                  <path d="M196 86 Q216 112 208 148" fill="none" stroke="#f7f4ec" stroke-width="6" stroke-linecap="round"/>
+                  <circle cx="130" cy="48" r="11" fill="#c68a28"/>
+                  <path d="M196 86 Q216 116 208 156" fill="none" stroke="#f7f4ec" stroke-width="6" stroke-linecap="round"/>
                 </g>
                 <g id="hat-yi" style="display:none">
-                  <path d="M54 96 L82 40 L130 28 L178 40 L206 96 Z" fill="#a62c2b"/>
+                  <path d="M54 96 L82 40 L130 28 L178 40 L206 96 Z" fill="#9f2726"/>
                   <path d="M68 88 L130 46 L192 88" fill="none" stroke="#f5d27a" stroke-width="4"/>
                   <circle cx="130" cy="44" r="8" fill="#fff"/>
                 </g>
                 <g id="hat-dai" style="display:none">
-                  <path d="M64 94 Q130 34 196 94 Z" fill="#196f5d"/>
+                  <path d="M64 94 Q130 34 196 94 Z" fill="#166a58"/>
                   <path d="M130 16 L146 56 L130 74 L114 56 Z" fill="#d9a538"/>
-                  <circle cx="130" cy="42" r="7" fill="#2d8f72"/>
+                  <circle cx="130" cy="42" r="7" fill="#288c6f"/>
                 </g>
                 <g id="hat-naxi" style="display:none">
-                  <path d="M56 96 Q130 42 204 96 Z" fill="#2c4356"/>
+                  <path d="M56 96 Q130 42 204 96 Z" fill="#294054"/>
                   <circle cx="84" cy="78" r="5" fill="#f2f5f7"/>
                   <circle cx="107" cy="68" r="5" fill="#f2f5f7"/>
-                  <circle cx="130" cy="64" r="6" fill="#b84a39"/>
+                  <circle cx="130" cy="64" r="6" fill="#b54736"/>
                   <circle cx="153" cy="68" r="5" fill="#f2f5f7"/>
                   <circle cx="176" cy="78" r="5" fill="#f2f5f7"/>
                 </g>
@@ -857,50 +978,61 @@
                 <ellipse id="mouth-talk" cx="130" cy="166" rx="14" ry="8" fill="#ffd166" style="display:none"/>
               </g>
             </svg>
-            <div class="avatar-mini-mood" id="mood-text">😊 微笑迎宾</div>
-            <button class="cam-cta-btn" id="btn-start-cam-hero">📷 开启摄像头 · 看见对面观众</button>
+            <div class="avatar-mood" id="mood-text">😊 微笑迎宾</div>
+            <button class="hero-cam-btn" id="btn-hero-cam">📷 开启前置摄像头 · 试戴民族配饰</button>
+            <div class="hero-cam-tip">手机与电脑触屏均可开启，自动在人像实时叠加云南四族全套头饰、耳坠与云肩纹饰</div>
           </div>
         </div>
 
-        <div class="mirror-actions">
-          <button class="m-btn" id="btn-toggle-cam">📷 开启魔镜</button>
-          <button class="m-btn" id="btn-toggle-ar">👑 AR头饰：开</button>
-          <button class="m-btn primary" id="btn-postcard">📸 非遗明信片</button>
+        <div class="mirror-bar">
+          <button class="big-btn" id="btn-toggle-cam">📷 开启魔镜</button>
+          <button class="big-btn" id="btn-flip-cam">👑 配饰：开</button>
+          <button class="big-btn primary" id="btn-postcard">📸 拍非遗明信片</button>
         </div>
       </section>
 
-      <!-- 右：极简实时多轮对话中枢 -->
-      <section class="chat-panel" aria-label="实时对话互动区">
-        <div class="phrase-strip">
-          <div class="phrase-info">
-            <strong id="phrase-native">白语迎宾：诺塞！（Nuò sài）</strong>
-            <div id="phrase-meaning" style="font-size:12px;color:var(--text-sub);">汉语释义：你好！欢迎来到风花雪月的大理</div>
-          </div>
-          <button class="mini-play" id="btn-play-phrase">🔊 听民族语</button>
+      <!-- 右侧：大气双模式展台（实时对话 | 非遗文化深度馆） -->
+      <section class="right-card" aria-label="交互与非遗文化馆">
+        <div class="mode-switcher" role="tablist">
+          <button class="mode-tab active" data-pane="pane-chat" role="tab">🎙️ 实时视觉对话</button>
+          <button class="mode-tab" data-pane="pane-culture" role="tab">🏛️ 非遗文化深度馆</button>
         </div>
 
-        <div class="chat-stream" id="chat-stream" aria-live="polite"></div>
+        <!-- 模式 1：实时视觉对话 -->
+        <div class="tab-pane active" id="pane-chat">
+          <div class="chat-list" id="chat-list" aria-live="polite"></div>
 
-        <div class="scene-row">
-          <button class="scene-btn" id="btn-look-me">👀 看看我并推荐</button>
-          <button class="scene-btn" id="btn-tell-story">📖 讲个非遗故事</button>
-          <button class="scene-btn" id="btn-teach-lang">🗣️ 教我民族语</button>
+          <div class="quick-prompts">
+            <button class="prompt-btn" id="btn-look-me">👀 看看我的装扮并推荐非遗</button>
+            <button class="prompt-btn" id="btn-ask-story">📖 用民族语讲个非遗故事</button>
+          </div>
+
+          <div class="voice-dock">
+            <div class="interim-line" id="interim-line">点击下方大按钮开启免动手实时对话，或切换上方「非遗文化深度馆」系统探索。</div>
+            <div class="live-row">
+              <button class="live-btn" id="btn-live-chat">
+                <span id="live-icon">🎙️</span>
+                <span id="live-label">开启实时自由对话</span>
+                <canvas id="wave-canvas" class="wave-canvas" width="84" height="28"></canvas>
+              </button>
+              <button class="mute-btn" id="btn-stop-all">⏹ 静音</button>
+            </div>
+            <div class="input-row">
+              <input id="text-input" class="text-input" type="text" placeholder="或直接输入问题（开启魔镜时自动带当前画面问大模型）..." autocomplete="off">
+              <button class="send-btn" id="btn-send">发送</button>
+            </div>
+          </div>
         </div>
 
-        <div class="voice-console">
-          <div class="interim-bar" id="interim-bar">提示：开启下方「实时自由对话」后，无需按键即可与机器人面对面连续聊天。</div>
-          <div class="live-btn-wrap">
-            <button class="live-btn" id="btn-live-chat">
-              <span id="live-icon">🎙️</span>
-              <span id="live-label">开启实时自由对话（免动手）</span>
-              <canvas id="wave-canvas" class="wave-canvas" width="92" height="30"></canvas>
-            </button>
-            <button class="stop-btn" id="btn-stop-all">⏹ 静音</button>
+        <!-- 模式 2：非遗文化深度馆 -->
+        <div class="tab-pane" id="pane-culture">
+          <div class="sub-tabs">
+            <button class="sub-tab active" data-sub="origin">📜 千年渊源</button>
+            <button class="sub-tab" data-sub="craft">🎨 古法工艺</button>
+            <button class="sub-tab" data-sub="lang">🗣️ 民族语言</button>
+            <button class="sub-tab" data-sub="quiz">✨ 趣味闯关</button>
           </div>
-          <div class="text-row">
-            <input id="text-input" class="text-input" type="text" placeholder="或直接打字提问（支持带摄像头画面一起发给大模型）..." autocomplete="off">
-            <button class="send-btn" id="btn-send">发送</button>
-          </div>
+          <div class="culture-scroll" id="culture-content"></div>
         </div>
       </section>
     </main>
@@ -908,21 +1040,21 @@
 
   <div id="toast" class="toast" role="status"></div>
 
-  <!-- 弹窗 1：AI 视觉大模型与语音硬件配置 -->
+  <!-- 弹窗 1：AI 视觉大模型与摄像头设置 -->
   <dialog id="dlg-settings">
     <div class="dlg-head">
-      <h3>⚙️ 视觉大模型与实时对话配置</h3>
+      <h3>⚙️ 视觉大模型与系统设置</h3>
       <button class="dlg-close" data-close="dlg-settings" aria-label="关闭">✕</button>
     </div>
     <div class="dlg-body">
       <div style="font-size:13px;color:var(--text-sub);line-height:1.55;">
-        <strong>无线网卡现场推荐</strong>：优先选用原生支持<strong>看摄像头画面（VLM）</strong>且国内直连高速的大模型；<strong>智谱 GLM-4V-Flash 免费可用</strong>，通义千问 <code>qwen-vl-plus</code> 识别人物穿搭与非遗极佳。
+        无线网卡现场演示首推国内直连视觉大模型：<strong>智谱 GLM-4V-Flash（官方免费看图）</strong> 或 <strong>通义千问 Qwen-VL-Plus</strong>；留空 Key 时自动运行离线非遗知识库。
       </div>
       <div class="preset-row">
         <button class="preset-btn" data-preset="glm4v">⭐ 智谱 GLM-4V-Flash（免费看图）</button>
-        <button class="preset-btn" data-preset="qwenvl">⭐ 通义千问 Qwen-VL-Plus（看图）</button>
-        <button class="preset-btn" data-preset="doubao">豆包 Vision / Ark</button>
-        <button class="preset-btn" data-preset="deepseek">DeepSeek-Chat（纯文本）</button>
+        <button class="preset-btn" data-preset="qwenvl">⭐ 通义 Qwen-VL-Plus（看图）</button>
+        <button class="preset-btn" data-preset="doubao">豆包 Vision</button>
+        <button class="preset-btn" data-preset="deepseek">DeepSeek（纯文本）</button>
         <button class="preset-btn" data-preset="ollama">本地 Ollama</button>
       </div>
 
@@ -931,21 +1063,28 @@
           <label for="cfg-mode">运行模式</label>
           <select id="cfg-mode">
             <option value="auto">智能双模（联网视觉大模型 + 断网离线兜底）</option>
-            <option value="offline">纯离线保底模式（0 延迟）</option>
+            <option value="offline">纯离线赛场保底模式</option>
           </select>
         </div>
         <div class="field">
-          <label for="cfg-vision">对话时自动附带摄像头画面</label>
+          <label for="cfg-vision">对话自动附带摄像头画面</label>
           <select id="cfg-vision">
-            <option value="on">开启（机器人实时看见对面的人与手势）</option>
-            <option value="off">关闭（仅文本对话）</option>
+            <option value="on">开启（看人穿搭、神态、手势对话）</option>
+            <option value="off">关闭（仅文本）</option>
           </select>
         </div>
         <div class="field">
-          <label for="cfg-greet">无人值守主动迎宾</label>
+          <label for="cfg-greet">无人值守靠近自动迎宾</label>
           <select id="cfg-greet">
-            <option value="on">开启（观众走近入镜自动用民族语打招呼）</option>
-            <option value="off">关闭（仅手动或语音触发）</option>
+            <option value="on">开启（入镜自动民族语问候）</option>
+            <option value="off">关闭</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cfg-facing">摄像头镜头</label>
+          <select id="cfg-facing">
+            <option value="user">前置自拍镜头（手机/触屏推荐）</option>
+            <option value="environment">后置镜头</option>
           </select>
         </div>
         <div class="field">
@@ -953,33 +1092,31 @@
           <input id="cfg-base-url" type="url" placeholder="https://open.bigmodel.cn/api/paas/v4">
         </div>
         <div class="field">
-          <label for="cfg-model">模型名称 (Model)</label>
+          <label for="cfg-model">模型名称</label>
           <input id="cfg-model" type="text" placeholder="glm-4v-flash / qwen-vl-plus">
         </div>
         <div class="field" style="grid-column: 1 / -1;">
-          <label for="cfg-api-key">API Key（仅保存在本机 config.json）</label>
-          <input id="cfg-api-key" type="password" placeholder="填入您的 API Key...">
+          <label for="cfg-api-key">API Key（仅存本机）</label>
+          <input id="cfg-api-key" type="password" placeholder="粘贴 API Key...">
         </div>
         <div class="field">
-          <label for="cfg-rate">语音语速：<span id="rate-val">1.05</span></label>
+          <label for="cfg-rate">播报语速：<span id="rate-val">1.05</span></label>
           <input id="cfg-rate" type="range" min="0.75" max="1.4" step="0.05" value="1.05">
         </div>
         <div class="field">
-          <label for="cfg-pitch">语音音调：<span id="pitch-val">1.05</span></label>
+          <label for="cfg-pitch">播报音调：<span id="pitch-val">1.05</span></label>
           <input id="cfg-pitch" type="range" min="0.8" max="1.3" step="0.05" value="1.05">
         </div>
       </div>
 
       <div style="background:var(--bg-soft);border-radius:12px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-        <div style="font-size:12px;color:var(--text-sub);">
-          <strong style="color:var(--text-main);">🦾 可选 30 元舵机联动（Web Serial）</strong>：连接 Arduino/ESP32 后说话自动点头、挥手摆臂。
-        </div>
-        <button class="mini-btn" id="btn-serial">🔌 连接串口舵机</button>
+        <span style="font-size:12px;color:var(--text-sub);"><strong style="color:var(--text-main);">🦾 Web Serial 串口舵机扩展</strong>：外接 Arduino/ESP32 后说话点头、挥手摆臂。</span>
+        <button class="mini-btn" id="btn-serial">🔌 连接舵机</button>
       </div>
     </div>
     <div class="dlg-foot">
-      <button class="tool-btn" id="btn-test-llm">🧪 测试连通</button>
-      <button class="m-btn primary" style="min-height:40px;padding:8px 18px;" id="btn-save-cfg">💾 保存配置</button>
+      <button class="icon-btn" id="btn-test-llm">🧪 测试连通</button>
+      <button class="big-btn primary" style="min-height:42px;padding:8px 20px;" id="btn-save-cfg">💾 保存设置</button>
     </div>
   </dialog>
 
@@ -990,37 +1127,30 @@
       <button class="dlg-close" data-close="dlg-studio" aria-label="关闭">✕</button>
     </div>
     <div class="dlg-body">
-      <div style="font-size:13px;color:var(--text-sub);">
-        录下少数民族同学或传承人的真实问候语（或导入 MP3/WAV），机器人开口迎宾和讲述故事时将优先播报真实原声，自动存入本机 <code>recordings/</code> 文件夹。
-      </div>
+      <div style="font-size:13px;color:var(--text-sub);">录制少数民族同学或非遗传承人的真实发音（或导入 MP3/WAV），机器人迎宾、跟读课堂和讲故事时将优先播放真人原声。</div>
       <div id="studio-list" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
-    <div class="dlg-foot">
-      <button class="tool-btn" data-close="dlg-studio">完成</button>
-    </div>
+    <div class="dlg-foot"><button class="icon-btn" data-close="dlg-studio">完成</button></div>
   </dialog>
 
   <!-- 弹窗 3：评委工程数据面板 -->
   <dialog id="dlg-lab">
     <div class="dlg-head">
-      <h3>🔬 工程原理与实验数据面板（评委答辩模式）</h3>
+      <h3>🔬 评委工程原理监测与实验数据面板</h3>
       <button class="dlg-close" data-close="dlg-lab" aria-label="关闭">✕</button>
     </div>
     <div class="dlg-body">
       <div class="metrics-grid">
         <div class="metric-card"><div class="metric-val" id="m-fps">0</div><div class="metric-label">视觉采样 FPS</div></div>
-        <div class="metric-card"><div class="metric-val" id="m-face">未入镜</div><div class="metric-label">观众人脸定位</div></div>
+        <div class="metric-card"><div class="metric-val" id="m-face">未入镜</div><div class="metric-label">人像配饰追踪</div></div>
         <div class="metric-card"><div class="metric-val" id="m-count">0</div><div class="metric-label">累计多模态交互</div></div>
-        <div class="metric-card"><div class="metric-val" id="m-ttfa">-- ms</div><div class="metric-label">最近首字响应耗时</div></div>
+        <div class="metric-card"><div class="metric-val" id="m-ttfa">-- ms</div><div class="metric-label">最近响应耗时</div></div>
       </div>
-
       <div class="preset-row">
         <button class="preset-btn" data-sim="wave">👋 模拟挥手切民族</button>
-        <button class="preset-btn" data-sim="left">🙋 模拟举左手讲故事</button>
-        <button class="preset-btn" data-sim="right">🙋 模拟举右手学民族语</button>
         <button class="preset-btn" data-sim="look">👀 模拟视觉识人推荐</button>
+        <button class="preset-btn" data-sim="reset-ar">🎯 重置配饰居中追踪</button>
       </div>
-
       <div style="max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:12px;">
         <table class="log-table">
           <thead><tr><th>时间</th><th>模态</th><th>民族</th><th>内容</th><th>耗时</th><th>引擎</th></tr></thead>
@@ -1029,8 +1159,8 @@
       </div>
     </div>
     <div class="dlg-foot">
-      <button class="tool-btn" id="btn-clear-logs">清空</button>
-      <button class="m-btn primary" style="min-height:40px;padding:8px 16px;" id="btn-export-csv">📥 导出实验数据 CSV</button>
+      <button class="icon-btn" id="btn-clear-logs">清空</button>
+      <button class="big-btn primary" style="min-height:42px;padding:8px 18px;" id="btn-export-csv">📥 导出实验数据 CSV</button>
     </div>
   </dialog>
 
@@ -1041,12 +1171,12 @@
       <button class="dlg-close" data-close="dlg-postcard" aria-label="关闭">✕</button>
     </div>
     <div class="dlg-body">
-      <img id="postcard-img" class="postcard-preview" alt="云南非遗数字明信片预览">
+      <img id="postcard-img" class="postcard-img" alt="云南非遗数字明信片">
       <div id="postcard-status" style="font-size:13px;color:var(--ok);font-weight:700;"></div>
     </div>
     <div class="dlg-foot">
-      <button class="tool-btn" data-close="dlg-postcard">关闭</button>
-      <a id="postcard-download" class="m-btn primary" style="text-decoration:none;display:inline-flex;align-items:center;min-height:40px;padding:8px 18px;" download="云南非遗数字明信片.png">⬇️ 下载明信片</a>
+      <button class="icon-btn" data-close="dlg-postcard">关闭</button>
+      <a id="postcard-download" class="big-btn primary" style="text-decoration:none;min-height:42px;padding:8px 18px;" download="云南非遗数字明信片.png">⬇️ 保存明信片</a>
     </div>
   </dialog>
 
@@ -1054,51 +1184,150 @@
     (() => {
       "use strict";
 
-      /* ================= 1. 云南四大代表民族知识与双语库 ================= */
+      /* ================= 1. 云南四大代表民族深度非遗知识库 ================= */
       const ETHNIC_DB = {
         bai: {
-          key: "bai", name: "白族", region: "大理",
-          primaryColor: "#1e4d7b", goldColor: "#c68b2c",
-          postcardTag: "大理白族 · 苍山洱海蓝白扎染",
-          phrases: [
-            { id: "bai_hello", label: "白语问候", native: "诺塞！（Nuò sài）", meaning: "你好！欢迎来到风花雪月的大理", speakText: "白语问候，诺塞，你好，欢迎来到大理苍山洱海！" },
-            { id: "bai_thanks", label: "白语致谢", native: "阿妈尼！（Ā mā ní）", meaning: "谢谢你，表达真挚谢意", speakText: "白语谢谢，读作阿妈尼。" }
+          key: "bai", name: "白族", region: "大理白族自治州",
+          arTitle: "白族「风花雪月」包头巾 + 银坠 + 扎染云肩",
+          heritageLevel: "国家级非物质文化遗产 · 2006年首批入选",
+          heritageTitle: "大理白族扎染技艺与三道茶礼仪",
+          primaryColor: "#1b4973", goldColor: "#c68a28",
+          postcardTag: "大理白族 · 风花雪月蓝白扎染",
+          poemFallback: "苍山云影染靛青，风花雪月迎远客——大理白族非遗留念",
+          stories: [
+            {
+              title: "蓝白之间的苍山云影：白族扎染千年技艺",
+              body: "白族扎染古称“绞缬”，在大理喜洲周城村已传承上千年。白族先民顺应自然，采集苍山野生板蓝根（马蓝）发酵成天然植物靛蓝染料。匠人先在纯白土布上拓印蝴蝶、山茶、梅花等吉祥纹样，再用棉线一针一线细致缝扎成大小不一的“疙瘩”，经七八次浸染与自然氧化后拆线漂洗。\n\n被棉线扎紧的地方留白成花，未扎处浸润成深深浅浅的靛蓝，晕染出如苍山流动云海、洱海叠翠浪花般的肌理。天然板蓝根赋予布料淡雅草木香与亲肤抗菌特性，是云南绿色低碳传统手工艺的生动典范。"
+            },
+            {
+              title: "一苦二甜三回味：白族三道茶的人生哲学",
+              body: "白族三道茶是白族招待尊贵客人的最高礼节，2014年列入国家级非遗。第一道“苦茶”将苍山绿茶在土陶小罐中烤至焦香，冲入沸水刹那声响如雷，又称“雷响茶”，寓意立业之初要经得起历练；第二道“甜茶”融入大理乳扇、核桃仁与红糖，香甜浓郁，象征苦尽甘来；第三道“回味茶”以蜂蜜配爆米花、几粒花椒与肉桂，甜、香、麻、辣百味交织，提醒人们常怀感恩与反思。"
+            }
           ],
-          story: "诺塞！白族扎染距今已有千年历史，2006年入选首批国家级非遗。大理周城的白族阿妈用棉线将白棉布精细缝扎，再浸入苍山野生板蓝根发酵的天然靛蓝染缸反复氧化，拆线后蓝底白花宛如苍山云影与洱海浪花，环保亲肤且久洗不褪色。",
-          poemFallback: "苍山云影染靛青，洱海清风迎远客——大理白族非遗留念"
+          crafts: [
+            { step: "1", title: "绘图刷花", desc: "采用镂空花版与可水洗植物汁液，在纯白棉麻布上精准印出蝴蝶、云纹等对称传统图样。" },
+            { step: "2", title: "绞扎缝缀", desc: "以针线沿图案轮廓细密挑缝、拉紧打结；针脚越密、结扣越紧，染色后的留白冰裂纹越精致。" },
+            { step: "3", title: "靛缸浸染", desc: "将扎好的布料浸入天然板蓝根发酵染缸，反复浸润、提晾、接触空气氧化，使靛蓝层层入丝。" },
+            { step: "4", title: "拆线漂洗", desc: "用小剪小心挑断棉线，以苍山清泉反复漂洗晾干，每块布都会绽放不可复制的自然晕染花纹。" }
+          ],
+          phrases: [
+            { id: "bai_hello", label: "白语问候", native: "诺塞！（Nuò sài）", meaning: "你好！欢迎来到大理苍山洱海", scene: "见面迎宾最亲切的日常问候", speakText: "白语问候，诺塞，意思是你好好，欢迎来到大理！" },
+            { id: "bai_thanks", label: "白语致谢", native: "阿妈尼！（Ā mā ní）", meaning: "谢谢你", scene: "接受茶水或赞美时的礼貌回应", speakText: "白语谢谢，读作阿妈尼。" },
+            { id: "bai_guest", label: "白族雅称", native: "阿鹏哥 / 金花妹", meaning: "对白族俊朗男儿与美丽姑娘的爱称", scene: "大理文旅迎宾常用尊称", speakText: "在大理，称呼男客人为阿鹏哥，女客人为金花妹！" },
+            { id: "bai_craft", label: "非遗核心词", native: "板蓝根靛染（周城绞缬）", meaning: "纯天然植物中草药染成的苍山靛青", scene: "介绍扎染绿色生态价值", speakText: "大理周城白族扎染以天然板蓝根为染料，环保不褪色。" }
+          ],
+          quizzes: [
+            { q: "白族传统扎染最核心的天然植物染料是什么？", opts: ["A. 板蓝根（马蓝）", "B. 化学合成墨水", "C. 咖啡渣", "D. 紫甘蓝汁"], ans: 0, exp: "答对啦！板蓝根发酵制靛天然环保、越洗越温润。" },
+            { q: "白族姑娘头饰中“右侧飘逸的白穗”象征大理风花雪月中的哪一景？", opts: ["A. 上关花", "B. 下关风", "C. 苍山雪", "D. 洱海月"], ans: 1, exp: "太棒了！飘动的洁白长穗象征下关风，洁白帽顶象征苍山雪，弯月形状象征洱海月，绣花象征上关花！" }
+          ]
         },
+
         yi: {
-          key: "yi", name: "彝族", region: "楚雄/红河",
-          primaryColor: "#a62c2b", goldColor: "#d4962a",
+          key: "yi", name: "彝族", region: "楚雄 / 红河 / 石林",
+          arTitle: "彝族「火把鸡冠银冠」+ 银耳坠 + 马缨花云肩",
+          heritageLevel: "国家级非物质文化遗产 · 千年赛装节活态传承",
+          heritageTitle: "云南彝族刺绣与火把节文化",
+          primaryColor: "#9f2726", goldColor: "#d29426",
           postcardTag: "云南彝族 · 火把映红马缨花绣",
-          phrases: [
-            { id: "yi_hello", label: "彝语祝福", native: "孜莫格尼！（Zī mò gé ní）", meaning: "吉祥如意！彝族最温暖的祝福", speakText: "彝语祝福，孜莫格尼，祝你吉祥如意！" },
-            { id: "yi_cheer", label: "彝语欢呼", native: "瓦几瓦！（Wǎ jǐ wǎ）", meaning: "太棒了！用来赞美与欢呼", speakText: "彝语瓦几瓦，意思是好极了、太棒了！" }
+          poemFallback: "红焰马缨绣山河，篝火弦歌孜莫格尼——云南彝族非遗留念",
+          stories: [
+            {
+              title: "穿在身上的指尖史诗：楚雄彝族刺绣与赛装节",
+              body: "在楚雄永仁直苴村，每年正月十五都会上演延续 1350 多年的“世界最古老乡村 T 台秀”——彝族赛装节。彝族没有停留在纸面上的画卷，而是把太阳纹、高山马缨花、虎图腾与八角花用红、黄、黑三色丝线一针一线绣在服饰上。\n\n彝绣讲究“以黑为底显大地庄重，以红为焰颂火把光明，以黄为光敬太阳丰收”。如今借助数字文旅与现代设计，这项“指尖上的非遗”已登上米兰、巴黎时装周，带动数万云南绣娘在家门口增收致富。"
+            },
+            {
+              title: "星河落凡尘：彝族火把节的英雄传说",
+              body: "每年农历六月二十四日是彝族最隆重的传统节日——火把节，被誉为“东方狂欢节”。相传远古英雄支格阿龙率领族人战胜危害禾苗的天虫，家家户户点燃松明火把巡游田埂驱虫护稼。夜幕降临，漫山火龙辉映星河，人们弹起大三弦、跳起热情的左脚舞，传递崇尚光明、团结无畏的民族精神。"
+            }
           ],
-          story: "孜莫格尼！云南楚雄彝族刺绣被称为穿在身上的民族史诗。彝族姑娘以黑为底、以红为焰、以黄为光，把高山马缨花、太阳纹与虎图腾绣进衣裙，每年赛装节的乡村T台秀已有千年历史，如今正借数字文旅走向世界舞台。",
-          poemFallback: "红焰马缨绣山河，篝火弦歌孜莫格尼——云南彝族非遗留念"
+          crafts: [
+            { step: "1", title: "画纹选布", desc: "精选耐磨青黑土布或红锦，以高山马缨花、太阳八角纹和虎图腾构成对称或放射状构图。" },
+            { step: "2", title: "数纱挑花", desc: "不打底稿，凭借世代相传的技艺直接数着布匹经纬纱线精准挑绣，图案工整如画。" },
+            { step: "3", title: "贴布镂空", desc: "将红黄对比色布片剪成花瓣形状贴缝于黑底布面，再用金线与彩线锁边，层次立体鲜明。" },
+            { step: "4", title: "打籽缀银", desc: "以丝线反复绕针打籽做出饱满花蕊，点缀手工小银泡与流苏，行走间光彩流转。" }
+          ],
+          phrases: [
+            { id: "yi_hello", label: "彝语祝福", native: "孜莫格尼！（Zī mò gé ní）", meaning: "吉祥如意！幸福安康！", scene: "彝族最经典、最温暖的见面与节日祝福", speakText: "彝语祝福，孜莫格尼，祝您吉祥如意，幸福安康！" },
+            { id: "yi_cheer", label: "彝语赞美", native: "瓦几瓦！（Wǎ jǐ wǎ）", meaning: "太棒了！好极了！", scene: "鼓掌点赞、互动喝彩时使用", speakText: "彝语瓦几瓦，意思是好极了、太棒了！" },
+            { id: "yi_thanks", label: "彝语致谢", native: "卡沙沙！（Kǎ shā shā）", meaning: "谢谢你", scene: "表达感谢的常用礼貌语", speakText: "彝语谢谢，读作卡沙沙。" },
+            { id: "yi_flower", label: "文化图腾", native: "马缨花（火红之花）", meaning: "盛开在云南高山的彝族吉祥之花", scene: "彝族刺绣与服饰最常见纹样", speakText: "火红的马缨花是云南彝族刺绣最具代表性的吉祥纹样。" }
+          ],
+          quizzes: [
+            { q: "彝族最著名的传统吉祥祝福语“孜莫格尼”是什么意思？", opts: ["A. 吉祥如意", "B. 天气很好", "C. 明天再见", "D. 一起吃饭"], ans: 0, exp: "答对啦！“孜莫格尼”是彝族对亲友最诚挚的美好祝愿。" },
+            { q: "延续千年的彝族传统服饰展示盛会“乡村 T 台秀”叫什么名字？", opts: ["A. 赛装节", "B. 赛船节", "C. 风筝节", "D. 采茶节"], ans: 0, exp: "完全正确！楚雄永仁直苴村的彝族赛装节已有 1350 多年历史！" }
+          ]
         },
+
         dai: {
-          key: "dai", name: "傣族", region: "西双版纳",
-          primaryColor: "#196f5d", goldColor: "#c9932b",
+          key: "dai", name: "傣族", region: "西双版纳 / 德宏",
+          arTitle: "傣族「孔雀金羽冠」+ 垂珠金耳坠 + 傣锦金链",
+          heritageLevel: "国家级非物质文化遗产 · 联结东盟文化纽带",
+          heritageTitle: "傣族贝叶经、孔雀舞与泼水节",
+          primaryColor: "#166a58", goldColor: "#c99128",
           postcardTag: "西双版纳傣族 · 雨林孔雀贝叶经",
-          phrases: [
-            { id: "dai_hello", label: "傣语祝福", native: "水！水！水！（吉祥圣水）", meaning: "泼水节欢呼，洗去烦恼带来好运", speakText: "傣族泼水节最美好的祝福，水，水，水，愿吉祥安康常伴左右！" },
-            { id: "dai_greet", label: "傣乡问候", native: "糯闷！（Nuò mèn）", meaning: "平安顺遂，开心常伴", speakText: "西双版纳欢迎你，祝你平安顺遂！" }
+          poemFallback: "澜沧碧水映孔雀，贝叶清风书吉祥——西双版纳傣族非遗留念",
+          stories: [
+            {
+              title: "刻在树叶上的热带图书馆：傣族贝叶经",
+              body: "在造纸术传入热带雨林之前，傣族先民采摘高大贝多罗树嫩叶，经蒸煮防虫、压平打磨，用细铁笔在叶片上刻写圆润优雅的老傣文，再以植物油调锅底松烟擦拭显字，打孔穿绳装帧成册，这便是国家级非遗“贝叶经”。\n\n贝叶经防潮抗蛀，历经数百年依然墨迹清晰，收录了傣族历法、医药、长诗与“有林才有水、有水才有田”的雨林生态哲学。更难得的是，贝叶文化与老挝、泰国、缅甸等东盟邻国一脉相承，是云南面向南亚东南亚数字文旅合作的文化金桥。"
+            },
+            {
+              title: "灵动三道弯：孔雀舞与泼水节的生态祝福",
+              body: "在傣族心中，绿孔雀象征善良、和平与吉祥。傣族孔雀舞最具韵味的身段是“三道弯”——头、腰、膝呈优美曲线，指尖模拟孔雀饮水、理羽与开屏。每年傣历新年泼水节，人们以清泉互洒祝福，齐声欢呼“水！水！水！”，传递人与雨林和谐共生的诗意情怀。"
+            }
           ],
-          story: "欢迎来到澜沧江畔的西双版纳！傣族国家级非遗贝叶经，是用热带雨林中的贝多罗树叶经蒸煮、压平、铁笔刻字与松烟上墨制成，防潮防虫可保存数百年，记载着傣族历法、医药与热带雨林生态智慧，被誉为刻在树叶上的千年图书馆。",
-          poemFallback: "澜沧碧水映孔雀，贝叶清风书吉祥——西双版纳傣族非遗留念"
+          crafts: [
+            { step: "1", title: "采叶修剪", desc: "挑选雨林中大小匀称的贝多罗树嫩叶，去除硬梗并裁切成标准长条形叶胚。" },
+            { step: "2", title: "草药蒸煮", desc: "放入加有天然草药的大锅蒸煮去脂，使叶片变得柔韧防裂且天然防虫蛀。" },
+            { step: "3", title: "压平铁刻", desc: "重物压平阴干后，由经师手持特制细铁笔在叶面稳稳刻出优美的传统傣文。" },
+            { step: "4", title: "上墨装帧", desc: "涂抹核桃油与松烟墨显出清晰字迹，擦净余墨后打孔穿绳、配彩绘护经板成册。" }
+          ],
+          phrases: [
+            { id: "dai_hello", label: "泼水节祝福", native: "水！水！水！（吉祥圣水）", meaning: "洗去烦恼，带来幸福与安康", scene: "西双版纳泼水节最热烈的欢呼", speakText: "傣族泼水节最响亮的祝福，水，水，水，愿吉祥安康伴你左右！" },
+            { id: "dai_greet", label: "傣乡问候", native: "糯闷！（Nuò mèn）", meaning: "平安顺遂，开心常伴", scene: "西双版纳亲切问候与交流", speakText: "西双版纳欢迎您，糯闷，祝您平安顺遂！" },
+            { id: "dai_guest", label: "傣族雅称", native: "骚多哩 / 猫多哩", meaning: "美丽的姑娘 / 英俊的小伙", scene: "傣乡旅游与东盟文化交流常用称呼", speakText: "在西双版纳，称赞美丽的姑娘为骚多哩，帅气的小伙为猫多哩。" },
+            { id: "dai_beiye", label: "非遗核心词", native: "坦兰（贝叶经）", meaning: "刻在贝多罗树叶上的千年百科全书", scene: "展示云南与东盟同源文化瑰宝", speakText: "傣语称贝叶经为坦兰，是刻在树叶上的千年文化宝库。" }
+          ],
+          quizzes: [
+            { q: "傣族国家级非遗“贝叶经”是刻写在什么天然材料上的？", opts: ["A. 贝多罗树叶", "B. 竹片", "C. 羊皮", "D. 桑皮纸"], ans: 0, exp: "答对啦！贝叶经刻在贝多罗树叶上，防潮抗蛀可保存数百年。" },
+            { q: "傣族孔雀舞最具代表性的优美身段被称为什么？", opts: ["A. 三道弯", "B. 一字步", "C. 回旋跳", "D. 踩高跷"], ans: 0, exp: "非常棒！头、腰、膝形成的“三道弯”展现孔雀极致的灵动之美。" }
+          ]
         },
+
         naxi: {
-          key: "naxi", name: "纳西族", region: "丽江",
-          primaryColor: "#2c4356", goldColor: "#b84a39",
+          key: "naxi", name: "纳西族", region: "丽江市",
+          arTitle: "纳西族「披星戴月七星冠」+ 大银环 + 日月星辰肩饰",
+          heritageLevel: "联合国教科文组织《世界记忆名录》 · 2003年入选",
+          heritageTitle: "纳西东巴象形文字、东巴纸与纳西古乐",
+          primaryColor: "#294054", goldColor: "#b54736",
           postcardTag: "丽江纳西族 · 玉龙雪山东巴象形文",
-          phrases: [
-            { id: "naxi_hello", label: "纳西问候", native: "阿勒！（Ā lè）", meaning: "你好！玉龙雪山下的亲切问候", speakText: "纳西语问候，阿勒，你好，胖金哥胖金妹欢迎来到丽江！" },
-            { id: "naxi_guest", label: "纳西尊称", native: "胖金哥、胖金妹吉祥！", meaning: "对尊贵男女客人的亲切称呼", speakText: "在丽江，尊称男客人为胖金哥，女客人为胖金妹，祝你们吉祥如意！" }
+          poemFallback: "玉龙雪映东巴墨，披星戴月颂吉祥——丽江纳西族非遗留念",
+          stories: [
+            {
+              title: "活着的图画象形文字：纳西东巴文与千年东巴纸",
+              body: "在玉龙雪山脚下的丽江，纳西族保存着世界上唯一仍在活态使用的象形文字体系——东巴文。它用 1400 多个灵动符号描绘天地万物：画光芒太阳代表白天，画流云江水代表金沙江，2003年入选联合国《世界记忆名录》。\n\n书写东巴典籍的“东巴纸”堪称造纸奇迹：取高原野生荛花灌木内皮手工捶浆抄制，含天然微毒抗虫成分，厚实耐折，素有“东巴纸寿千年”之美誉，让纳西族“人与自然是同父异母兄弟”的生态智慧薪火相传。"
+            },
+            {
+              title: "穿越唐宋的丝竹清音：纳西古乐",
+              body: "丽江纳西古乐汇聚《白沙细乐》《洞经音乐》等古老乐章，珍藏了大量中原唐宋词牌与元明宫廷礼乐遗韵，如《浪淘沙》《水龙吟》。乐师手抚古老的曲项琵琶、苏古笃与波伯，曲调典雅空灵，被誉为“中国古代音乐的活化石”，见证了云南多民族交往交流交融的深厚历史。"
+            }
           ],
-          story: "阿勒！在玉龙雪山脚下，纳西族保存着世界上唯一仍在活态使用的图画象形文字——东巴文，入选了联合国世界记忆名录。书写东巴经的东巴纸以高原荛花树皮手工制作，天然抗虫防蛀，民间素有东巴纸寿千年的美誉。",
-          poemFallback: "玉龙雪映东巴墨，古乐清音颂吉祥——丽江纳西族非遗留念"
+          crafts: [
+            { step: "1", title: "采剥荛花", desc: "采摘高海拔野生荛花枝条，剥取树皮并仔细刮除表层黑皮，仅留洁白坚韧的内层纤维。" },
+            { step: "2", title: "灰汁蒸煮", desc: "用天然草木灰滤液大锅慢火蒸煮数小时，充分软化植物长纤维并保留抗虫特性。" },
+            { step: "3", title: "石板捶浆", desc: "置于青石板上用木槌反复捶打成细腻绵长的天然原浆，无需任何化学漂白剂。" },
+            { step: "4", title: "竹帘抄晒", desc: "在木槽清水中用竹帘均匀荡浆成形，贴于木板迎着雪山阳光自然晾干成“千年东巴纸”。" }
+          ],
+          phrases: [
+            { id: "naxi_hello", label: "纳西问候", native: "阿勒！（Ā lè）", meaning: "你好！玉龙雪山下的亲切问候", scene: "丽江古城见面最地道的招呼语", speakText: "纳西语问候，阿勒，意思是你好，欢迎来到玉龙雪山下的丽江！" },
+            { id: "naxi_guest", label: "丽江尊称", native: "胖金哥 / 胖金妹", meaning: "对尊贵男女客人的亲切美称", scene: "纳西族“以健美为尊”的独特文化称呼", speakText: "在丽江，尊称男客人为胖金哥，女客人为胖金妹，祝你们吉祥！" },
+            { id: "naxi_star", label: "服饰文化", native: "披星戴月（七星羊皮披肩）", meaning: "象征纳西妇女勤劳与星月相伴的宇宙观", scene: "纳西传统服饰最具辨识度的经典配饰", speakText: "纳西族的披星戴月披肩绣有日月与北斗七星，象征勤劳与智慧。" },
+            { id: "naxi_dongba", label: "世界遗产", native: "东巴文（活态象形文字）", meaning: "入选联合国世界记忆名录的文字活化石", scene: "介绍纳西生态保护与文化传承", speakText: "纳西东巴文是世界上唯一仍在活态使用的象形文字。" }
+          ],
+          quizzes: [
+            { q: "被列入联合国《世界记忆名录》的纳西族文化遗产是什么？", opts: ["A. 东巴古籍文献（东巴文）", "B. 甲骨文", "C. 楔形文字", "D. 圣书体"], ans: 0, exp: "完全正确！纳西东巴古籍记录了珍贵的生态观与历史文化。" },
+            { q: "民间美誉“寿千年”且天然防虫蛀的东巴纸主要原料是什么？", opts: ["A. 高原荛花树皮", "B. 废旧报纸", "C. 稻草秸秆", "D. 棉花"], ans: 0, exp: "答对啦！高原荛花树皮含天然防虫成分，纤维绵长厚实。" }
+          ]
         }
       };
       const ETHNIC_ORDER = ["bai", "yi", "dai", "naxi"];
@@ -1108,6 +1337,7 @@
         mode: "auto",
         vision: "on",
         autoGreet: "on",
+        facing: "user",
         baseUrl: "https://open.bigmodel.cn/api/paas/v4",
         model: "glm-4v-flash",
         apiKey: "",
@@ -1117,22 +1347,23 @@
 
       const state = {
         ethnic: "bai",
-        phraseIdx: { bai: 0, yi: 0, dai: 0, naxi: 0 },
+        cultureTab: "origin",
+        quizScore: 0,
         config: { ...DEFAULT_CFG },
         hasBackend: false,
         camActive: false,
         arEnabled: true,
-        autoGreet: true,
+        manualAnchor: null, // 若用户手动点击/拖动画面，精准锁定配饰锚点
         faceHoldMs: 0,
         lastGreetTs: 0,
         liveChat: false,
         speaking: false,
         thinking: false,
-        history: [], // 多轮文本上下文（不含历史大图，省带宽）
+        history: [],
         recordings: {},
         logs: [],
         metrics: { fps: 0, faceDetected: false, count: 0, ttfa: "-- ms" },
-        faceTrack: { x: 0.5, y: 0.36, w: 0.28, seen: false },
+        faceTrack: { x: 0.5, y: 0.42, w: 0.34, seen: false },
         lastGestureTs: 0,
         serialWriter: null
       };
@@ -1141,11 +1372,11 @@
       const els = {
         modeDot: $("mode-dot"),
         modeLabel: $("mode-label"),
-        mirrorStage: $("mirror-stage"),
+        viewport: $("mirror-viewport"),
         video: $("mirror-video"),
         canvas: $("mirror-canvas"),
         hudVision: $("hud-vision"),
-        hudGesture: $("hud-gesture"),
+        hudTip: $("hud-tip"),
         robotSvg: $("robot-svg"),
         eyesNormal: $("eyes-normal"),
         eyesHappy: $("eyes-happy"),
@@ -1156,15 +1387,14 @@
         mouthTalk: $("mouth-talk"),
         moodText: $("mood-text"),
         btnToggleCam: $("btn-toggle-cam"),
-        btnToggleAr: $("btn-toggle-ar"),
-        phraseNative: $("phrase-native"),
-        phraseMeaning: $("phrase-meaning"),
-        chatStream: $("chat-stream"),
+        btnFlipCam: $("btn-flip-cam"),
+        chatList: $("chat-list"),
+        cultureContent: $("culture-content"),
         btnLive: $("btn-live-chat"),
         liveIcon: $("live-icon"),
         liveLabel: $("live-label"),
         waveCanvas: $("wave-canvas"),
-        interimBar: $("interim-bar"),
+        interimLine: $("interim-line"),
         textInput: $("text-input"),
         toast: $("toast"),
         dlgSettings: $("dlg-settings"),
@@ -1173,13 +1403,13 @@
         dlgPostcard: $("dlg-postcard")
       };
 
-      /* ================= 3. 工具函数 ================= */
+      /* ================= 3. 基础工具 ================= */
       let toastTimer = null;
       function showToast(msg) {
         els.toast.textContent = msg;
         els.toast.classList.add("show");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => els.toast.classList.remove("show"), 2600);
+        toastTimer = setTimeout(() => els.toast.classList.remove("show"), 2800);
       }
 
       async function sendSerial(cmd) {
@@ -1202,15 +1432,11 @@
         if (state.logs.length > 80) state.logs.pop();
         renderLab();
         if (state.hasBackend) {
-          fetch("api/log", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(item)
-          }).catch(() => {});
+          fetch("api/log", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(item) }).catch(() => {});
         }
       }
 
-      /* ================= 4. 精灵表情与动态动画 ================= */
+      /* ================= 4. 精灵表情动画 ================= */
       let mouthTimer = null;
       function setMood(mood, label) {
         els.moodText.textContent = label;
@@ -1224,33 +1450,21 @@
 
       function setMouthTalking(on) {
         clearInterval(mouthTimer);
-        if (!on) {
-          els.mouthSmile.style.display = "block";
-          els.mouthTalk.style.display = "none";
-          return;
-        }
+        if (!on) { els.mouthSmile.style.display = "block"; els.mouthTalk.style.display = "none"; return; }
         els.mouthSmile.style.display = "none";
         els.mouthTalk.style.display = "block";
         let open = true;
-        mouthTimer = setInterval(() => {
-          open = !open;
-          els.mouthTalk.setAttribute("ry", open ? "9" : "4");
-        }, 150);
+        mouthTimer = setInterval(() => { open = !open; els.mouthTalk.setAttribute("ry", open ? "9" : "4"); }, 150);
       }
 
       setInterval(() => {
         if (els.eyesNormal.style.display === "none") return;
         els.eyesNormal.style.display = "none";
         els.eyesBlink.style.display = "block";
-        setTimeout(() => {
-          if (els.eyesHappy.style.display === "none") {
-            els.eyesBlink.style.display = "none";
-            els.eyesNormal.style.display = "block";
-          }
-        }, 130);
-      }, 4000);
+        setTimeout(() => { if (els.eyesHappy.style.display === "none") { els.eyesBlink.style.display = "none"; els.eyesNormal.style.display = "block"; } }, 130);
+      }, 4200);
 
-      /* ================= 5. 流式分段语音播报引擎（防回声硬互斥） ================= */
+      /* ================= 5. 流式分段语音播报（防回声硬互斥） ================= */
       let ttsQueue = [];
       let activeAudio = null;
       let resumeListenTimer = null;
@@ -1258,26 +1472,23 @@
       function pickZhVoice() {
         if (!("speechSynthesis" in window)) return null;
         const list = window.speechSynthesis.getVoices() || [];
-        return (
-          list.find((v) => v.lang.includes("zh-CN") && /Xiaoxiao|Xiaoyi|Yaoyao|Tingting|Microsoft|Google/i.test(v.name)) ||
-          list.find((v) => v.lang.toLowerCase().includes("zh")) ||
-          null
-        );
+        return list.find((v) => v.lang.includes("zh-CN") && /Xiaoxiao|Xiaoyi|Tingting|Microsoft|Google/i.test(v.name)) ||
+               list.find((v) => v.lang.toLowerCase().includes("zh")) || null;
       }
 
-      function updateLiveBtnUI() {
+      function updateLiveUI() {
         els.btnLive.classList.remove("active", "speaking");
         if (state.speaking) {
           els.btnLive.classList.add("speaking");
           els.liveIcon.textContent = "✋";
-          els.liveLabel.textContent = "智灵讲述中（轻触可随时打断插话）";
+          els.liveLabel.textContent = "智灵讲述中（轻触可打断插话）";
         } else if (state.liveChat) {
           els.btnLive.classList.add("active");
           els.liveIcon.textContent = "🟢";
-          els.liveLabel.textContent = "实时自由对话已开启 · 请直接说话";
+          els.liveLabel.textContent = "实时自由对话中 · 请直接说话";
         } else {
           els.liveIcon.textContent = "🎙️";
-          els.liveLabel.textContent = "开启实时自由对话（免动手）";
+          els.liveLabel.textContent = "开启实时自由对话";
         }
       }
 
@@ -1288,12 +1499,9 @@
         clearTimeout(resumeListenTimer);
         if (activeAudio) { activeAudio.pause(); activeAudio = null; }
         if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-        setMood("idle", "😊 微笑倾听");
-        if (!keepLive) {
-          state.liveChat = false;
-          stopListening();
-        }
-        updateLiveBtnUI();
+        setMood("idle", "😊 微笑待命");
+        if (!keepLive) { state.liveChat = false; stopListening(); }
+        updateLiveUI();
       }
 
       function enqueueSpeech(text) {
@@ -1308,38 +1516,29 @@
           state.speaking = false;
           setMouthTalking(false);
           setMood("idle", state.liveChat ? "👂 请继续说话..." : "😊 微笑待命");
-          updateLiveBtnUI();
-          // 播报彻底结束后延迟 520ms 自动恢复倾听（彻底杜绝音响回声自激）
+          updateLiveUI();
           if (state.liveChat && !state.thinking) {
             clearTimeout(resumeListenTimer);
-            resumeListenTimer = setTimeout(() => {
-              if (state.liveChat && !state.speaking && !state.thinking) startListening();
-            }, 520);
+            resumeListenTimer = setTimeout(() => { if (state.liveChat && !state.speaking && !state.thinking) startListening(); }, 520);
           }
           return;
         }
-
-        // 说话期间强制停麦防回声
         stopListening();
         state.speaking = true;
-        setMood("speaking", "🗣️ 正在实时回应");
+        setMood("speaking", "🗣️ 正在讲述非遗");
         setMouthTalking(true);
-        updateLiveBtnUI();
-
-        const nextText = ttsQueue.shift();
-        if (!("speechSynthesis" in window)) {
-          setTimeout(drainSpeechQueue, 600);
-          return;
-        }
-        const utter = new SpeechSynthesisUtterance(nextText);
-        utter.lang = "zh-CN";
-        utter.rate = Number(state.config.rate) || 1.05;
-        utter.pitch = Number(state.config.pitch) || 1.05;
-        const voice = pickZhVoice();
-        if (voice) utter.voice = voice;
-        utter.onend = () => drainSpeechQueue();
-        utter.onerror = () => drainSpeechQueue();
-        window.speechSynthesis.speak(utter);
+        updateLiveUI();
+        const seg = ttsQueue.shift();
+        if (!("speechSynthesis" in window)) { setTimeout(drainSpeechQueue, 600); return; }
+        const u = new SpeechSynthesisUtterance(seg);
+        u.lang = "zh-CN";
+        u.rate = Number(state.config.rate) || 1.05;
+        u.pitch = Number(state.config.pitch) || 1.05;
+        const v = pickZhVoice();
+        if (v) u.voice = v;
+        u.onend = () => drainSpeechQueue();
+        u.onerror = () => drainSpeechQueue();
+        window.speechSynthesis.speak(u);
       }
 
       function playNativePhrase(phraseObj, afterText = "") {
@@ -1348,76 +1547,58 @@
         if (recUrl) {
           stopListening();
           state.speaking = true;
-          setMood("speaking", "🎙️ 播放真人民族原声");
+          setMood("speaking", "🎙️ 播放民族原声");
           setMouthTalking(true);
-          updateLiveBtnUI();
+          updateLiveUI();
           activeAudio = new Audio(recUrl);
-          activeAudio.onended = () => {
-            activeAudio = null;
-            state.speaking = false;
-            if (afterText) enqueueSpeech(afterText);
-            else drainSpeechQueue();
-          };
-          activeAudio.onerror = () => {
-            activeAudio = null;
-            state.speaking = false;
-            enqueueSpeech(afterText ? phraseObj.speakText + "。" + afterText : phraseObj.speakText);
-          };
-          activeAudio.play().catch(() => {
-            state.speaking = false;
-            enqueueSpeech(afterText ? phraseObj.speakText + "。" + afterText : phraseObj.speakText);
-          });
+          activeAudio.onended = () => { activeAudio = null; state.speaking = false; if (afterText) enqueueSpeech(afterText); else drainSpeechQueue(); };
+          activeAudio.onerror = () => { activeAudio = null; state.speaking = false; enqueueSpeech(afterText ? phraseObj.speakText + "。" + afterText : phraseObj.speakText); };
+          activeAudio.play().catch(() => { state.speaking = false; enqueueSpeech(afterText ? phraseObj.speakText + "。" + afterText : phraseObj.speakText); });
         } else {
           enqueueSpeech(afterText ? phraseObj.speakText + "。" + afterText : phraseObj.speakText);
         }
       }
 
-      /* ================= 6. 实时麦克风声纹与免动手语音识别 ================= */
+      /* ================= 6. 语音识别与声纹 ================= */
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      let recognizer = null;
-      let micStream = null;
-      let waveRaf = null;
+      let recognizer = null, micStream = null, waveRaf = null;
       const waveCtx = els.waveCanvas.getContext("2d");
 
-      async function startWaveVisualizer() {
+      async function startWave() {
         if (micStream || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
         try {
           micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-          const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          const src = audioCtx.createMediaStreamSource(micStream);
-          const analyser = audioCtx.createAnalyser();
-          analyser.fftSize = 64;
-          src.connect(analyser);
-          const buf = new Uint8Array(analyser.frequencyBinCount);
+          const ac = new (window.AudioContext || window.webkitAudioContext)();
+          const an = ac.createAnalyser();
+          an.fftSize = 64;
+          ac.createMediaStreamSource(micStream).connect(an);
+          const buf = new Uint8Array(an.frequencyBinCount);
           const draw = () => {
             if (!state.liveChat) { waveRaf = null; return; }
             waveRaf = requestAnimationFrame(draw);
-            analyser.getByteFrequencyData(buf);
-            waveCtx.clearRect(0, 0, 92, 30);
+            an.getByteFrequencyData(buf);
+            waveCtx.clearRect(0, 0, 84, 28);
             waveCtx.fillStyle = "#ffffff";
-            for (let i = 0; i < 12; i++) {
-              const v = Math.max(3, (buf[i] / 255) * 26);
-              waveCtx.fillRect(i * 7 + 4, (30 - v) / 2, 4, v);
+            for (let i = 0; i < 11; i++) {
+              const v = Math.max(3, (buf[i] / 255) * 24);
+              waveCtx.fillRect(i * 7 + 4, (28 - v) / 2, 4, v);
             }
           };
           draw();
         } catch (e) {}
       }
 
-      function stopWaveVisualizer() {
+      function stopWave() {
         if (waveRaf) cancelAnimationFrame(waveRaf);
         waveRaf = null;
-        if (micStream) {
-          micStream.getTracks().forEach((t) => t.stop());
-          micStream = null;
-        }
+        if (micStream) { micStream.getTracks().forEach((t) => t.stop()); micStream = null; }
       }
 
       function startListening() {
         if (!SpeechRec) {
-          showToast("请用 Windows 自带 Microsoft Edge 打开本地地址以使用实时中文语音");
+          showToast("当前手机浏览器暂不支持连续语音识别，可直接点击打字或逛「非遗文化馆」；笔记本请用 Microsoft Edge");
           state.liveChat = false;
-          updateLiveBtnUI();
+          updateLiveUI();
           return;
         }
         if (recognizer) return;
@@ -1426,231 +1607,351 @@
           recognizer.lang = "zh-CN";
           recognizer.continuous = false;
           recognizer.interimResults = true;
-
-          recognizer.onstart = () => {
-            els.interimBar.textContent = "🟢 正在聆听您的声音，请直接说话...";
-            setMood("idle", "👂 认真倾听中");
+          recognizer.onstart = () => { els.interimLine.textContent = "🟢 正在倾听，请直接说话..."; setMood("idle", "👂 认真倾听中"); };
+          recognizer.onresult = (e) => {
+            let txt = "", fin = false;
+            for (let i = e.resultIndex; i < e.results.length; i++) { txt += e.results[i][0].transcript; if (e.results[i].isFinal) fin = true; }
+            els.interimLine.textContent = "🗣️ 听到：「" + txt + "」";
+            if (fin && txt.trim().length >= 2) { const q = txt.trim(); stopListening(); sendUserMessage(q, "实时语音+视觉"); }
           };
-
-          recognizer.onresult = (evt) => {
-            let text = "";
-            let isFinal = false;
-            for (let i = evt.resultIndex; i < evt.results.length; i++) {
-              text += evt.results[i][0].transcript;
-              if (evt.results[i].isFinal) isFinal = true;
-            }
-            els.interimBar.textContent = "🗣️ 听到：「" + text + "」";
-            if (isFinal && text.trim().length >= 2) {
-              const finalQ = text.trim();
-              stopListening();
-              sendUserMessage(finalQ, "实时语音+视觉");
-            }
-          };
-
           recognizer.onerror = (e) => {
-            if (e.error === "not-allowed") {
-              showToast("麦克风未授权，请在浏览器地址栏允许麦克风权限");
-              state.liveChat = false;
-              updateLiveBtnUI();
-            } else if (e.error === "network") {
-              els.interimBar.textContent = "⚠️ 语音识别网络受限：请改用 Microsoft Edge 浏览器或直接触屏/打字提问";
-            }
+            if (e.error === "not-allowed") { showToast("请在浏览器允许麦克风权限"); state.liveChat = false; updateLiveUI(); }
+            else if (e.error === "network") { els.interimLine.textContent = "⚠️ 语音识别服务受限：笔记本推荐用 Microsoft Edge，手机可直接打字提问"; }
           };
-
           recognizer.onend = () => {
             recognizer = null;
-            if (state.liveChat && !state.speaking && !state.thinking) {
-              setTimeout(() => {
-                if (state.liveChat && !state.speaking && !state.thinking) startListening();
-              }, 260);
-            }
+            if (state.liveChat && !state.speaking && !state.thinking) setTimeout(() => { if (state.liveChat && !state.speaking && !state.thinking) startListening(); }, 280);
           };
-
           recognizer.start();
-        } catch (e) {
-          recognizer = null;
-        }
+        } catch (e) { recognizer = null; }
       }
 
-      function stopListening() {
-        if (recognizer) {
-          try { recognizer.abort(); } catch (e) {}
-          recognizer = null;
-        }
-      }
+      function stopListening() { if (recognizer) { try { recognizer.abort(); } catch (e) {} recognizer = null; } }
 
       function toggleLiveChat() {
-        if (state.speaking) {
-          // 说话中点击按钮 = 立刻打断插话！
-          stopAllAudio(true);
-          state.liveChat = true;
-          updateLiveBtnUI();
-          startListening();
-          showToast("已打断，请直接说话");
-          return;
-        }
+        if (state.speaking) { stopAllAudio(true); state.liveChat = true; updateLiveUI(); startListening(); showToast("已打断，请直接说话"); return; }
         state.liveChat = !state.liveChat;
-        updateLiveBtnUI();
-        if (state.liveChat) {
-          startWaveVisualizer();
-          startListening();
-          showToast("已开启实时自由对话：直接对着麦克风说话即可");
-        } else {
-          stopListening();
-          stopWaveVisualizer();
-          els.interimBar.textContent = "已暂停实时自由对话。";
-        }
+        updateLiveUI();
+        if (state.liveChat) { startWave(); startListening(); showToast("实时自由对话已开启"); }
+        else { stopListening(); stopWave(); els.interimLine.textContent = "已暂停实时对话。"; }
       }
 
-      /* ================= 7. 摄像头魔镜 + AR 民族头饰 + 离线手势 + 抓拍 ================= */
-      let camStream = null;
-      let visionRaf = null;
+      /* ================= 7. 全套精致 AR 民族配饰（手机竖屏 + 触屏横屏自适应零变形） ================= */
+      let camStream = null, visionRaf = null;
       const mirrorCtx = els.canvas.getContext("2d");
       const procCanvas = document.createElement("canvas");
-      procCanvas.width = 160;
-      procCanvas.height = 120;
+      procCanvas.width = 160; procCanvas.height = 120;
       const procCtx = procCanvas.getContext("2d", { willReadFrequently: true });
       const snapCanvas = document.createElement("canvas");
-      snapCanvas.width = 384;
-      snapCanvas.height = 288;
+      snapCanvas.width = 384; snapCanvas.height = 288;
       const snapCtx = snapCanvas.getContext("2d");
 
-      let prevPixels = null;
-      let waveTrail = [];
-      let fpsFrames = 0;
-      let fpsStamp = performance.now();
+      let prevPixels = null, waveTrail = [], fpsFrames = 0, fpsStamp = performance.now();
 
-      function captureCameraFrameJpeg() {
-        if (!state.camActive || els.video.readyState < 2) return null;
-        snapCtx.save();
-        snapCtx.scale(-1, 1);
-        snapCtx.drawImage(els.video, -384, 0, 384, 288);
-        snapCtx.restore();
-        return snapCanvas.toDataURL("image/jpeg", 0.72);
+      function syncCanvasSize() {
+        const rect = els.viewport.getBoundingClientRect();
+        const w = Math.max(320, Math.round(rect.width));
+        const h = Math.max(240, Math.round(rect.height));
+        if (els.canvas.width !== w || els.canvas.height !== h) {
+          els.canvas.width = w;
+          els.canvas.height = h;
+        }
       }
 
-      function drawEthnicArHeaddress(ctx, w, h) {
+      function drawFullEthnicAccessories(ctx, w, h) {
         if (!state.arEnabled) return;
-        const ft = state.faceTrack;
-        const cx = ft.x * w;
-        const headTopY = Math.max(h * 0.14, (ft.y - ft.w * 0.42) * h);
-        const span = Math.max(w * 0.22, Math.min(w * 0.46, ft.w * w * 1.35));
+        const eth = ETHNIC_DB[state.ethnic];
+        const anchor = state.manualAnchor || state.faceTrack;
+        const cx = anchor.x * w;
+        const cy = anchor.y * h;
+        const baseUnit = Math.min(w, h);
+        const headW = Math.max(baseUnit * 0.28, Math.min(baseUnit * 0.56, (anchor.w || 0.36) * baseUnit * 1.18));
+        const headTopY = cy - headW * 0.62;
+        const earY = cy + headW * 0.08;
+        const neckY = cy + headW * 0.78;
+        const t = performance.now() * 0.003;
 
         ctx.save();
-        ctx.translate(cx, headTopY);
+        // 1) 四角雅致非遗相框暗金角线
+        ctx.strokeStyle = "rgba(247, 226, 173, 0.72)";
+        ctx.lineWidth = 3;
+        const m = 16, c = 26;
+        [[m, m + c, m, m, m + c, m], [w - m - c, m, w - m, m, w - m, m + c], [w - m, h - m - c, w - m, h - m, w - m - c, h - m]].forEach((pts) => {
+          ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); ctx.lineTo(pts[2], pts[3]); ctx.lineTo(pts[4], pts[5]); ctx.stroke();
+        });
 
+        // 右下角民族非遗印章铭牌
+        const badgeText = `${eth.name} · ${eth.region}`;
+        ctx.font = `bold ${Math.max(13, Math.round(baseUnit * 0.036))}px "PingFang SC","Microsoft YaHei",sans-serif`;
+        const tw = ctx.measureText(badgeText).width + 26;
+        ctx.fillStyle = "rgba(18, 28, 38, 0.72)";
+        ctx.beginPath();
+        ctx.roundRect(w - tw - 16, h - 46, tw, 32, 999);
+        ctx.fill();
+        ctx.strokeStyle = eth.goldColor;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = "#fff8e8";
+        ctx.fillText(badgeText, w - tw - 3, h - 25);
+
+        // 2) 绘制四大民族全套头饰 + 耳饰 + 胸前云肩纹饰
         if (state.ethnic === "bai") {
-          // 白族风花雪月头饰 + 侧边流苏
-          ctx.fillStyle = "rgba(30, 77, 123, 0.92)";
+          // 白族「风花雪月」包头巾
+          ctx.save();
+          ctx.translate(cx, headTopY);
+          // 苍山雪洁白帽顶
+          ctx.fillStyle = "rgba(248, 246, 240, 0.95)";
           ctx.beginPath();
-          ctx.moveTo(-span * 0.52, span * 0.16);
-          ctx.quadraticCurveTo(0, -span * 0.48, span * 0.52, span * 0.16);
-          ctx.quadraticCurveTo(0, -span * 0.08, -span * 0.52, span * 0.16);
+          ctx.moveTo(-headW * 0.54, headW * 0.14);
+          ctx.quadraticCurveTo(0, -headW * 0.52, headW * 0.54, headW * 0.14);
+          ctx.quadraticCurveTo(0, -headW * 0.06, -headW * 0.54, headW * 0.14);
           ctx.fill();
-          ctx.strokeStyle = "#f7f4ec";
-          ctx.lineWidth = 4;
-          ctx.setLineDash([7, 5]);
+          // 洱海月靛蓝刺绣弯月箍
+          ctx.fillStyle = "rgba(27, 73, 115, 0.94)";
           ctx.beginPath();
-          ctx.moveTo(-span * 0.42, span * 0.08);
-          ctx.quadraticCurveTo(0, -span * 0.34, span * 0.42, span * 0.08);
-          ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.fillStyle = "#d9a538";
-          ctx.beginPath();
-          ctx.arc(0, -span * 0.19, span * 0.085, 0, Math.PI * 2);
+          ctx.moveTo(-headW * 0.56, headW * 0.16);
+          ctx.quadraticCurveTo(0, -headW * 0.24, headW * 0.56, headW * 0.16);
+          ctx.quadraticCurveTo(0, -headW * 0.02, -headW * 0.56, headW * 0.16);
           ctx.fill();
-          // 右侧洁白流苏（风花雪月·下关风）
-          ctx.strokeStyle = "rgba(255, 253, 246, 0.95)";
-          ctx.lineWidth = 5;
-          ctx.beginPath();
-          ctx.moveTo(span * 0.46, span * 0.12);
-          ctx.quadraticCurveTo(span * 0.62, span * 0.45, span * 0.52, span * 0.78);
-          ctx.stroke();
+          // 上关花彩绣花朵
+          [-0.24, 0, 0.24].forEach((ox, i) => {
+            ctx.fillStyle = i === 1 ? "#e65b65" : "#f2c14e";
+            ctx.beginPath();
+            ctx.arc(headW * ox, -headW * (i === 1 ? 0.12 : 0.05), headW * (i === 1 ? 0.075 : 0.052), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#fff8dc";
+            ctx.beginPath();
+            ctx.arc(headW * ox, -headW * (i === 1 ? 0.12 : 0.05), headW * 0.024, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          // 下关风右侧飘逸长白穗（随微风轻轻摆动）
+          const sway = Math.sin(t * 1.4) * 8;
+          ctx.strokeStyle = "rgba(255, 253, 246, 0.96)";
+          ctx.lineWidth = Math.max(4, headW * 0.042);
+          ctx.lineCap = "round";
+          for (let k = -1; k <= 1; k++) {
+            ctx.beginPath();
+            ctx.moveTo(headW * (0.48 + k * 0.03), headW * 0.12);
+            ctx.quadraticCurveTo(headW * (0.64 + k * 0.03) + sway * 0.5, headW * 0.52, headW * (0.56 + k * 0.04) + sway, headW * 0.96);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // 精致白族银耳坠
+          [-1, 1].forEach((side) => {
+            const ex = cx + side * headW * 0.48;
+            ctx.strokeStyle = "#eef4f8";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(ex, earY, headW * 0.055, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = "#d9a538";
+            ctx.beginPath(); ctx.arc(ex, earY + headW * 0.085, headW * 0.032, 0, Math.PI * 2); ctx.fill();
+          });
+
+          // 胸前扎染靛青云肩领饰
+          if (neckY < h - 20) {
+            ctx.strokeStyle = "rgba(27, 73, 115, 0.85)";
+            ctx.lineWidth = headW * 0.09;
+            ctx.beginPath();
+            ctx.arc(cx, neckY - headW * 0.12, headW * 0.58, 0.25 * Math.PI, 0.75 * Math.PI);
+            ctx.stroke();
+            ctx.strokeStyle = "rgba(247, 244, 236, 0.9)";
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([6, 5]);
+            ctx.beginPath();
+            ctx.arc(cx, neckY - headW * 0.12, headW * 0.58, 0.28 * Math.PI, 0.72 * Math.PI);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
         } else if (state.ethnic === "yi") {
-          // 彝族鸡冠银饰红帽
-          ctx.fillStyle = "rgba(166, 44, 43, 0.92)";
+          // 彝族华美「鸡冠银饰帽」
+          ctx.save();
+          ctx.translate(cx, headTopY);
+          ctx.fillStyle = "rgba(159, 39, 38, 0.95)";
           ctx.beginPath();
-          ctx.moveTo(-span * 0.52, span * 0.18);
-          ctx.lineTo(-span * 0.28, -span * 0.32);
-          ctx.lineTo(0, -span * 0.44);
-          ctx.lineTo(span * 0.28, -span * 0.32);
-          ctx.lineTo(span * 0.52, span * 0.18);
+          ctx.moveTo(-headW * 0.58, headW * 0.18);
+          ctx.lineTo(-headW * 0.36, -headW * 0.34);
+          ctx.lineTo(0, -headW * 0.52);
+          ctx.lineTo(headW * 0.36, -headW * 0.34);
+          ctx.lineTo(headW * 0.58, headW * 0.18);
           ctx.closePath();
           ctx.fill();
-          ctx.strokeStyle = "#f5d27a";
+          ctx.strokeStyle = "#f5cf72";
           ctx.lineWidth = 3.5;
           ctx.stroke();
-          [-0.24, 0, 0.24].forEach((ox, idx) => {
-            ctx.fillStyle = idx === 1 ? "#ffffff" : "#f5d27a";
-            ctx.beginPath();
-            ctx.arc(span * ox, idx === 1 ? -span * 0.24 : -span * 0.12, span * 0.06, 0, Math.PI * 2);
-            ctx.fill();
+          // 层叠银泡与火纹珠链
+          [-0.36, -0.18, 0, 0.18, 0.36].forEach((ox, idx) => {
+            const py = idx === 2 ? -headW * 0.28 : (idx === 1 || idx === 3 ? -headW * 0.16 : -headW * 0.03);
+            ctx.fillStyle = idx === 2 ? "#ffffff" : "#f7d983";
+            ctx.beginPath(); ctx.arc(headW * ox, py, headW * (idx === 2 ? 0.068 : 0.045), 0, Math.PI * 2); ctx.fill();
           });
+          // 两侧红穗流苏
+          const sw = Math.sin(t * 1.5) * 6;
+          [-1, 1].forEach((s) => {
+            ctx.strokeStyle = "#d93b3b";
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(s * headW * 0.52, headW * 0.16);
+            ctx.quadraticCurveTo(s * headW * 0.58 + sw, headW * 0.44, s * headW * 0.54 + sw, headW * 0.66);
+            ctx.stroke();
+          });
+          ctx.restore();
+
+          // 彝族银耳坠
+          [-1, 1].forEach((s) => {
+            const ex = cx + s * headW * 0.49;
+            ctx.fillStyle = "#f5f7fa";
+            ctx.beginPath(); ctx.arc(ex, earY, headW * 0.045, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#d93b3b";
+            ctx.beginPath(); ctx.arc(ex, earY + headW * 0.09, headW * 0.04, 0, Math.PI * 2); ctx.fill();
+          });
+
+          // 胸前火红马缨花云肩
+          if (neckY < h - 20) {
+            ctx.strokeStyle = "rgba(159, 39, 38, 0.88)";
+            ctx.lineWidth = headW * 0.1;
+            ctx.beginPath();
+            ctx.arc(cx, neckY - headW * 0.1, headW * 0.6, 0.24 * Math.PI, 0.76 * Math.PI);
+            ctx.stroke();
+            ctx.strokeStyle = "#f5cf72";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(cx, neckY - headW * 0.1, headW * 0.65, 0.27 * Math.PI, 0.73 * Math.PI);
+            ctx.stroke();
+          }
         } else if (state.ethnic === "dai") {
-          // 傣族孔雀金冠
-          ctx.fillStyle = "rgba(25, 111, 93, 0.9)";
+          // 傣族鎏金「孔雀羽冠」
+          ctx.save();
+          ctx.translate(cx, headTopY);
+          // 翠绿底座
+          ctx.fillStyle = "rgba(22, 106, 88, 0.92)";
           ctx.beginPath();
-          ctx.moveTo(-span * 0.46, span * 0.16);
-          ctx.quadraticCurveTo(0, -span * 0.32, span * 0.46, span * 0.16);
+          ctx.moveTo(-headW * 0.48, headW * 0.14);
+          ctx.quadraticCurveTo(0, -headW * 0.34, headW * 0.48, headW * 0.14);
           ctx.closePath();
           ctx.fill();
-          ctx.fillStyle = "#e0af3c";
-          ctx.beginPath();
-          ctx.moveTo(0, -span * 0.54);
-          ctx.lineTo(span * 0.14, -span * 0.12);
-          ctx.lineTo(0, span * 0.04);
-          ctx.lineTo(-span * 0.14, -span * 0.12);
-          ctx.closePath();
-          ctx.fill();
-          ctx.fillStyle = "#2d8f72";
-          ctx.beginPath();
-          ctx.arc(0, -span * 0.24, span * 0.06, 0, Math.PI * 2);
-          ctx.fill();
-        } else {
-          // 纳西族披星戴月七星冠
-          ctx.fillStyle = "rgba(44, 67, 86, 0.92)";
-          ctx.beginPath();
-          ctx.moveTo(-span * 0.5, span * 0.16);
-          ctx.quadraticCurveTo(0, -span * 0.36, span * 0.5, span * 0.16);
-          ctx.closePath();
-          ctx.fill();
-          [-0.34, -0.22, -0.11, 0, 0.11, 0.22, 0.34].forEach((ox, idx) => {
-            ctx.fillStyle = idx === 3 ? "#c95340" : "#f4f7f9";
+          // 两侧舒展孔雀金羽
+          [-1, 1].forEach((s) => {
+            ctx.strokeStyle = "#e5b540";
+            ctx.lineWidth = 4;
             ctx.beginPath();
-            ctx.arc(span * ox, -span * (0.14 - Math.abs(ox) * 0.42), idx === 3 ? span * 0.055 : span * 0.04, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.moveTo(s * headW * 0.16, -headW * 0.12);
+            ctx.quadraticCurveTo(s * headW * 0.46, -headW * 0.56, s * headW * 0.54, -headW * 0.2);
+            ctx.stroke();
+            ctx.fillStyle = "#1fa17e";
+            ctx.beginPath(); ctx.arc(s * headW * 0.45, -headW * 0.33, headW * 0.055, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#f7d978";
+            ctx.beginPath(); ctx.arc(s * headW * 0.45, -headW * 0.33, headW * 0.025, 0, Math.PI * 2); ctx.fill();
           });
+          // 中央高耸金顶塔尖
+          ctx.fillStyle = "#e6b43c";
+          ctx.beginPath();
+          ctx.moveTo(0, -headW * 0.68);
+          ctx.lineTo(headW * 0.17, -headW * 0.12);
+          ctx.lineTo(0, headW * 0.06);
+          ctx.lineTo(-headW * 0.17, -headW * 0.12);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#1fa17e";
+          ctx.beginPath(); ctx.arc(0, -headW * 0.24, headW * 0.06, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+
+          // 金色垂珠耳饰
+          [-1, 1].forEach((s) => {
+            const ex = cx + s * headW * 0.48;
+            ctx.fillStyle = "#e6b43c";
+            ctx.beginPath(); ctx.arc(ex, earY, headW * 0.04, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(ex, earY + headW * 0.08, headW * 0.032, 0, Math.PI * 2); ctx.fill();
+          });
+
+          // 傣锦金绿项圈
+          if (neckY < h - 20) {
+            ctx.strokeStyle = "rgba(230, 180, 60, 0.9)";
+            ctx.lineWidth = headW * 0.07;
+            ctx.beginPath();
+            ctx.arc(cx, neckY - headW * 0.12, headW * 0.56, 0.26 * Math.PI, 0.74 * Math.PI);
+            ctx.stroke();
+          }
+        } else {
+          // 纳西族「披星戴月七星冠」
+          ctx.save();
+          ctx.translate(cx, headTopY);
+          ctx.fillStyle = "rgba(41, 64, 84, 0.95)";
+          ctx.beginPath();
+          ctx.moveTo(-headW * 0.54, headW * 0.16);
+          ctx.quadraticCurveTo(0, -headW * 0.42, headW * 0.54, headW * 0.16);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "#d9e3ec";
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          // 北斗七星银盘 + 中央朱砂太阳纹
+          [-0.36, -0.24, -0.12, 0, 0.12, 0.24, 0.36].forEach((ox, idx) => {
+            const py = -headW * (0.18 - Math.abs(ox) * 0.48);
+            ctx.fillStyle = idx === 3 ? "#c64b39" : "#f4f8fb";
+            ctx.beginPath(); ctx.arc(headW * ox, py, headW * (idx === 3 ? 0.068 : 0.042), 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.restore();
+
+          // 纳西大银环耳饰
+          [-1, 1].forEach((s) => {
+            const ex = cx + s * headW * 0.5;
+            ctx.strokeStyle = "#f2f6fa";
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(ex, earY + headW * 0.04, headW * 0.075, 0, Math.PI * 2); ctx.stroke();
+          });
+
+          // 经典「披星戴月」日月双星肩饰
+          if (neckY < h - 20) {
+            ctx.strokeStyle = "rgba(41, 64, 84, 0.88)";
+            ctx.lineWidth = headW * 0.1;
+            ctx.beginPath();
+            ctx.arc(cx, neckY - headW * 0.08, headW * 0.62, 0.22 * Math.PI, 0.78 * Math.PI);
+            ctx.stroke();
+            // 左右日月圆盘
+            [-0.45, 0.45].forEach((sx, i) => {
+              ctx.fillStyle = i === 0 ? "#e6b43c" : "#f4f8fb";
+              ctx.beginPath(); ctx.arc(cx + headW * sx, neckY + headW * 0.35, headW * 0.075, 0, Math.PI * 2); ctx.fill();
+            });
+          }
         }
         ctx.restore();
       }
 
+      function captureCameraFrameJpeg() {
+        if (!state.camActive || els.video.readyState < 2) return null;
+        snapCtx.save();
+        if (state.config.facing !== "environment") { snapCtx.scale(-1, 1); snapCtx.drawImage(els.video, -384, 0, 384, 288); }
+        else snapCtx.drawImage(els.video, 0, 0, 384, 288);
+        snapCtx.restore();
+        return snapCanvas.toDataURL("image/jpeg", 0.72);
+      }
+
       async function toggleCamera() {
-        if (state.camActive) {
-          stopCamera();
-          return;
-        }
+        if (state.camActive) { stopCamera(); return; }
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showToast("请通过本地一键启动脚本打开以启用摄像头魔镜");
+          showToast("无法调用摄像头：请用手机自带 Safari / Chrome 或电脑 Edge 打开 HTTPS 链接");
           return;
         }
         try {
           camStream = await navigator.mediaDevices.getUserMedia({
-            video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: "user" },
+            video: { facingMode: state.config.facing || "user", width: { ideal: 720 }, height: { ideal: 960 } },
             audio: false
           });
           els.video.srcObject = camStream;
+          els.video.classList.toggle("rear", state.config.facing === "environment");
           await els.video.play();
           state.camActive = true;
           els.video.classList.add("active");
-          els.mirrorStage.classList.add("cam-on");
+          els.viewport.classList.add("cam-on");
           els.btnToggleCam.textContent = "📷 关闭魔镜";
-          els.hudVision.textContent = "🟢 实时视界已开启 · 对话自动看您画面";
+          els.hudVision.textContent = `👑 ${ETHNIC_DB[state.ethnic].arTitle}`;
           prevPixels = null;
           waveTrail = [];
+          syncCanvasSize();
           visionLoop();
-          showToast("AI 视觉魔镜已开启！现在大模型能实时看见您了");
+          showToast("前置摄像头魔镜已开启！点击画面可微调配饰位置");
         } catch (err) {
-          showToast("摄像头开启失败，请检查 USB 连接或浏览器权限");
+          showToast("摄像头授权失败：若在微信内打开，请点右上角选“在浏览器打开”");
         }
       }
 
@@ -1660,109 +1961,70 @@
         if (camStream) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; }
         els.video.srcObject = null;
         els.video.classList.remove("active");
-        els.mirrorStage.classList.remove("cam-on");
+        els.viewport.classList.remove("cam-on");
         mirrorCtx.clearRect(0, 0, els.canvas.width, els.canvas.height);
         els.btnToggleCam.textContent = "📷 开启魔镜";
-        els.hudVision.textContent = "👁️ 摄像头未开启 · 离线精灵模式";
         state.metrics.fps = 0;
         state.metrics.faceDetected = false;
-        renderLab();
-      }
-
-      function onGestureDetected(kind) {
-        const now = performance.now();
-        if (now - state.lastGestureTs < 2400) return;
-        state.lastGestureTs = now;
-        if (kind === "wave") {
-          const next = ETHNIC_ORDER[(ETHNIC_ORDER.indexOf(state.ethnic) + 1) % ETHNIC_ORDER.length];
-          sendSerial("WAVE");
-          switchEthnic(next, "视觉挥手");
-        } else if (kind === "left") {
-          els.hudGesture.textContent = "🙋 检测到举左手 → 讲非遗故事";
-          triggerStoryShortcut("视觉手势(举左手)");
-        } else if (kind === "right") {
-          els.hudGesture.textContent = "🙋 检测到举右手 → 学民族语";
-          triggerPhraseShortcut("视觉手势(举右手)");
-        }
       }
 
       function visionLoop() {
         if (!state.camActive) return;
         visionRaf = requestAnimationFrame(visionLoop);
+        syncCanvasSize();
 
         const now = performance.now();
         fpsFrames += 1;
-        if (now - fpsStamp >= 1000) {
-          state.metrics.fps = fpsFrames;
-          fpsFrames = 0;
-          fpsStamp = now;
-          renderLab();
-        }
+        if (now - fpsStamp >= 1000) { state.metrics.fps = fpsFrames; fpsFrames = 0; fpsStamp = now; renderLab(); }
         if (els.video.readyState < 2) return;
 
         procCtx.save();
-        procCtx.scale(-1, 1);
-        procCtx.drawImage(els.video, -160, 0, 160, 120);
+        if (state.config.facing !== "environment") { procCtx.scale(-1, 1); procCtx.drawImage(els.video, -160, 0, 160, 120); }
+        else procCtx.drawImage(els.video, 0, 0, 160, 120);
         procCtx.restore();
         const curr = procCtx.getImageData(0, 0, 160, 120).data;
 
-        let skinX = 0, skinY = 0, skinCount = 0, minSkinX = 160, maxSkinX = 0;
-        let moveX = 0, moveCount = 0, leftHit = 0, rightHit = 0;
-
+        let sx = 0, sy = 0, sc = 0, minX = 160, maxX = 0, mx = 0, mc = 0;
         for (let y = 0; y < 120; y += 2) {
           for (let x = 0; x < 160; x += 2) {
             const idx = (y * 160 + x) * 4;
             const r = curr[idx], g = curr[idx + 1], b = curr[idx + 2];
-
-            // YCbCr 肤色检测（定位中部观众脸部以挂 AR 民族头饰）
-            if (x > 24 && x < 136 && y > 12 && y < 102) {
+            if (x > 20 && x < 140 && y > 10 && y < 105) {
               const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
               const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
               if (cr >= 133 && cr <= 173 && cb >= 77 && cb <= 127 && r > 65) {
-                skinX += x;
-                skinY += y;
-                skinCount += 1;
-                if (x < minSkinX) minSkinX = x;
-                if (x > maxSkinX) maxSkinX = x;
+                sx += x; sy += y; sc += 1;
+                if (x < minX) minX = x; if (x > maxX) maxX = x;
               }
             }
-
             if (prevPixels) {
-              const diff = Math.abs(r - prevPixels[idx]) + Math.abs(g - prevPixels[idx + 1]) + Math.abs(b - prevPixels[idx + 2]);
-              if (diff > 72) {
-                moveX += x;
-                moveCount += 1;
-                if (x < 46 && y < 52) leftHit += 1;
-                if (x > 114 && y < 52) rightHit += 1;
-              }
+              const d = Math.abs(r - prevPixels[idx]) + Math.abs(g - prevPixels[idx + 1]) + Math.abs(b - prevPixels[idx + 2]);
+              if (d > 74) { mx += x; mc += 1; }
             }
           }
         }
 
-        // 平滑更新 AR 人脸位置
-        if (skinCount > 95) {
-          const tx = (skinX / skinCount) / 160;
-          const ty = (skinY / skinCount) / 120;
-          const tw = Math.max(0.22, Math.min(0.45, (maxSkinX - minSkinX) / 160));
-          state.faceTrack.x += (tx - state.faceTrack.x) * 0.22;
-          state.faceTrack.y += (ty - state.faceTrack.y) * 0.22;
-          state.faceTrack.w += (tw - state.faceTrack.w) * 0.18;
+        if (sc > 90) {
+          const tx = (sx / sc) / 160;
+          const ty = (sy / sc) / 120;
+          const tw = Math.max(0.24, Math.min(0.48, (maxX - minX) / 160));
+          state.faceTrack.x += (tx - state.faceTrack.x) * 0.2;
+          state.faceTrack.y += (ty - state.faceTrack.y) * 0.2;
+          state.faceTrack.w += (tw - state.faceTrack.w) * 0.16;
           state.faceTrack.seen = true;
           state.metrics.faceDetected = true;
-          // 驱动精灵眼神追随观众
           const dx = (state.faceTrack.x - 0.5) * 10;
           els.pupilL.setAttribute("cx", String(102 + Math.max(-5, Math.min(5, dx))));
           els.pupilR.setAttribute("cx", String(158 + Math.max(-5, Math.min(5, dx))));
-          // 无人值守主动迎宾：观众稳定入镜 > 1.2 秒且空闲时自动微笑打招呼（35秒防打扰冷却）
+          // 无人值守主动迎宾
           state.faceHoldMs += 33;
-          if (state.config.autoGreet !== "off" && !state.speaking && !state.thinking && state.faceHoldMs > 1200 && now - state.lastGreetTs > 35000) {
+          if (state.config.autoGreet !== "off" && !state.speaking && !state.thinking && state.faceHoldMs > 1300 && now - state.lastGreetTs > 38000) {
             state.lastGreetTs = now;
             state.faceHoldMs = 0;
             const eth = ETHNIC_DB[state.ethnic];
-            setMood("happy", `😊 欢迎来到${eth.name}非遗展台`);
-            els.hudVision.textContent = `✨ 感应到观众入镜 · 主动${eth.name}语迎宾`;
-            playNativePhrase(eth.phrases[0], `欢迎来到云岭非遗展台，可以跟我直接聊天，也可以拍一张${eth.name}AR非遗明信片哦！`);
-            recordLog("无人感知迎宾", `观众入镜自动${eth.name}语问候`, 9, "端侧肤色+状态机");
+            setMood("happy", `😊 欢迎体验${eth.name}非遗`);
+            playNativePhrase(eth.phrases[0], `欢迎来到云岭非遗展台，戴上${eth.name}配饰真好看！可以直接跟我聊天，也可以点上方探索非遗文化馆。`);
+            recordLog("无人迎宾", `入镜自动${eth.name}语迎宾`, 8, "端侧肤色跟踪");
           }
         } else {
           state.faceTrack.seen = false;
@@ -1770,237 +2032,319 @@
           state.faceHoldMs = 0;
         }
 
-        // 手势判定
-        if (moveCount > 32) {
-          const mx = moveX / moveCount;
-          if (leftHit > 78 && rightHit < 28) {
-            onGestureDetected("left");
-          } else if (rightHit > 78 && leftHit < 28) {
-            onGestureDetected("right");
-          } else {
-            waveTrail.push({ x: mx, t: now });
-            waveTrail = waveTrail.filter((p) => now - p.t < 520);
-            if (waveTrail.length >= 6 && Math.abs(waveTrail[waveTrail.length - 1].x - waveTrail[0].x) > 58) {
-              waveTrail = [];
-              onGestureDetected("wave");
+        // 横向大幅挥手切换民族配饰
+        if (mc > 38) {
+          waveTrail.push({ x: mx / mc, t: now });
+          waveTrail = waveTrail.filter((p) => now - p.t < 520);
+          if (waveTrail.length >= 6 && Math.abs(waveTrail[waveTrail.length - 1].x - waveTrail[0].x) > 58) {
+            waveTrail = [];
+            if (now - state.lastGestureTs > 2400) {
+              state.lastGestureTs = now;
+              const next = ETHNIC_ORDER[(ETHNIC_ORDER.indexOf(state.ethnic) + 1) % ETHNIC_ORDER.length];
+              sendSerial("WAVE");
+              switchEthnic(next, "挥手换民族");
             }
           }
         }
 
-        // 在大画布绘制极简热区角标 + AR 民族头饰
-        const cw = els.canvas.width;
-        const ch = els.canvas.height;
-        mirrorCtx.clearRect(0, 0, cw, ch);
-
-        mirrorCtx.strokeStyle = "rgba(255, 255, 255, 0.34)";
-        mirrorCtx.lineWidth = 2;
-        mirrorCtx.strokeRect(14, 52, 92, 92);
-        mirrorCtx.strokeRect(cw - 106, 52, 92, 92);
-        mirrorCtx.fillStyle = "rgba(255,255,255,0.78)";
-        mirrorCtx.font = "bold 13px sans-serif";
-        mirrorCtx.fillText("举左手·故事", 22, 134);
-        mirrorCtx.fillText("举右手·民族语", cw - 100, 134);
-
-        drawEthnicArHeaddress(mirrorCtx, cw, ch);
+        mirrorCtx.clearRect(0, 0, els.canvas.width, els.canvas.height);
+        drawFullEthnicAccessories(mirrorCtx, els.canvas.width, els.canvas.height);
         prevPixels = new Uint8ClampedArray(curr);
       }
 
-      /* ================= 8. AI 视觉多模态流式对话引擎 ================= */
+      // 允许手指/鼠标在摄像头画面轻点或拖动微调配饰中心
+      let draggingAr = false;
+      function updateManualAnchor(evt) {
+        if (!state.camActive) return;
+        const rect = els.canvas.getBoundingClientRect();
+        const pt = evt.touches ? evt.touches[0] : evt;
+        const nx = Math.max(0.18, Math.min(0.82, (pt.clientX - rect.left) / rect.width));
+        const ny = Math.max(0.24, Math.min(0.76, (pt.clientY - rect.top) / rect.height));
+        state.manualAnchor = { x: nx, y: ny, w: state.faceTrack.w || 0.35 };
+        els.hudTip.textContent = "📌 已手动锁定配饰位置（点数据可重置自动追踪）";
+      }
+      els.canvas.addEventListener("pointerdown", (e) => { if (!state.camActive) return; draggingAr = true; updateManualAnchor(e); });
+      els.canvas.addEventListener("pointermove", (e) => { if (draggingAr) updateManualAnchor(e); });
+      window.addEventListener("pointerup", () => { draggingAr = false; });
+
+      /* ================= 8. 深度非遗文化馆渲染 ================= */
+      function renderCultureHall() {
+        const eth = ETHNIC_DB[state.ethnic];
+        const box = els.cultureContent;
+        box.textContent = "";
+
+        // 顶部非遗主横幅
+        const banner = document.createElement("div");
+        banner.className = "heritage-banner";
+        const bLeft = document.createElement("div");
+        const pill = document.createElement("span");
+        pill.className = "banner-pill";
+        pill.textContent = eth.heritageLevel;
+        const h2 = document.createElement("h2");
+        h2.textContent = eth.heritageTitle;
+        bLeft.append(pill, h2);
+
+        const bSpeak = document.createElement("button");
+        bSpeak.className = "speak-hero-btn";
+        bSpeak.textContent = "🔊 民族语导览讲述";
+        bSpeak.onclick = () => {
+          playNativePhrase(eth.phrases[0], eth.stories[0].body);
+          recordLog("文化馆导览", `${eth.name}非遗导览`, 3, "双轨语音");
+        };
+        banner.append(bLeft, bSpeak);
+        box.appendChild(banner);
+
+        if (state.cultureTab === "origin") {
+          eth.stories.forEach((st) => {
+            const card = document.createElement("article");
+            card.className = "story-card";
+            const h3 = document.createElement("h3");
+            h3.textContent = "📜 " + st.title;
+            const p = document.createElement("p");
+            p.textContent = st.body;
+            const act = document.createElement("button");
+            act.className = "mini-btn";
+            act.style.marginTop = "12px";
+            act.textContent = "🔊 朗读本段非遗故事";
+            act.onclick = () => playNativePhrase(eth.phrases[0], st.body);
+            card.append(h3, p, act);
+            box.appendChild(card);
+          });
+        } else if (state.cultureTab === "craft") {
+          const grid = document.createElement("div");
+          grid.className = "craft-grid";
+          eth.crafts.forEach((c) => {
+            const item = document.createElement("div");
+            item.className = "craft-step";
+            const num = document.createElement("div");
+            num.className = "step-num";
+            num.textContent = "0" + c.step;
+            const h4 = document.createElement("h4");
+            h4.textContent = c.title;
+            const p = document.createElement("p");
+            p.textContent = c.desc;
+            item.append(num, h4, p);
+            grid.appendChild(item);
+          });
+          box.appendChild(grid);
+
+          const readCraft = document.createElement("button");
+          readCraft.className = "big-btn primary";
+          readCraft.textContent = `🔊 完整语音讲解${eth.name}四步古法工艺`;
+          readCraft.onclick = () => {
+            const full = `${eth.name}古法工艺共有四步：` + eth.crafts.map((c) => `第${c.step}步${c.title}，${c.desc}`).join(" ");
+            enqueueSpeech(full);
+          };
+          box.appendChild(readCraft);
+        } else if (state.cultureTab === "lang") {
+          eth.phrases.forEach((ph) => {
+            const card = document.createElement("div");
+            card.className = "lang-card";
+            const left = document.createElement("div");
+            const nat = document.createElement("div");
+            nat.className = "lang-native";
+            nat.textContent = `${ph.label}：${ph.native}`;
+            const sub = document.createElement("div");
+            sub.className = "lang-sub";
+            sub.textContent = `释义：${ph.meaning} ｜ 场景：${ph.scene}`;
+            left.append(nat, sub);
+
+            const btn = document.createElement("button");
+            btn.className = "big-btn primary";
+            btn.style.minHeight = "48px";
+            btn.style.padding = "8px 14px";
+            btn.style.whiteSpace = "nowrap";
+            btn.textContent = state.recordings[ph.id] ? "🎙️ 听真人原声" : "🔊 听拟音跟读";
+            btn.onclick = () => {
+              playNativePhrase(ph);
+              recordLog("民族语课堂", ph.native, 2, state.recordings[ph.id] ? "真人原声" : "拟音合成");
+            };
+            card.append(left, btn);
+            box.appendChild(card);
+          });
+
+          const openStudio = document.createElement("button");
+          openStudio.className = "big-btn";
+          openStudio.textContent = "🎙️ 打开原声工坊：现场录制少数民族同学/传承人真人发音";
+          openStudio.onclick = () => { renderStudio(); els.dlgStudio.showModal(); };
+          box.appendChild(openStudio);
+        } else if (state.cultureTab === "quiz") {
+          eth.quizzes.forEach((qz, qIdx) => {
+            const qBox = document.createElement("div");
+            qBox.className = "quiz-box";
+            const title = document.createElement("strong");
+            title.style.fontSize = "17px";
+            title.textContent = `❓ 第 ${qIdx + 1} 题：${qz.q}`;
+            const opts = document.createElement("div");
+            opts.className = "quiz-opts";
+            const fb = document.createElement("div");
+            fb.style.fontSize = "15px";
+            fb.style.fontWeight = "700";
+
+            qz.opts.forEach((optText, oIdx) => {
+              const b = document.createElement("button");
+              b.className = "quiz-btn";
+              b.textContent = optText;
+              b.onclick = () => {
+                opts.querySelectorAll(".quiz-btn").forEach((x) => (x.disabled = true));
+                if (oIdx === qz.ans) {
+                  b.classList.add("ok");
+                  state.quizScore += 10;
+                  fb.style.color = "var(--ok)";
+                  fb.textContent = `🎉 答对啦（+10分，累计 ${state.quizScore} 分）！${qz.exp}`;
+                  setMood("happy", "🎉 非遗小达人！");
+                  enqueueSpeech("答对啦！" + qz.exp);
+                } else {
+                  b.classList.add("no");
+                  opts.children[qz.ans].classList.add("ok");
+                  fb.style.color = "var(--danger)";
+                  fb.textContent = `💡 差一点点！${qz.exp}`;
+                  enqueueSpeech("差一点点哦。" + qz.exp);
+                }
+                recordLog("非遗闯关", qz.q, 2, oIdx === qz.ans ? "答对" : "答错");
+              };
+              opts.appendChild(b);
+            });
+            qBox.append(title, opts, fb);
+            box.appendChild(qBox);
+          });
+        }
+      }
+
+      /* ================= 9. 实时视觉多模态对话引擎 ================= */
       function appendBubble(role, text, metaLabel, thumbUrl = null) {
         const wrap = document.createElement("div");
-        wrap.className = "msg " + role;
+        wrap.className = "bubble " + role;
         const meta = document.createElement("div");
-        meta.className = "msg-meta";
+        meta.className = "bubble-meta";
         meta.textContent = metaLabel;
         const body = document.createElement("div");
         body.textContent = text;
         wrap.append(meta, body);
         if (thumbUrl) {
           const img = document.createElement("img");
-          img.className = "msg-thumb";
+          img.className = "bubble-thumb";
           img.src = thumbUrl;
-          img.alt = "摄像头实时画面";
+          img.alt = "实时画面";
           wrap.appendChild(img);
         }
-        els.chatStream.appendChild(wrap);
-        els.chatStream.scrollTop = els.chatStream.scrollHeight;
-        return { wrap, meta, body };
+        els.chatList.appendChild(wrap);
+        els.chatList.scrollTop = els.chatList.scrollHeight;
+        return { meta, body };
       }
 
       function buildSystemPrompt() {
         const eth = ETHNIC_DB[state.ethnic];
-        const p = eth.phrases[0];
         return [
-          `你是“云岭非遗·滇韵智灵”，一台参加第41届云南省青少年机器人创意比赛（主题：数智赋能兴云岭，绿电驱动联东盟）的数字文旅与民族文化交互机器人，当前化身${eth.name}（${eth.region}）文化向导。`,
-          "回复规则（严格遵守）：",
-          "1. 如果附带了摄像头画面，请自然观察对面观众的衣着颜色、笑容表情或手势动作并真诚夸奖或回应（切忌胡编看不清的隐私信息）；",
-          `2. 尽量用一句简短的${eth.name}问候语（如“${p.native}”）亲切开场，再紧扣云南非遗与民族文化（可自然关联云南绿电数智传承与面向南亚东南亚东盟文化交流）生动回答；`,
-          "3. 口语化、温暖活泼、简洁精炼，控制在 70~140 字以内，适合实时语音朗读；严禁输出任何 Markdown 符号（如 # * -）。"
+          `你是“云岭非遗·滇韵智灵”，参加第41届云南省青少年机器人创意比赛（主题：数智赋能兴云岭，绿电驱动联东盟）的数字文旅与民族文化交互机器人，当前化身${eth.name}（${eth.region}）文化向导。`,
+          `1. 若附带摄像头画面，请自然观察对面观众的衣着色彩、表情笑容或手势并真诚夸奖回应；`,
+          `2. 尽量用一句${eth.name}问候语（${eth.phrases[0].native}）亲切开场，再紧扣云南非遗文化生动回答；`,
+          "3. 口语化、温暖大气，控制在 80~150 字便于语音播报，严禁输出任何 Markdown 符号（# * -）。"
         ].join("\n");
       }
 
-      function offlineReply(userText, hasFrame) {
-        const q = userText.toLowerCase();
-        if (/白族|扎染|大理/.test(q)) state.ethnic = "bai";
-        else if (/彝族|火把|刺绣/.test(q)) state.ethnic = "yi";
-        else if (/傣族|泼水|贝叶经|孔雀/.test(q)) state.ethnic = "dai";
-        else if (/纳西|东巴|丽江/.test(q)) state.ethnic = "naxi";
+      function offlineReply(q, hasImg) {
+        const low = q.toLowerCase();
+        if (/白族|扎染|大理|三道茶/.test(low)) state.ethnic = "bai";
+        else if (/彝族|火把|刺绣|赛装/.test(low)) state.ethnic = "yi";
+        else if (/傣族|泼水|贝叶经|孔雀/.test(low)) state.ethnic = "dai";
+        else if (/纳西|东巴|丽江|古乐/.test(low)) state.ethnic = "naxi";
         syncEthnicUI();
         const eth = ETHNIC_DB[state.ethnic];
-        if (/看看我|推荐|穿搭|表情|手势/.test(q)) {
-          return `${eth.phrases[0].native} ${hasFrame ? "我已经通过魔镜看到你啦，精神气十足！" : ""}我特别推荐你体验${eth.region}${eth.name}的国家级非遗！${eth.story} 你也可以点左下角“非遗明信片”，戴上${eth.name}AR头饰合张影哦！`;
+        if (/看看|装扮|推荐|穿搭/.test(low)) {
+          return `${eth.phrases[0].native} ${hasImg ? "我通过魔镜看到你啦，戴上" + eth.name + "配饰气质超棒！" : ""}特别推荐你了解${eth.heritageTitle}：${eth.stories[0].body.slice(0, 115)}…… 点上方「非遗文化深度馆」还能查看四步古法工艺和趣味闯关哦！`;
         }
-        if (/语言|怎么说|教我|民族语/.test(q)) {
-          const p = eth.phrases[0];
-          return `来跟我学一句${eth.name}问候吧：“${p.native}”，意思是“${p.meaning}”。点上方“听民族语”按钮还能反复跟读！`;
-        }
-        return eth.story;
+        return eth.stories[0].body;
       }
 
       async function sendUserMessage(text, modality = "文字提问", forceVision = false) {
         const clean = String(text || "").trim();
         if (!clean || state.thinking) return;
-
         const t0 = performance.now();
         stopAllAudio(state.liveChat);
         state.thinking = true;
-        setMood("thinking", "👀 观察与思考中...");
+        setMood("thinking", "👀 正在观察思考...");
 
         const wantImg = (state.config.vision === "on" || forceVision) && state.camActive;
-        const frameJpeg = wantImg ? captureCameraFrameJpeg() : null;
-
-        appendBubble("user", clean, `${modality}${frameJpeg ? " · 已附带当前画面" : ""}`, frameJpeg);
+        const frame = wantImg ? captureCameraFrameJpeg() : null;
+        appendBubble("user", clean, `${modality}${frame ? " · 已附带画面" : ""}`, frame);
         const botMsg = appendBubble("bot", "正在看您的画面并组织语言...", "滇韵智灵 · 思考中");
 
         const useOnline = state.config.mode === "auto" && Boolean(state.config.apiKey.trim());
-
         if (useOnline) {
-          const userContent = frameJpeg
-            ? [
-                { type: "text", text: clean },
-                { type: "image_url", image_url: { url: frameJpeg } }
-              ]
-            : clean;
-
-          const messages = [
-            { role: "system", content: buildSystemPrompt() },
-            ...state.history.slice(-6),
-            { role: "user", content: userContent }
-          ];
-
+          const userContent = frame ? [{ type: "text", text: clean }, { type: "image_url", image_url: { url: frame } }] : clean;
+          const messages = [{ role: "system", content: buildSystemPrompt() }, ...state.history.slice(-6), { role: "user", content: userContent }];
           try {
-            let fullReply = "";
-            let speakBuf = "";
-            let firstTokenMs = null;
-            let visionFallback = false;
-
+            let full = "", sBuf = "", firstMs = null, fb = false;
             if (state.hasBackend) {
               const resp = await fetch("api/chat_stream", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  baseUrl: state.config.baseUrl,
-                  apiKey: state.config.apiKey,
-                  model: state.config.model,
-                  messages
-                })
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ baseUrl: state.config.baseUrl, apiKey: state.config.apiKey, model: state.config.model, messages })
               });
-              if (!resp.ok || !resp.body) throw new Error("流式代理返回 " + resp.status);
-
+              if (!resp.ok || !resp.body) throw new Error("HTTP " + resp.status);
               const reader = resp.body.getReader();
-              const decoder = new TextDecoder("utf-8");
-              let sseBuf = "";
+              const dec = new TextDecoder("utf-8");
+              let buf = "";
               botMsg.body.textContent = "";
-
               while (true) {
                 const { value, done } = await reader.read();
                 if (done) break;
-                sseBuf += decoder.decode(value, { stream: true });
-                const lines = sseBuf.split("\n");
-                sseBuf = lines.pop() || "";
-
-                for (const rawLine of lines) {
-                  const line = rawLine.trim();
-                  if (!line.startsWith("data:")) continue;
-                  const payload = line.slice(5).trim();
-                  if (payload === "[DONE]") continue;
+                buf += dec.decode(value, { stream: true });
+                const lines = buf.split("\n");
+                buf = lines.pop() || "";
+                for (const l of lines) {
+                  const s = l.trim();
+                  if (!s.startsWith("data:")) continue;
+                  const p = s.slice(5).trim();
+                  if (p === "[DONE]") continue;
                   try {
-                    const obj = JSON.parse(payload);
-                    if (obj.meta && obj.meta.visionFallback) {
-                      visionFallback = true;
-                      continue;
-                    }
-                    const delta = obj?.choices?.[0]?.delta?.content || "";
-                    if (delta) {
-                      if (firstTokenMs === null) {
-                        firstTokenMs = Math.round(performance.now() - t0);
-                        botMsg.meta.textContent = `滇韵智灵 · ${state.config.model}${frameJpeg && !visionFallback ? " (视觉识人)" : ""} · 首字 ${firstTokenMs}ms`;
+                    const obj = JSON.parse(p);
+                    if (obj.meta && obj.meta.visionFallback) { fb = true; continue; }
+                    const d = obj?.choices?.[0]?.delta?.content || "";
+                    if (d) {
+                      if (firstMs === null) {
+                        firstMs = Math.round(performance.now() - t0);
+                        botMsg.meta.textContent = `滇韵智灵 · ${state.config.model}${frame && !fb ? " (视觉识人)" : ""} · 首字 ${firstMs}ms`;
                       }
-                      fullReply += delta;
-                      speakBuf += delta;
-                      botMsg.body.textContent = fullReply;
-                      els.chatStream.scrollTop = els.chatStream.scrollHeight;
-
-                      // 遇到句末标点立刻送入语音队列，实现 1 秒级抢先开口！
-                      if (/[。！？!?\n]/.test(delta) && speakBuf.trim().length >= 8) {
-                        enqueueSpeech(speakBuf);
-                        speakBuf = "";
-                      }
+                      full += d; sBuf += d;
+                      botMsg.body.textContent = full;
+                      els.chatList.scrollTop = els.chatList.scrollHeight;
+                      if (/[。！？!?\n]/.test(d) && sBuf.trim().length >= 8) { enqueueSpeech(sBuf); sBuf = ""; }
                     }
                   } catch (e) {}
                 }
               }
-              if (speakBuf.trim()) enqueueSpeech(speakBuf);
-            } else {
-              // 无本地代理时直连兼容接口
-              const url = state.config.baseUrl.replace(/\/+$/, "") + "/chat/completions";
-              const resp = await fetch(url, {
-                method: "POST",
-                headers: { "Content-Type": "application/json", "Authorization": "Bearer " + state.config.apiKey },
-                body: JSON.stringify({ model: state.config.model, messages, temperature: 0.72, max_tokens: 340 })
-              });
-              const json = await resp.json();
-              fullReply = json?.choices?.[0]?.message?.content || "";
-              if (!fullReply) throw new Error("未收到模型文本");
-              firstTokenMs = Math.round(performance.now() - t0);
-              botMsg.meta.textContent = `滇韵智灵 · ${state.config.model} · ${firstTokenMs}ms`;
-              botMsg.body.textContent = fullReply;
-              enqueueSpeech(fullReply);
+              if (sBuf.trim()) enqueueSpeech(sBuf);
             }
-
-            if (fullReply.trim()) {
-              state.history.push({ role: "user", content: clean }, { role: "assistant", content: fullReply.trim() });
+            if (full.trim()) {
+              state.history.push({ role: "user", content: clean }, { role: "assistant", content: full.trim() });
               if (state.history.length > 12) state.history = state.history.slice(-12);
-              recordLog(modality, clean, firstTokenMs || Math.round(performance.now() - t0), `${state.config.model}${frameJpeg && !visionFallback ? "+视觉" : ""}`);
+              recordLog(modality, clean, firstMs || Math.round(performance.now() - t0), `${state.config.model}${frame && !fb ? "+视觉" : ""}`);
               state.thinking = false;
               return;
             }
-          } catch (err) {
-            console.warn("在线视觉大模型降级至离线库:", err);
-            showToast("网络波动或API异常，已自动切回离线非遗知识库");
+          } catch (e) {
+            showToast("网络波动或未配 API Key，已自动切回离线非遗知识库");
           }
         }
 
-        // 离线容灾回复
-        const fallback = offlineReply(clean, Boolean(frameJpeg));
-        const latency = Math.max(3, Math.round(performance.now() - t0));
-        botMsg.meta.textContent = `滇韵智灵 · 离线非遗双语内核 · ${latency}ms`;
-        botMsg.body.textContent = fallback;
-        els.chatStream.scrollTop = els.chatStream.scrollHeight;
-        recordLog(modality, clean, latency, "离线非遗库");
+        const ans = offlineReply(clean, Boolean(frame));
+        const ms = Math.max(3, Math.round(performance.now() - t0));
+        botMsg.meta.textContent = `滇韵智灵 · 离线非遗双语内核 · ${ms}ms`;
+        botMsg.body.textContent = ans;
+        els.chatList.scrollTop = els.chatList.scrollHeight;
+        recordLog(modality, clean, ms, "离线非遗库");
         state.thinking = false;
-        enqueueSpeech(fallback);
+        enqueueSpeech(ans);
       }
 
-      /* ================= 9. 创意功能：生成 AI 非遗数字明信片 ================= */
+      /* ================= 10. 生成带全套 AR 配饰的 AI 非遗数字明信片 ================= */
       async function generatePostcard() {
         const eth = ETHNIC_DB[state.ethnic];
         const card = document.createElement("canvas");
-        card.width = 960;
-        card.height = 640;
+        card.width = 960; card.height = 640;
         const ctx = card.getContext("2d");
 
-        // 宣纸背景与民族框
         ctx.fillStyle = "#f7f3ea";
         ctx.fillRect(0, 0, 960, 640);
         ctx.strokeStyle = eth.primaryColor;
@@ -2010,21 +2354,23 @@
         ctx.lineWidth = 3;
         ctx.strokeRect(36, 36, 888, 568);
 
-        // 左侧影像区（观众实拍 + AR 民族头饰）
         ctx.save();
-        ctx.beginPath();
-        ctx.rect(56, 62, 520, 400);
-        ctx.clip();
+        ctx.beginPath(); ctx.rect(56, 62, 520, 400); ctx.clip();
         if (state.camActive && els.video.readyState >= 2) {
+          // 保持等比 cover 裁剪不拉扁
+          const vw = els.video.videoWidth || 640, vh = els.video.videoHeight || 480;
+          const scale = Math.max(520 / vw, 400 / vh);
+          const dw = vw * scale, dh = vh * scale;
+          const dx = (520 - dw) / 2, dy = (400 - dh) / 2;
           ctx.save();
           ctx.translate(56 + 520, 62);
-          ctx.scale(-1, 1);
-          ctx.drawImage(els.video, 0, 0, 520, 400);
+          if (state.config.facing !== "environment") ctx.scale(-1, 1);
+          else ctx.translate(-520, 0);
+          ctx.drawImage(els.video, dx, dy, dw, dh);
           ctx.restore();
-          // 叠加 AR 民族头饰
           ctx.save();
           ctx.translate(56, 62);
-          drawEthnicArHeaddress(ctx, 520, 400);
+          drawFullEthnicAccessories(ctx, 520, 400);
           ctx.restore();
         } else {
           ctx.fillStyle = eth.primaryColor;
@@ -2035,25 +2381,18 @@
         }
         ctx.restore();
 
-        // 获取 AI 专属民族祝福诗句（若在线大模型可用则实时看图题词）
         let blessing = eth.poemFallback;
         const useOnline = state.config.mode === "auto" && Boolean(state.config.apiKey.trim());
         const snap = state.camActive ? captureCameraFrameJpeg() : null;
         if (useOnline && state.hasBackend) {
-          showToast("正在请 AI 根据画面题写专属民族明信片祝词...");
+          showToast("正在请视觉大模型看图题写专属民族祝词...");
           try {
-            const promptText = `请根据这张照片和云南${eth.name}非遗主题，写一句不超过 26 字的温暖雅致纪念祝词（不要标点符号过多，不要换行，不要Markdown）。`;
+            const pt = `请根据这张照片和云南${eth.name}非遗主题，写一句不超过26字的温暖雅致纪念祝词（不要换行，不要Markdown）。`;
             const resp = await fetch("api/chat", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
+              method: "POST", headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
-                baseUrl: state.config.baseUrl,
-                apiKey: state.config.apiKey,
-                model: state.config.model,
-                messages: [{
-                  role: "user",
-                  content: snap ? [{ type: "text", text: promptText }, { type: "image_url", image_url: { url: snap } }] : promptText
-                }]
+                baseUrl: state.config.baseUrl, apiKey: state.config.apiKey, model: state.config.model,
+                messages: [{ role: "user", content: snap ? [{ type: "text", text: pt }, { type: "image_url", image_url: { url: snap } }] : pt }]
               })
             });
             const data = await resp.json();
@@ -2061,28 +2400,23 @@
           } catch (e) {}
         }
 
-        // 右侧文化排版
         ctx.fillStyle = eth.primaryColor;
         ctx.font = "bold 34px sans-serif";
         ctx.fillText("云岭非遗 · 数字文旅", 604, 128);
         ctx.fillStyle = eth.goldColor;
         ctx.font = "bold 20px sans-serif";
         ctx.fillText(eth.postcardTag, 604, 168);
-
         ctx.fillStyle = "#222930";
         ctx.font = "bold 24px sans-serif";
         ctx.fillText(eth.phrases[0].native, 604, 240);
         ctx.fillStyle = "#52606d";
         ctx.font = "18px sans-serif";
         ctx.fillText(eth.phrases[0].meaning, 604, 276);
-
-        // 底部题词条
         ctx.fillStyle = eth.primaryColor;
         ctx.fillRect(56, 488, 848, 92);
         ctx.fillStyle = "#fffdf8";
         ctx.font = "bold 24px sans-serif";
         ctx.fillText("「" + blessing + "」", 80, 542);
-
         ctx.fillStyle = "#6c7680";
         ctx.font = "16px sans-serif";
         ctx.fillText("数智赋能兴云岭 · 滇韵智灵多模态交互机器人", 604, 444);
@@ -2090,33 +2424,26 @@
         const pngUrl = card.toDataURL("image/png");
         $("postcard-img").src = pngUrl;
         $("postcard-download").href = pngUrl;
-        $("postcard-status").textContent = "✨ 已为您定制专属云南非遗数字明信片！";
+        $("postcard-status").textContent = "✨ 已生成专属云南非遗数字明信片！";
         els.dlgPostcard.showModal();
-        setMood("happy", "📸 明信片生成成功！");
-        enqueueSpeech("明信片拍好啦！" + blessing);
-        recordLog("视觉明信片", `${eth.name}非遗明信片`, 18, useOnline ? "视觉AI题词" : "本地合成");
+        setMood("happy", "📸 明信片拍好啦！");
+        enqueueSpeech("明信片生成好啦！" + blessing);
+        recordLog("非遗明信片", `${eth.name}配饰明信片`, 16, useOnline ? "视觉AI题词" : "本地合成");
 
         if (state.hasBackend) {
-          fetch("api/postcard", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ ethnic: eth.key, dataUrl: pngUrl })
-          }).then((r) => r.json()).then((res) => {
-            if (res.ok) $("postcard-status").textContent = `✅ 已自动保存到本机 postcards/${res.filename}`;
-          }).catch(() => {});
+          fetch("api/postcard", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ethnic: eth.key, dataUrl: pngUrl }) })
+            .then((r) => r.json()).then((res) => { if (res.ok) $("postcard-status").textContent = `✅ 已自动保存至本机 postcards/${res.filename}`; }).catch(() => {});
         }
       }
 
-      /* ================= 10. 民族切换、原声工坊、设置与实验面板 ================= */
+      /* ================= 11. 同步视图、原声工坊、设置与事件 ================= */
       function syncEthnicUI() {
         const eth = ETHNIC_DB[state.ethnic];
         document.body.setAttribute("data-ethnic", eth.key);
         document.querySelectorAll(".eth-btn").forEach((b) => b.classList.toggle("active", b.dataset.ethnic === eth.key));
         ETHNIC_ORDER.forEach((k) => { const h = $("hat-" + k); if (h) h.style.display = k === eth.key ? "block" : "none"; });
-        const p = eth.phrases[state.phraseIdx[eth.key] % eth.phrases.length];
-        const hasRec = Boolean(state.recordings[p.id]);
-        els.phraseNative.textContent = `${p.label}：${p.native}${hasRec ? "（真人原声）" : ""}`;
-        els.phraseMeaning.textContent = `汉语释义：${p.meaning}`;
+        els.hudVision.textContent = `👑 ${eth.arTitle}`;
+        renderCultureHall();
       }
 
       function switchEthnic(key, modality = "触屏切换") {
@@ -2124,44 +2451,24 @@
         state.ethnic = key;
         syncEthnicUI();
         setMood("happy", `✨ 切换至${ETHNIC_DB[key].name}`);
-        showToast(`已切换为「${ETHNIC_DB[key].name}」向导与 AR 头饰`);
+        showToast(`已切换为「${ETHNIC_DB[key].name}」全套 AR 配饰与非遗文化馆`);
         playNativePhrase(ETHNIC_DB[key].phrases[0]);
-        recordLog(modality, `切换到${ETHNIC_DB[key].name}`, 2, "本地状态机");
-      }
-
-      function triggerStoryShortcut(modality = "触屏场景") {
-        const eth = ETHNIC_DB[state.ethnic];
-        sendUserMessage(`请用${eth.name}问候语开场，生动讲一个${eth.name}非遗故事`, modality, false);
-      }
-
-      function triggerPhraseShortcut(modality = "触屏场景") {
-        const eth = ETHNIC_DB[state.ethnic];
-        state.phraseIdx[eth.key] = (state.phraseIdx[eth.key] + 1) % eth.phrases.length;
-        syncEthnicUI();
-        const p = eth.phrases[state.phraseIdx[eth.key]];
-        appendBubble("bot", `【${p.label}】${p.native}\n汉语释义：${p.meaning}`, "民族语言教学");
-        playNativePhrase(p);
-        recordLog(modality, `民族语:${p.native}`, 2, "原声/拟音库");
+        recordLog(modality, `切换:${ETHNIC_DB[key].name}`, 2, "状态机");
       }
 
       function updateModeBadge() {
         const on = state.config.mode === "auto" && Boolean(state.config.apiKey.trim());
         els.modeDot.classList.toggle("offline", !on);
-        els.modeLabel.textContent = on
-          ? `在线大模型 (${state.config.model}) · ${state.config.vision === "on" ? "视觉识人开" : "纯文本"}`
-          : "离线非遗双语内核（点「大模型配置」接入云端视觉AI）";
+        els.modeLabel.textContent = on ? `视觉大模型 (${state.config.model}) 在线` : "离线非遗双语内核（点右上角配置视觉AI）";
       }
 
-      /* 原声工坊 */
       let mediaRec = null, recChunks = [], recTargetId = null;
       function saveRec(id, dataUrl) {
         state.recordings[id] = dataUrl;
         try { localStorage.setItem("yn_rec_" + id, dataUrl); } catch (e) {}
-        if (state.hasBackend) {
-          fetch("api/recording", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, dataUrl }) }).catch(() => {});
-        }
+        if (state.hasBackend) fetch("api/recording", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, dataUrl }) }).catch(() => {});
         renderStudio();
-        syncEthnicUI();
+        renderCultureHall();
       }
 
       async function recordPhrase(id, btn) {
@@ -2180,79 +2487,44 @@
           mediaRec.start();
           btn.textContent = "⏹ 录制中(5秒)...";
           setTimeout(() => { if (mediaRec && mediaRec.state === "recording") mediaRec.stop(); }, 5000);
-        } catch (e) { showToast("无法开启麦克风，可直接导入 MP3/WAV"); }
+        } catch (e) { showToast("无法开启麦克风，可直接导入音频"); }
       }
 
       function renderStudio() {
         const list = $("studio-list");
         list.textContent = "";
-        Object.values(ETHNIC_DB).forEach((eth) => {
-          eth.phrases.forEach((p) => {
-            const row = document.createElement("div");
-            row.className = "studio-item";
-            const left = document.createElement("div");
-            const strong = document.createElement("strong");
-            strong.textContent = `[${eth.name}] ${p.native}`;
-            const sub = document.createElement("div");
-            sub.style.fontSize = "12px"; sub.style.color = "var(--text-sub)";
-            sub.textContent = p.meaning;
-            left.append(strong, sub);
-
-            const right = document.createElement("div");
-            right.style.display = "flex"; right.style.gap = "6px";
-            const bRec = document.createElement("button");
-            bRec.className = "mini-btn rec"; bRec.textContent = "🔴 录5秒";
-            bRec.onclick = () => recordPhrase(p.id, bRec);
-
-            const inp = document.createElement("input");
-            inp.type = "file"; inp.accept = "audio/*"; inp.style.display = "none";
-            inp.onchange = () => {
-              const f = inp.files[0]; if (!f) return;
-              const rd = new FileReader();
-              rd.onloadend = () => { saveRec(p.id, rd.result); showToast("原声已导入"); };
-              rd.readAsDataURL(f);
-            };
-            const bImp = document.createElement("button");
-            bImp.className = "mini-btn"; bImp.textContent = "📁 导入";
-            bImp.onclick = () => inp.click();
-
-            const bPlay = document.createElement("button");
-            bPlay.className = "mini-btn" + (state.recordings[p.id] ? " has-audio" : "");
-            bPlay.textContent = state.recordings[p.id] ? "▶ 试听原声" : "▶ 试听";
-            bPlay.onclick = () => playNativePhrase(p);
-
-            right.append(bRec, bImp, bPlay, inp);
-            row.append(left, right);
-            list.appendChild(row);
-          });
-        });
+        Object.values(ETHNIC_DB).forEach((eth) => eth.phrases.slice(0, 2).forEach((p) => {
+          const row = document.createElement("div"); row.className = "studio-item";
+          const l = document.createElement("div");
+          const s = document.createElement("strong"); s.textContent = `[${eth.name}] ${p.native}`;
+          const d = document.createElement("div"); d.style.fontSize = "12px"; d.style.color = "var(--text-sub)"; d.textContent = p.meaning;
+          l.append(s, d);
+          const r = document.createElement("div"); r.style.display = "flex"; r.style.gap = "6px";
+          const br = document.createElement("button"); br.className = "mini-btn rec"; br.textContent = "🔴 录5秒"; br.onclick = () => recordPhrase(p.id, br);
+          const inp = document.createElement("input"); inp.type = "file"; inp.accept = "audio/*"; inp.style.display = "none";
+          inp.onchange = () => { const f = inp.files[0]; if (!f) return; const rd = new FileReader(); rd.onloadend = () => { saveRec(p.id, rd.result); showToast("已导入原声"); }; rd.readAsDataURL(f); };
+          const bi = document.createElement("button"); bi.className = "mini-btn"; bi.textContent = "📁 导入"; bi.onclick = () => inp.click();
+          const bp = document.createElement("button"); bp.className = "mini-btn" + (state.recordings[p.id] ? " has-audio" : ""); bp.textContent = state.recordings[p.id] ? "▶ 听原声" : "▶ 试听"; bp.onclick = () => playNativePhrase(p);
+          r.append(br, bi, bp, inp); row.append(l, r); list.appendChild(row);
+        }));
       }
 
       function renderLab() {
         $("m-fps").textContent = String(state.metrics.fps);
-        $("m-face").textContent = state.metrics.faceDetected ? "已锁定" : "未入镜";
+        $("m-face").textContent = state.manualAnchor ? "手动锁定" : (state.metrics.faceDetected ? "自动锁定" : "未入镜");
         $("m-count").textContent = String(state.metrics.count);
         $("m-ttfa").textContent = state.metrics.ttfa;
-        const tbody = $("log-tbody");
-        tbody.textContent = "";
+        const tbody = $("log-tbody"); tbody.textContent = "";
         state.logs.slice(0, 30).forEach((l) => {
           const tr = document.createElement("tr");
-          [l.time, l.modality, l.ethnic, l.input, l.latency + "ms", l.engine].forEach((v) => {
-            const td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
-          });
+          [l.time, l.modality, l.ethnic, l.input, l.latency + "ms", l.engine].forEach((v) => { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
           tbody.appendChild(tr);
         });
       }
 
-      /* ================= 11. 初始化与事件绑定 ================= */
       async function initApp() {
-        try {
-          Object.assign(state.config, JSON.parse(localStorage.getItem("yn_robot_cfg_v2") || "{}"));
-        } catch (e) {}
-        Object.values(ETHNIC_DB).forEach((eth) => eth.phrases.forEach((p) => {
-          const s = localStorage.getItem("yn_rec_" + p.id);
-          if (s) state.recordings[p.id] = s;
-        }));
+        try { Object.assign(state.config, JSON.parse(localStorage.getItem("yn_robot_cfg_v3") || localStorage.getItem("yn_robot_cfg_v2") || "{}")); } catch (e) {}
+        Object.values(ETHNIC_DB).forEach((eth) => eth.phrases.forEach((p) => { const s = localStorage.getItem("yn_rec_" + p.id); if (s) state.recordings[p.id] = s; }));
         try {
           const r = await fetch("api/health");
           if (r.ok) {
@@ -2262,55 +2534,50 @@
             if (j.recordings) Object.assign(state.recordings, j.recordings);
           }
         } catch (e) {}
-
         syncEthnicUI();
         updateModeBadge();
-        appendBubble(
-          "bot",
-          "诺塞！你好呀，我是云岭非遗·滇韵智灵。\n开启左侧「摄像头魔镜」让我看见你，再点下方「开启实时自由对话」，就能和我面对面连续聊云南非遗、戴 AR 民族头饰拍专属明信片！",
-          "滇韵智灵 · 欢迎语"
-        );
+        appendBubble("bot", "诺塞！欢迎体验云岭非遗·滇韵智灵。\n1）点左侧「开启前置摄像头」即可实时佩戴云南四族全套 AR 头饰、耳坠与云肩；\n2）点下方「开启实时自由对话」面对面聊天，或切到右侧「🏛️ 非遗文化深度馆」系统探索千年渊源、四步古法工艺、民族语言与趣味闯关！", "滇韵智灵 · 欢迎语");
       }
 
+      /* 事件绑定 */
       document.querySelectorAll(".eth-btn").forEach((b) => b.onclick = () => switchEthnic(b.dataset.ethnic));
-      $("btn-start-cam-hero").onclick = toggleCamera;
+      document.querySelectorAll(".mode-tab").forEach((tab) => tab.onclick = () => {
+        document.querySelectorAll(".mode-tab").forEach((t) => t.classList.toggle("active", t === tab));
+        document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === tab.dataset.pane));
+      });
+      document.querySelectorAll(".sub-tab").forEach((st) => st.onclick = () => {
+        state.cultureTab = st.dataset.sub;
+        document.querySelectorAll(".sub-tab").forEach((x) => x.classList.toggle("active", x === st));
+        renderCultureHall();
+      });
+
+      $("btn-hero-cam").onclick = toggleCamera;
       $("btn-toggle-cam").onclick = toggleCamera;
-      $("btn-toggle-ar").onclick = () => {
+      $("btn-flip-cam").onclick = () => {
         state.arEnabled = !state.arEnabled;
-        els.btnToggleAr.textContent = `👑 AR头饰：${state.arEnabled ? "开" : "关"}`;
+        els.btnFlipCam.textContent = `👑 配饰：${state.arEnabled ? "开" : "关"}`;
       };
       $("btn-postcard").onclick = generatePostcard;
-      $("btn-play-phrase").onclick = () => playNativePhrase(ETHNIC_DB[state.ethnic].phrases[state.phraseIdx[state.ethnic] % ETHNIC_DB[state.ethnic].phrases.length]);
-      $("robot-svg").onclick = () => {
-        setMood("happy", "😄 你好呀！很高兴见到你");
-        playNativePhrase(ETHNIC_DB[state.ethnic].phrases[0]);
-      };
+      $("robot-svg").onclick = () => { setMood("happy", "😄 你好呀！"); playNativePhrase(ETHNIC_DB[state.ethnic].phrases[0]); };
 
-      $("btn-look-me").onclick = () => sendUserMessage("请看看镜头里的我，夸夸我的穿搭或神态，并给我推荐一项最适合我的云南非遗文化！", "视觉识人推荐", true);
-      $("btn-tell-story").onclick = () => triggerStoryShortcut("触屏讲故事");
-      $("btn-teach-lang").onclick = () => triggerPhraseShortcut("触屏学语言");
-
+      $("btn-look-me").onclick = () => sendUserMessage("请看看镜头里的我和我佩戴的民族配饰，夸夸我并推荐一项最适合我的云南非遗文化！", "视觉识人推荐", true);
+      $("btn-ask-story").onclick = () => { const e = ETHNIC_DB[state.ethnic]; sendUserMessage(`请用${e.name}问候语开场，生动讲一个${e.name}非遗故事`, "触屏非遗故事", false); };
       $("btn-live-chat").onclick = toggleLiveChat;
       $("btn-stop-all").onclick = () => stopAllAudio(false);
-      $("btn-send").onclick = () => {
-        const q = els.textInput.value.trim();
-        if (!q) return;
-        els.textInput.value = "";
-        sendUserMessage(q, "文字+视觉");
-      };
+      $("btn-send").onclick = () => { const q = els.textInput.value.trim(); if (!q) return; els.textInput.value = ""; sendUserMessage(q, "文字+视觉"); };
       els.textInput.addEventListener("keydown", (e) => { if (e.key === "Enter") $("btn-send").click(); });
 
       $("btn-full").onclick = () => {
-        if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => showToast("请按 F11 全屏"));
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => showToast("请按 F11 全屏（手机建议横/竖屏直接体验）"));
         else document.exitFullscreen().catch(() => {});
       };
-
       $("btn-studio").onclick = () => { renderStudio(); els.dlgStudio.showModal(); };
       $("btn-lab").onclick = () => { renderLab(); els.dlgLab.showModal(); };
       $("btn-settings").onclick = () => {
         $("cfg-mode").value = state.config.mode;
         $("cfg-vision").value = state.config.vision;
         $("cfg-greet").value = state.config.autoGreet || "on";
+        $("cfg-facing").value = state.config.facing || "user";
         $("cfg-base-url").value = state.config.baseUrl;
         $("cfg-model").value = state.config.model;
         $("cfg-api-key").value = state.config.apiKey;
@@ -2332,63 +2599,54 @@
         ollama: { baseUrl: "http://127.0.0.1:11434/v1", model: "llava:7b" }
       };
       document.querySelectorAll("[data-preset]").forEach((b) => b.onclick = () => {
-        const p = PRESETS[b.dataset.preset];
-        if (!p) return;
-        $("cfg-base-url").value = p.baseUrl;
-        $("cfg-model").value = p.model;
-        showToast("已填入 " + p.model + " 配置，请粘贴 API Key 后保存");
+        const p = PRESETS[b.dataset.preset]; if (!p) return;
+        $("cfg-base-url").value = p.baseUrl; $("cfg-model").value = p.model;
+        showToast("已填入 " + p.model + " 接口，粘贴 API Key 保存即可");
       });
 
       function saveCfg() {
+        const prevFacing = state.config.facing;
         state.config = {
           mode: $("cfg-mode").value,
           vision: $("cfg-vision").value,
           autoGreet: $("cfg-greet").value,
+          facing: $("cfg-facing").value,
           baseUrl: $("cfg-base-url").value.trim(),
           model: $("cfg-model").value.trim() || "glm-4v-flash",
           apiKey: $("cfg-api-key").value.trim(),
           rate: Number($("cfg-rate").value),
           pitch: Number($("cfg-pitch").value)
         };
-        localStorage.setItem("yn_robot_cfg_v2", JSON.stringify(state.config));
-        if (state.hasBackend) {
-          fetch("api/config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(state.config) }).catch(() => {});
-        }
+        localStorage.setItem("yn_robot_cfg_v3", JSON.stringify(state.config));
+        if (state.hasBackend) fetch("api/config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(state.config) }).catch(() => {});
         updateModeBadge();
         els.dlgSettings.close();
-        showToast("大模型配置已保存！");
+        if (state.camActive && prevFacing !== state.config.facing) { stopCamera(); setTimeout(toggleCamera, 200); }
+        showToast("设置已保存！");
       }
       $("btn-save-cfg").onclick = saveCfg;
-      $("btn-test-llm").onclick = () => { saveCfg(); sendUserMessage("请用一句话向评委老师问好并介绍你自己", "连通测试", false); };
-
+      $("btn-test-llm").onclick = () => { saveCfg(); sendUserMessage("请用一句话向评委老师问好并介绍云南非遗", "连通测试", false); };
       $("btn-serial").onclick = async () => {
         if (!("serial" in navigator)) { showToast("需在桌面 Edge/Chrome 连接串口"); return; }
-        try {
-          const port = await navigator.serial.requestPort();
-          await port.open({ baudRate: 9600 });
-          state.serialWriter = port.writable.getWriter();
-          $("btn-serial").textContent = "✅ 舵机已连接";
-          sendSerial("HELLO");
-        } catch (e) {}
+        try { const port = await navigator.serial.requestPort(); await port.open({ baudRate: 9600 }); state.serialWriter = port.writable.getWriter(); $("btn-serial").textContent = "✅ 已连接"; } catch (e) {}
       };
 
       document.querySelectorAll("[data-sim]").forEach((b) => b.onclick = () => {
         els.dlgLab.close();
-        const s = b.dataset.sim;
-        if (s === "look") $("btn-look-me").click();
-        else onGestureDetected(s);
+        if (b.dataset.sim === "wave") switchEthnic(ETHNIC_ORDER[(ETHNIC_ORDER.indexOf(state.ethnic) + 1) % ETHNIC_ORDER.length], "模拟挥手");
+        else if (b.dataset.sim === "look") $("btn-look-me").click();
+        else if (b.dataset.sim === "reset-ar") { state.manualAnchor = null; els.hudTip.textContent = "👆 轻触画面可微调配饰位置"; showToast("已恢复自动人脸居中追踪"); }
       });
       $("btn-clear-logs").onclick = () => { state.logs = []; state.metrics.count = 0; renderLab(); };
       $("btn-export-csv").onclick = () => {
         const rows = [["时间", "模态", "民族", "内容", "耗时(ms)", "引擎"], ...state.logs.map((l) => [l.time, l.modality, l.ethnic, l.input.replace(/,/g, "；"), l.latency, l.engine])];
-        const blob = new Blob(["\uFEFF" + rows.map((r) => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
         const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = `滇韵智灵v2_实验数据_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.href = URL.createObjectURL(new Blob(["\uFEFF" + rows.map((r) => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" }));
+        a.download = `滇韵智灵v3_实验数据_${new Date().toISOString().slice(0, 10)}.csv`;
         a.click();
-        URL.revokeObjectURL(a.href);
       };
 
+      window.addEventListener("resize", syncCanvasSize);
       initApp();
     })();
   </script>
