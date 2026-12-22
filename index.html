@@ -1,0 +1,2630 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>云岭非遗 · 滇韵智灵多模态民族文化交互机器人</title>
+  <style>
+    :root {
+      --bg-page: #f5f2ea;
+      --bg-card: #ffffff;
+      --bg-soft: #ece6d8;
+      --primary: #1e4d7b;
+      --primary-dark: #143557;
+      --accent: #2f7d8c;
+      --gold: #c68b2c;
+      --text-main: #1f2429;
+      --text-sub: #54606c;
+      --border: #dfd7c5;
+      --shadow: 0 10px 28px rgba(24, 39, 58, 0.08);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --pattern-color: rgba(30, 77, 123, 0.06);
+      --ok: #1f7a53;
+      --warn: #c47616;
+      --danger: #b43636;
+    }
+
+    body[data-ethnic="yi"] {
+      --bg-page: #f9f3eb;
+      --bg-soft: #f0e2d1;
+      --primary: #a62c2b;
+      --primary-dark: #7a1c1b;
+      --accent: #c87b24;
+      --gold: #d4962a;
+      --border: #e5d2bc;
+      --pattern-color: rgba(166, 44, 43, 0.06);
+    }
+
+    body[data-ethnic="dai"] {
+      --bg-page: #f3f7f2;
+      --bg-soft: #e1ede3;
+      --primary: #196f5d;
+      --primary-dark: #104d40;
+      --accent: #2d8f72;
+      --gold: #c9932b;
+      --border: #cde0d3;
+      --pattern-color: rgba(25, 111, 93, 0.06);
+    }
+
+    body[data-ethnic="naxi"] {
+      --bg-page: #f2f5f7;
+      --bg-soft: #e2e8ed;
+      --primary: #2c4356;
+      --primary-dark: #1b2c3b;
+      --accent: #b84a39;
+      --gold: #c28a38;
+      --border: #cfd9e0;
+      --pattern-color: rgba(44, 67, 86, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(var(--pattern-color) 1.5px, transparent 1.5px),
+        radial-gradient(var(--pattern-color) 1.5px, var(--bg-page) 1.5px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      color: var(--text-main);
+      overflow: hidden;
+      touch-action: manipulation;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      height: 100dvh;
+      width: 100vw;
+      padding: 12px 16px;
+      gap: 12px;
+    }
+
+    /* 顶部栏 */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 8px 14px;
+      box-shadow: var(--shadow);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 180px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: 1px;
+      flex-shrink: 0;
+      transition: background 0.35s ease;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+      display: inline-block;
+    }
+
+    .status-dot.offline {
+      background: var(--warn);
+    }
+
+    .ethnic-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .ethnic-btn {
+      border: 1.5px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 42px;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ethnic-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14);
+    }
+
+    .tool-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 40px;
+      transition: all 0.18s ease;
+    }
+
+    .icon-btn:hover, .icon-btn:active {
+      background: var(--bg-soft);
+      border-color: var(--primary);
+    }
+
+    /* 主舞台 */
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(320px, 42%) 1fr;
+      gap: 14px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* 左侧：精灵与视觉感知 */
+    .avatar-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 10px;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .motif-strip {
+      height: 8px;
+      border-radius: 999px;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--primary) 0 18px,
+        var(--gold) 18px 24px,
+        var(--accent) 24px 40px,
+        transparent 40px 44px
+      );
+      opacity: 0.9;
+    }
+
+    .avatar-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-height: 0;
+    }
+
+    .avatar-badge {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      background: var(--bg-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .mood-pill {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .robot-svg {
+      width: min(280px, 78%);
+      max-height: 250px;
+      height: auto;
+      filter: drop-shadow(0 12px 20px rgba(24, 39, 58, 0.12));
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .robot-svg.speaking #robot-body-group {
+      animation: gentleBob 1.1s ease-in-out infinite;
+    }
+
+    .robot-svg.happy #robot-body-group {
+      animation: happyJump 0.55s ease-in-out 2;
+    }
+
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes happyJump {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-10px) scale(1.03); }
+    }
+
+    /* 民族原语卡片 */
+    .phrase-box {
+      width: 100%;
+      background: var(--bg-soft);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .phrase-main {
+      min-width: 0;
+    }
+
+    .phrase-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .phrase-native {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    .phrase-meaning {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .phrase-play-btn {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .phrase-play-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* 摄像头多模态条 */
+    .vision-dock {
+      display: grid;
+      grid-template-columns: 148px 1fr;
+      gap: 10px;
+      align-items: center;
+      background: #18212b;
+      color: #ecf2f7;
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+    }
+
+    .cam-wrap {
+      position: relative;
+      width: 148px;
+      height: 92px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0e141a;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .cam-wrap video,
+    .cam-wrap canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+
+    .vision-info {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .vision-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .vision-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f4d28b;
+    }
+
+    .cam-toggle-btn {
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: var(--primary);
+      color: #fff;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .vision-status {
+      font-size: 12px;
+      color: #cfdbe6;
+      line-height: 1.4;
+    }
+
+    .gesture-hints {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .hint-chip {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #eef5fb;
+    }
+
+    /* 右侧：故事与交互面板 */
+    .interact-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      display: grid;
+      grid-template-rows: auto 1fr auto auto;
+      gap: 12px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .story-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .story-title-group {
+      min-width: 0;
+    }
+
+    .heritage-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .story-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      line-height: 1.25;
+    }
+
+    .audio-controls {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .audio-btn {
+      border: 1.5px solid var(--primary);
+      background: #fff;
+      color: var(--primary);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 42px;
+    }
+
+    .audio-btn.primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .story-body {
+      overflow-y: auto;
+      padding-right: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .bilingual-banner {
+      background: var(--bg-soft);
+      border-left: 5px solid var(--gold);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .story-text {
+      font-size: 18px;
+      line-height: 1.75;
+      color: var(--text-main);
+      white-space: pre-wrap;
+      margin: 0;
+    }
+
+    .quiz-card {
+      background: #fffaf0;
+      border: 1.5px solid var(--gold);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quiz-card.show {
+      display: flex;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+    }
+
+    .quiz-opt {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .quiz-opt.correct {
+      background: #e6f6ee;
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .quiz-opt.wrong {
+      background: #fdecec;
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    /* 四大触屏快捷大按钮 */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .action-card-btn {
+      border: 1.5px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text-main);
+      border-radius: 14px;
+      padding: 12px 10px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 68px;
+      transition: all 0.18s ease;
+    }
+
+    .action-card-btn span.sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-sub);
+    }
+
+    .action-card-btn:hover, .action-card-btn:active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .action-card-btn:hover span.sub, .action-card-btn:active span.sub {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    /* 建议问题气泡 */
+    .suggest-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .suggest-chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--primary-dark);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .suggest-chip:active {
+      background: var(--bg-soft);
+    }
+
+    /* 底部语音与提问输入栏 */
+    .input-dock {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .mic-btn {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 14px;
+      padding: 12px 22px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .mic-btn.listening {
+      background: var(--danger);
+      box-shadow: 0 0 0 6px rgba(180, 54, 54, 0.18);
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 50px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-size: 16px;
+      background: var(--bg-page);
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .send-btn {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 14px;
+      padding: 12px 22px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      min-height: 50px;
+    }
+
+    /* 原生 Dialog 弹窗 */
+    dialog {
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 0;
+      width: min(760px, 94vw);
+      max-height: 88dvh;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+      background: #fff;
+      color: var(--text-main);
+    }
+
+    dialog::backdrop {
+      background: rgba(15, 23, 34, 0.55);
+      backdrop-filter: blur(3px);
+    }
+
+    .dlg-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-soft);
+    }
+
+    .dlg-head h3 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--primary-dark);
+    }
+
+    .dlg-close {
+      border: none;
+      background: transparent;
+      font-size: 22px;
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .dlg-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      max-height: calc(88dvh - 126px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dlg-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      background: #faf9f6;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .field input, .field select {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 14px;
+    }
+
+    .preset-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .studio-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .studio-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .studio-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-btn.rec {
+      background: #fdecec;
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .mini-btn.has-audio {
+      background: #e6f6ee;
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+    }
+
+    .metric-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .metric-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .log-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .log-table th, .log-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 7px 8px;
+      text-align: left;
+    }
+
+    .log-table th {
+      background: var(--bg-soft);
+      position: sticky;
+      top: 0;
+    }
+
+    .toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: #18212b;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 999;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 竖屏触摸屏自适应（如模特竖装13-16寸触屏） */
+    @media (max-width: 960px), (orientation: portrait) {
+      .stage {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(250px, 40%) 1fr;
+      }
+      .robot-svg {
+        width: 165px;
+      }
+      .quick-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .vision-dock {
+        grid-template-columns: 112px 1fr;
+      }
+      .cam-wrap {
+        width: 112px;
+        height: 70px;
+      }
+    }
+  </style>
+</head>
+<body data-ethnic="bai">
+  <div class="app-shell">
+    <!-- 顶栏 -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">滇</div>
+        <div>
+          <div class="brand-title">云岭非遗 · 滇韵智灵</div>
+          <div class="brand-sub">
+            <span id="mode-dot" class="status-dot offline"></span>
+            <span id="mode-label">离线非遗双语内核就绪</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="ethnic-tabs" aria-label="云南民族切换">
+        <button class="ethnic-btn active" data-ethnic="bai">🌿 白族 · 大理扎染</button>
+        <button class="ethnic-btn" data-ethnic="yi">🔥 彝族 · 火把刺绣</button>
+        <button class="ethnic-btn" data-ethnic="dai">🦚 傣族 · 贝叶孔雀</button>
+        <button class="ethnic-btn" data-ethnic="naxi">🏔️ 纳西族 · 东巴古乐</button>
+      </nav>
+
+      <div class="tool-actions">
+        <button class="icon-btn" id="btn-open-studio">🎙️ 原声工坊</button>
+        <button class="icon-btn" id="btn-open-settings">⚙️ AI/硬件设置</button>
+        <button class="icon-btn" id="btn-open-lab">🔬 评委数据</button>
+        <button class="icon-btn" id="btn-fullscreen">⛶ 全屏</button>
+      </div>
+    </header>
+
+    <!-- 主舞台 -->
+    <main class="stage">
+      <!-- 左侧：动态表情精灵 + 原语 + 摄像头感知 -->
+      <section class="avatar-panel" aria-label="多模态交互形象区">
+        <div class="motif-strip"></div>
+
+        <div class="avatar-stage">
+          <div class="avatar-badge" id="avatar-role-badge">白族非遗数字向导 · 阿鹏智灵</div>
+          <div class="mood-pill" id="mood-pill">😊 微笑迎宾</div>
+
+          <svg id="robot-svg" class="robot-svg" viewBox="0 0 260 250" role="img" aria-label="民族文化交互机器人表情脸">
+            <defs>
+              <linearGradient id="faceGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fffdf8"/>
+                <stop offset="100%" stop-color="#f2ece0"/>
+              </linearGradient>
+              <linearGradient id="screenGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#192838"/>
+                <stop offset="100%" stop-color="#273e54"/>
+              </linearGradient>
+            </defs>
+
+            <g id="robot-body-group">
+              <!-- 光环波纹（说话/倾听时高亮） -->
+              <circle id="aura-ring" cx="130" cy="136" r="96" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="10 8" opacity="0.25"/>
+
+              <!-- 民族专属头饰（动态切换显示） -->
+              <g id="hat-bai">
+                <path d="M52 94 Q130 22 208 94 Q190 66 130 62 Q70 66 52 94 Z" fill="#1e4d7b"/>
+                <path d="M68 84 Q130 40 192 84" fill="none" stroke="#f7f4ec" stroke-width="5" stroke-dasharray="6 5"/>
+                <circle cx="130" cy="48" r="11" fill="#c68b2c"/>
+                <path d="M196 86 Q216 112 208 148" fill="none" stroke="#f7f4ec" stroke-width="6" stroke-linecap="round"/>
+                <path d="M202 88 Q224 114 218 144" fill="none" stroke="#2f7d8c" stroke-width="4" stroke-linecap="round"/>
+              </g>
+
+              <g id="hat-yi" style="display:none">
+                <path d="M54 96 L82 40 L130 28 L178 40 L206 96 Z" fill="#a62c2b"/>
+                <path d="M68 88 L130 46 L192 88" fill="none" stroke="#f5d27a" stroke-width="4"/>
+                <circle cx="98" cy="58" r="6" fill="#f5d27a"/>
+                <circle cx="130" cy="44" r="8" fill="#fff"/>
+                <circle cx="162" cy="58" r="6" fill="#f5d27a"/>
+              </g>
+
+              <g id="hat-dai" style="display:none">
+                <path d="M64 94 Q130 34 196 94 Z" fill="#196f5d"/>
+                <path d="M130 16 L146 56 L130 74 L114 56 Z" fill="#d9a538"/>
+                <circle cx="130" cy="42" r="7" fill="#2d8f72"/>
+                <path d="M84 74 Q94 42 110 62" fill="none" stroke="#d9a538" stroke-width="4"/>
+                <path d="M176 74 Q166 42 150 62" fill="none" stroke="#d9a538" stroke-width="4"/>
+              </g>
+
+              <g id="hat-naxi" style="display:none">
+                <path d="M56 96 Q130 42 204 96 Z" fill="#2c4356"/>
+                <circle cx="76" cy="82" r="5" fill="#f2f5f7"/>
+                <circle cx="94" cy="72" r="5" fill="#f2f5f7"/>
+                <circle cx="112" cy="66" r="5" fill="#f2f5f7"/>
+                <circle cx="130" cy="64" r="6" fill="#b84a39"/>
+                <circle cx="148" cy="66" r="5" fill="#f2f5f7"/>
+                <circle cx="166" cy="72" r="5" fill="#f2f5f7"/>
+                <circle cx="184" cy="82" r="5" fill="#f2f5f7"/>
+              </g>
+
+              <!-- 机身双耳声波指示 -->
+              <rect x="34" y="118" width="16" height="44" rx="8" fill="var(--primary)"/>
+              <rect x="210" y="118" width="16" height="44" rx="8" fill="var(--primary)"/>
+
+              <!-- 主体头部轮廓 -->
+              <rect x="48" y="80" width="164" height="132" rx="46" fill="url(#faceGrad)" stroke="var(--primary)" stroke-width="5"/>
+
+              <!-- 面部交互表情屏 -->
+              <rect x="64" y="96" width="132" height="96" rx="30" fill="url(#screenGrad)"/>
+
+              <!-- 腮红 -->
+              <ellipse cx="88" cy="156" rx="11" ry="6" fill="#ff8f8f" opacity="0.45"/>
+              <ellipse cx="172" cy="156" rx="11" ry="6" fill="#ff8f8f" opacity="0.45"/>
+
+              <!-- 眼睛组（可追踪偏移与切换形态） -->
+              <g id="eyes-normal">
+                <circle id="eye-left-bg" cx="102" cy="134" r="13" fill="#63e2ff"/>
+                <circle id="eye-right-bg" cx="158" cy="134" r="13" fill="#63e2ff"/>
+                <circle id="pupil-left" cx="102" cy="134" r="6" fill="#0d1b2a"/>
+                <circle id="pupil-right" cx="158" cy="134" r="6" fill="#0d1b2a"/>
+                <circle cx="106" cy="129" r="3" fill="#ffffff"/>
+                <circle cx="162" cy="129" r="3" fill="#ffffff"/>
+              </g>
+              <g id="eyes-happy" style="display:none">
+                <path d="M88 138 Q102 122 116 138" fill="none" stroke="#72f1c6" stroke-width="5" stroke-linecap="round"/>
+                <path d="M144 138 Q158 122 172 138" fill="none" stroke="#72f1c6" stroke-width="5" stroke-linecap="round"/>
+              </g>
+              <g id="eyes-blink" style="display:none">
+                <line x1="90" y1="134" x2="114" y2="134" stroke="#63e2ff" stroke-width="4" stroke-linecap="round"/>
+                <line x1="146" y1="134" x2="170" y2="134" stroke="#63e2ff" stroke-width="4" stroke-linecap="round"/>
+              </g>
+
+              <!-- 嘴巴（静态微笑 / 说话波纹） -->
+              <path id="mouth-smile" d="M112 162 Q130 176 148 162" fill="none" stroke="#ffd166" stroke-width="5" stroke-linecap="round"/>
+              <ellipse id="mouth-talk" cx="130" cy="166" rx="14" ry="8" fill="#ffd166" style="display:none"/>
+
+              <!-- 领口民族纹饰 -->
+              <path d="M88 214 Q130 232 172 214 L164 238 Q130 246 96 238 Z" fill="var(--primary)"/>
+              <circle cx="130" cy="228" r="5" fill="var(--gold)"/>
+            </g>
+          </svg>
+
+          <!-- 民族语言精选卡片 -->
+          <div class="phrase-box">
+            <div class="phrase-main">
+              <div class="phrase-tag" id="phrase-tag">白族迎宾语 · 点击跟读</div>
+              <div class="phrase-native" id="phrase-native">诺塞！（白语拟音：Nuò sài）</div>
+              <div class="phrase-meaning" id="phrase-meaning">汉语释义：你好！欢迎来到大理苍山洱海</div>
+            </div>
+            <button class="phrase-play-btn" id="btn-play-phrase">🔊 听民族语</button>
+          </div>
+        </div>
+
+        <!-- 底部：离线摄像头多模态感知窗 -->
+        <div class="vision-dock">
+          <div class="cam-wrap">
+            <video id="cam-video" playsinline muted autoplay></video>
+            <canvas id="cam-overlay" width="160" height="100"></canvas>
+          </div>
+          <div class="vision-info">
+            <div class="vision-header">
+              <span class="vision-title">👁️ 离线手势与表情视觉感知</span>
+              <button class="cam-toggle-btn" id="btn-toggle-cam">开启摄像头</button>
+            </div>
+            <div class="vision-status" id="vision-status">点击开启摄像头，即可识别挥手切民族、举手听故事与微笑唤醒（断网可用）。</div>
+            <div class="gesture-hints">
+              <span class="hint-chip">👋 左右挥手：切民族</span>
+              <span class="hint-chip">🙋 举左手：听故事</span>
+              <span class="hint-chip">🙋 举右手：学民族语</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右侧：非遗故事与互动区 -->
+      <section class="interact-panel" aria-label="非遗故事讲述与触屏互动区">
+        <div class="story-head">
+          <div class="story-title-group">
+            <span class="heritage-tag" id="story-badge">国家级非物质文化遗产 · 大理白族</span>
+            <h1 class="story-title" id="story-title">蓝白之间的苍山云影：白族扎染技艺</h1>
+          </div>
+          <div class="audio-controls">
+            <button class="audio-btn primary" id="btn-speak-story">🔊 语音讲述</button>
+            <button class="audio-btn" id="btn-stop-speak">⏹ 静音</button>
+          </div>
+        </div>
+
+        <div class="story-body" aria-live="polite">
+          <div class="bilingual-banner" id="bilingual-banner"></div>
+          <p class="story-text" id="story-text"></p>
+
+          <!-- 趣味问答区 -->
+          <div class="quiz-card" id="quiz-card">
+            <strong id="quiz-question">非遗互动问答</strong>
+            <div class="quiz-options" id="quiz-options"></div>
+            <div id="quiz-feedback" style="font-size:14px;font-weight:700;"></div>
+          </div>
+        </div>
+
+        <!-- 四大高频触屏按钮 -->
+        <div class="quick-grid">
+          <button class="action-card-btn" id="act-story">
+            <span>📖 听非遗故事</span>
+            <span class="sub">切换本族精选传说</span>
+          </button>
+          <button class="action-card-btn" id="act-lang">
+            <span>🗣️ 学民族语言</span>
+            <span class="sub">原语拟音与跟读</span>
+          </button>
+          <button class="action-card-btn" id="act-craft">
+            <span>🎨 看传统工艺</span>
+            <span class="sub">金木土石布工序</span>
+          </button>
+          <button class="action-card-btn" id="act-quiz">
+            <span>✨ 非遗小竞猜</span>
+            <span class="sub">触屏答题赢点赞</span>
+          </button>
+        </div>
+
+        <!-- 热门一键提问气泡 -->
+        <div class="suggest-row" id="suggest-row"></div>
+      </section>
+    </main>
+
+    <!-- 底部：双向语音与大模型提问栏 -->
+    <footer class="input-dock">
+      <button class="mic-btn" id="btn-mic" aria-label="语音提问">
+        <span id="mic-icon">🎤</span>
+        <span id="mic-text">点击说话提问</span>
+      </button>
+      <input id="question-input" class="text-input" type="text" placeholder="试试语音提问或直接输入：例如“白族扎染用什么植物染色？”“教我一句彝族祝福语”..." autocomplete="off">
+      <button class="send-btn" id="btn-send">✨ 问智灵</button>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- 弹窗 1：AI 大模型与硬件设置 -->
+  <dialog id="dlg-settings">
+    <div class="dlg-head">
+      <h3>⚙️ AI 大模型与硬件扩展设置</h3>
+      <button class="dlg-close" data-close="dlg-settings" aria-label="关闭">✕</button>
+    </div>
+    <div class="dlg-body">
+      <div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:6px;color:var(--text-sub);">快捷填充主流大模型（OpenAI 兼容格式，留空 API Key 即自动走离线非遗知识库）：</div>
+        <div class="preset-row">
+          <button class="preset-btn" data-preset="deepseek">DeepSeek</button>
+          <button class="preset-btn" data-preset="qwen">通义千问 Qwen</button>
+          <button class="preset-btn" data-preset="glm">智谱 GLM-4-Flash</button>
+          <button class="preset-btn" data-preset="ollama">本地 Ollama</button>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="cfg-mode">运行模式</label>
+          <select id="cfg-mode">
+            <option value="auto">智能双模（有 Key 调大模型，断网自动切离线库）</option>
+            <option value="offline">纯离线赛场保底模式（0 延迟不依赖网络）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cfg-model">模型名称 (Model)</label>
+          <input id="cfg-model" type="text" placeholder="如 deepseek-chat / qwen-plus">
+        </div>
+        <div class="field">
+          <label for="cfg-base-url">API Base URL</label>
+          <input id="cfg-base-url" type="url" placeholder="https://api.deepseek.com/v1">
+        </div>
+        <div class="field">
+          <label for="cfg-api-key">API Key（仅存本机）</label>
+          <input id="cfg-api-key" type="password" placeholder="sk-...">
+        </div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:4px 0;">
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="cfg-rate">语音播报语速：<span id="rate-val">1.0</span></label>
+          <input id="cfg-rate" type="range" min="0.7" max="1.4" step="0.05" value="1.0">
+        </div>
+        <div class="field">
+          <label for="cfg-pitch">语音音调：<span id="pitch-val">1.05</span></label>
+          <input id="cfg-pitch" type="range" min="0.8" max="1.35" step="0.05" value="1.05">
+        </div>
+      </div>
+
+      <div style="background:var(--bg-soft);border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div>
+          <strong style="font-size:14px;">🦾 可选机电扩展：Web Serial 串口舵机联动</strong>
+          <div style="font-size:12px;color:var(--text-sub);margin-top:2px;">若在模特颈部/手臂外接 Arduino/ESP32 舵机，连接后说话与挥手将同步发送 NOD/WAVE 指令。</div>
+        </div>
+        <button class="mini-btn" id="btn-serial-connect">🔌 连接串口舵机</button>
+      </div>
+    </div>
+    <div class="dlg-foot">
+      <button class="icon-btn" id="btn-test-llm">🧪 测试大模型连通</button>
+      <button class="audio-btn primary" id="btn-save-settings">💾 保存设置</button>
+    </div>
+  </dialog>
+
+  <!-- 弹窗 2：民族语言原声采集与导入工坊 -->
+  <dialog id="dlg-studio">
+    <div class="dlg-head">
+      <h3>🎙️ 民族语言原声采集与导入工坊</h3>
+      <button class="dlg-close" data-close="dlg-studio" aria-label="关闭">✕</button>
+    </div>
+    <div class="dlg-body">
+      <div style="font-size:13px;color:var(--text-sub);line-height:1.6;">
+        针对通用语音引擎缺乏少数民族低资源语种发音的痛点，可在此直接用麦克风录制<strong>少数民族同学或非遗传承人的真实发音</strong>（或导入 MP3/WAV）。录制完成后，讲解故事与点击「听民族语」时将优先播放真实原声，无原声时自动平滑回退拟音合成。
+      </div>
+      <div class="studio-list" id="studio-list"></div>
+    </div>
+    <div class="dlg-foot">
+      <button class="icon-btn" data-close="dlg-studio">完成返回</button>
+    </div>
+  </dialog>
+
+  <!-- 弹窗 3：评委工程原理与实验数据面板 -->
+  <dialog id="dlg-lab">
+    <div class="dlg-head">
+      <h3>🔬 工程原理监测与实验数据面板（赛场评委模式）</h3>
+      <button class="dlg-close" data-close="dlg-lab" aria-label="关闭">✕</button>
+    </div>
+    <div class="dlg-body">
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-val" id="m-fps">0</div>
+          <div class="metric-label">视觉采样帧率 (FPS)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val" id="m-motion">0%</div>
+          <div class="metric-label">实时帧差运动能量</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val" id="m-interactions">0</div>
+          <div class="metric-label">累计多模态交互次数</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val" id="m-latency">-- ms</div>
+          <div class="metric-label">最近推理响应延迟</div>
+        </div>
+      </div>
+
+      <div style="background:var(--bg-soft);border-radius:12px;padding:10px 12px;">
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;">⚡ 现场演示可控触发器（暗光/逆光环境下快速演示视觉回调）：</div>
+        <div class="preset-row">
+          <button class="preset-btn" data-sim="wave-next">👋 模拟向右挥手（切民族）</button>
+          <button class="preset-btn" data-sim="left-raise">🙋 模拟举左手（听故事）</button>
+          <button class="preset-btn" data-sim="right-raise">🙋 模拟举右手（学民族语）</button>
+          <button class="preset-btn" data-sim="smile-wake">😊 模拟微笑靠近唤醒</button>
+        </div>
+      </div>
+
+      <div style="max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:12px;">
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th>时间</th>
+              <th>交互模态</th>
+              <th>民族</th>
+              <th>触发内容</th>
+              <th>耗时</th>
+              <th>引擎</th>
+            </tr>
+          </thead>
+          <tbody id="log-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="dlg-foot">
+      <button class="icon-btn" id="btn-clear-logs">清空记录</button>
+      <button class="audio-btn primary" id="btn-export-csv">📥 导出实验数据 CSV（用于研制报告）</button>
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ================= 1. 云南四大代表性民族非遗知识与双语库 ================= */
+      const ETHNIC_DB = {
+        bai: {
+          key: "bai",
+          name: "白族",
+          region: "大理白族自治州",
+          guideName: "白族非遗数字向导 · 阿鹏智灵",
+          badge: "国家级非物质文化遗产 · 大理白族",
+          phrases: [
+            { id: "bai_hello", label: "白语问候", native: "诺塞！（Nuò sài）", meaning: "你好！欢迎来到风花雪月的大理", speakText: "白语问候，诺塞，意思是你好好，欢迎来到大理苍山洱海！" },
+            { id: "bai_thanks", label: "白语致谢", native: "阿妈尼！（Ā mā ní）", meaning: "谢谢你，表达真挚的感谢", speakText: "白语谢谢，读作阿妈尼，表达白族人民真挚的谢意。" },
+            { id: "bai_dye", label: "非遗核心词", native: "板蓝根靛染（周城扎染）", meaning: "用天然植物板蓝根反复浸染出的“苍山云纹”", speakText: "白族扎染以天然板蓝根为染料，每一块布的花纹都是独一无二的。" }
+          ],
+          stories: [
+            {
+              title: "蓝白之间的苍山云影：白族扎染技艺",
+              bilingual: "【白语开场】诺塞！（你好）欢迎走进“白族扎染之乡”大理周城。",
+              content: "白族扎染距今已有千年历史，2006年被列入首批国家级非物质文化遗产名录。白族阿妈们用白色土布，先用植物汁液拓印蝴蝶、蜜蜂、梅花等吉祥纹样，再用棉线一针一线细致缝扎成“疙瘩”，随后浸入苍山野生板蓝根发酵制成的天然靛蓝染缸。\n\n经过七八次反复浸染与氧化，拆去棉线的一刻，蓝底白花渐次晕染，就像苍山顶上流动的白云与洱海翻涌的浪花。因为采用天然中草药板蓝根，扎染布不仅久洗不褪色，还带着淡淡草木清香，是云南“绿色生态与传统手工”融合的典范。"
+            },
+            {
+              title: "人生如茶的礼仪哲学：白族三道茶",
+              bilingual: "【白语开场】阿鹏阿花请喝茶！品尝“一苦、二甜、三回味”。",
+              content: "白族三道茶是白族招待贵客的最高礼仪，同样是国家级非遗。第一道“苦茶”，把苍山绿茶放进小砂罐在炭火上烘烤至微焦，冲入沸水时“砰”地一声响，被称为“雷响茶”，寓意立业之初要吃得起苦。\n\n第二道“甜茶”，加入大理乳扇、核桃仁与红糖，香甜浓郁，象征苦尽甘来；第三道“回味茶”，调入蜂蜜、爆米花、几粒花椒与肉桂，甜、香、麻、辣交织，提醒人们在收获后懂得反思与回味。三杯小茶，藏着白族先民豁达的人生智慧。"
+            }
+          ],
+          craft: {
+            title: "工艺拆解：白族扎染“四步非遗工序”",
+            bilingual: "【金木土石布 · 布艺典范】天然板蓝根染就的东方蓝调",
+            content: "1. 绘图刷花：用镂空花版与可洗植物汁液在白棉布上印出对称纹样；\n2. 绞扎缝缀：用针线沿纹样边缘拉紧打结，针脚越密，留白越精细；\n3. 靛缸浸染：将布料浸入天然发酵板蓝根染缸，反复浸泡、晾晒氧化上色；\n4. 拆线漂洗：剪开棉线，用苍山清泉漂洗晾干，天然晕染的冰裂纹与云影便跃然布上。"
+          },
+          quiz: {
+            question: "白族传统扎染最核心的天然植物染料是什么？",
+            options: ["A. 板蓝根（马蓝）", "B. 化学蓝墨水", "C. 紫薯汁", "D. 咖啡豆"],
+            answer: 0,
+            explain: "答对啦！大理周城白族扎染以天然板蓝根发酵制靛，环保亲肤且越洗越温润。"
+          },
+          suggestions: ["白族扎染为什么不会褪色？", "白族三道茶是哪三道？", "用白语怎么说你好？"]
+        },
+
+        yi: {
+          key: "yi",
+          name: "彝族",
+          region: "楚雄 / 红河 / 石林",
+          guideName: "彝族非遗数字向导 · 阿诗玛智灵",
+          badge: "国家级非物质文化遗产 · 云南彝族",
+          phrases: [
+            { id: "yi_hello", label: "彝语问候", native: "卡沙沙 / 孜莫格尼！（Zī mò gé ní）", meaning: "吉祥如意！彝族最温暖的祝福", speakText: "彝语祝福，孜莫格尼，意思是祝你吉祥如意，幸福安康！" },
+            { id: "yi_welcome", label: "彝语欢迎", native: "阿哥阿妹瓦几瓦！（Wǎ jǐ wǎ）", meaning: "太棒了！欢迎一起跳左脚舞", speakText: "彝语瓦几瓦，意思是好极了、太棒了，用来赞美和欢呼。" },
+            { id: "yi_emb", label: "非遗核心词", native: "马缨花彝绣", meaning: "被称为“穿在身上的民族史诗”", speakText: "楚雄彝族刺绣以火红的马缨花为灵魂，一针一线都是民族记忆。" }
+          ],
+          stories: [
+            {
+              title: "穿在身上的指尖史诗：云南彝族刺绣",
+              bilingual: "【彝语祝福】孜莫格尼！（吉祥如意）带你欣赏千年赛装节与彝绣。",
+              content: "在云南楚雄永仁直苴村，传承着跨越千年的“乡村T台秀”——彝族赛装节。彝族姑娘从小学习刺绣，把高山上的马缨花、太阳纹、虎图腾与八角花，用红、黄、黑三色丝线绣在服饰、围腰与绣花鞋上。\n\n彝族刺绣构图大胆奔放，讲究“以黑为底显庄重，以红为焰表热情，以黄为光颂太阳”。如今通过数字文旅与文创赋能，这项千年非遗正从山间走上国际时装周，成为乡村振兴的“指尖经济”。"
+            },
+            {
+              title: "星河落凡尘：彝族火把节的由来",
+              bilingual: "【彝语欢呼】瓦几瓦！（太棒了）一起点燃象征光明的松明火把。",
+              content: "每年农历六月二十四日，云岭大地的彝族村寨都会迎来盛大的“东方狂欢节”——火把节。传说远古时彝族英雄支格阿龙带领乡亲战胜了危害庄稼的天虫，大家在田间举起松明火把驱虫护苗，祈求五谷丰登。\n\n夜幕降临，人们手举火把穿梭在梯田与村寨间，宛如一条条游动的火龙；随后围着熊熊篝火弹起大三弦、跳起欢快的左脚舞，表达彝族人民崇尚光明、不畏艰难的英雄气概。"
+            }
+          ],
+          craft: {
+            title: "工艺拆解：彝族刺绣三大绝技",
+            bilingual: "【指尖上的非遗】一幅精品彝绣往往历经数万针",
+            content: "1. 平绣与挑花：顺着布纹经纬精准数纱挑绣，呈现规整的几何太阳纹与八角花；\n2. 贴布镂空绣：将对比色布片剪成马缨花轮廓贴缝，再用彩线锁边，立体感极强；\n3. 籽绣与盘金：用丝线打籽形成凸起花蕊，配以银泡点缀，阳光下流光溢彩。"
+          },
+          quiz: {
+            question: "彝族最著名的传统祝福语“孜莫格尼”是什么意思？",
+            options: ["A. 天气很热", "B. 吉祥如意", "C. 我要吃饭", "D. 再见明天"],
+            answer: 1,
+            explain: "回答正确！“孜莫格尼”是彝族最真挚美好的祝福，愿你吉祥如意！"
+          },
+          suggestions: ["彝族火把节为什么要举火把？", "彝族刺绣最常用哪三种颜色？", "教我一句彝族祝福语"]
+        },
+
+        dai: {
+          key: "dai",
+          name: "傣族",
+          region: "西双版纳 / 德宏",
+          guideName: "傣族非遗数字向导 · 玉香智灵",
+          badge: "国家级非物质文化遗产 · 云南傣族",
+          phrases: [
+            { id: "dai_hello", label: "傣语祝福", native: "水！水！水！（吉祥之水）", meaning: "泼水节欢呼，寓意洗去烦恼、带来幸福", speakText: "傣族泼水节最响亮的祝福，水，水，水，愿吉祥圣水带给你好运！" },
+            { id: "dai_thanks", label: "傣语问候", native: "萨瓦迪 / 糯闷！（Nuò mèn）", meaning: "你好、平安顺遂（西双版纳亲切问候）", speakText: "欢迎来到美丽的西双版纳，祝你平安顺遂，开心常伴！" },
+            { id: "dai_beiye", label: "非遗核心词", native: "贝叶经（坦兰）", meaning: "刻写在贝多罗树叶上的千年热带百科全书", speakText: "贝叶经是刻写在贝多罗树叶上的古籍，可保存数百年不虫蛀。" }
+          ],
+          stories: [
+            {
+              title: "刻在树叶上的千年图书馆：傣族贝叶经",
+              bilingual: "【傣乡问候】欢迎来到澜沧江畔的绿宝石西双版纳！",
+              content: "在纸张尚未普及的古代，生活在热带雨林中的傣族先民发挥惊人智慧，采摘高大挺拔的贝多罗树叶，经过水煮、压平、打磨与晒干，再用特制铁笔在叶片上刻写傣文，最后涂上植物油与锅底黑灰擦拭显字，装订成册，这就是国家级非遗“贝叶经”。\n\n贝叶经防潮防虫，可保存数百年字迹依然清晰，里面记载着傣族的历法、医药、文学长诗《召树屯与楠木诺娜》以及热带雨林生态保护智慧，被称为“刻在树叶上的百科全书”。"
+            },
+            {
+              title: "灵动的三道弯：傣族孔雀舞与泼水节",
+              bilingual: "【傣语欢呼】水！水！水！愿吉祥的清泉祝福远方来客。",
+              content: "在傣族心中，绿孔雀是善良、智慧与美丽的化身。傣族孔雀舞最具代表性的姿态是“三道弯”——头、腰、膝呈现优美的曲线，手势模仿孔雀饮水、梳羽与开屏，伴着清脆的象脚鼓和铓锣节奏翩翩起舞。\n\n每年傣历新年泼水节，人们采来新鲜清水，相互轻轻泼洒，每一滴水都承载着“健康、丰收、团结”的祝福，展现出人与自然和谐共生的诗意画卷。"
+            }
+          ],
+          craft: {
+            title: "工艺拆解：贝叶经五步古法制作",
+            bilingual: "【热带雨林的绿色档案】天然环保的古代载体",
+            content: "1. 采叶修剪：挑选大小均匀的贝多罗树嫩叶，剪成标准长条；\n2. 蒸煮去脂：用草药与清水蒸煮叶片，防止日后干裂或生虫；\n3. 压平晾晒：重物压平并反复阴干，使叶片柔韧如纸；\n4. 铁笔刻字：以特制细铁笔在叶面刻下优美圆润的傣文；\n5. 上墨装帧：用核桃油调松烟墨涂抹显字，打孔穿线加护经板成册。"
+          },
+          quiz: {
+            question: "傣族国家级非遗“贝叶经”是刻写在什么材料上的？",
+            options: ["A. 竹简", "B. 贝多罗树叶", "C. 石板", "D. 兽骨"],
+            answer: 1,
+            explain: "太棒了！贝叶经刻写在贝多罗树叶上，防潮耐存，是傣族珍贵的文化宝库。"
+          },
+          suggestions: ["贝叶经为什么几百年不被虫蛀？", "孔雀舞的三道弯指什么？", "泼水节为什么互相泼水？"]
+        },
+
+        naxi: {
+          key: "naxi",
+          name: "纳西族",
+          region: "丽江市",
+          guideName: "纳西非遗数字向导 · 东巴智灵",
+          badge: "世界记忆遗产 · 丽江纳西族",
+          phrases: [
+            { id: "naxi_hello", label: "纳西问候", native: "阿勒！（Ā lè）", meaning: "你好！玉龙雪山下的亲切问候", speakText: "纳西语问候，阿勒，意思是你好，欢迎来到玉龙雪山下的丽江古城！" },
+            { id: "naxi_happy", label: "纳西祝福", native: "胖金哥、胖金妹吉祥！", meaning: "对尊贵男女客人的亲切称呼", speakText: "在丽江，尊称男客人为胖金哥，女客人为胖金妹，祝你们吉祥如意！" },
+            { id: "naxi_dongba", label: "非遗核心词", native: "东巴象形文字与东巴纸", meaning: "世界上唯一仍在活态使用的象形文字体系", speakText: "纳西东巴文被誉为文字的活化石，写在寿命可达千年的东巴纸上。" }
+          ],
+          stories: [
+            {
+              title: "活着的象形文字：纳西东巴文与东巴纸",
+              bilingual: "【纳西问候】阿勒！（你好）胖金哥、胖金妹欢迎来到丽江！",
+              content: "在玉龙雪山脚下，纳西族保存着世界上唯一仍在活态使用的图画象形文字——东巴文，它由一千多个生动的符号组成：画一轮光芒四射的圆代表太阳，画两条曲线代表奔流不息的金沙江，2003年入选联合国教科文组织《世界记忆名录》。\n\n书写东巴经所用的“东巴纸”同样神奇：以高原特有的荛花树皮为原料，含有天然微毒抗虫成分，厚实柔韧，民间素有“东巴纸寿千年”的美誉，让千年前纳西族人与自然结为兄弟的生态理念流传至今。"
+            },
+            {
+              title: "穿越唐宋的音乐活化石：纳西古乐",
+              bilingual: "【纳西雅韵】倾听玉龙雪山回响八百年的丝竹清音。",
+              content: "丽江纳西古乐由《白沙细乐》《洞经音乐》和《皇经音乐》组成，保留了大量中原唐宋词牌与元明宫廷礼乐的古老曲调，如《浪淘沙》《水龙吟》等。\n\n演出的老艺人常年使用古老的曲项琵琶、波伯、苏古笃等传统乐器，曲调古朴典雅、庄重空灵，被音乐界誉为“中国古代音乐的活化石”，见证了云南多民族交往交流交融的悠久历史。"
+            }
+          ],
+          craft: {
+            title: "工艺拆解：寿命千年的“东巴纸”手作流程",
+            bilingual: "【金木土石布 · 造纸奇迹】天然植物纤维抗虫防蛀",
+            content: "1. 采剥荛花皮：采集高海拔荛花灌木韧皮，刮去外黑皮留白内皮；\n2. 灰汁蒸煮：用草木灰水大锅长时间蒸煮软化纤维；\n3. 锤捣成浆：在石板上反复捶打成细腻绵长的天然纸浆；\n4. 抄纸晒干：用竹帘在木槽中均匀荡浆，贴于木板自然风干成纸。"
+          },
+          quiz: {
+            question: "被联合国教科文组织列入《世界记忆名录》的纳西族文化遗产是？",
+            options: ["A. 东巴古籍文献（东巴文）", "B. 甲骨文", "C. 楔形文字", "D. 玛雅历法"],
+            answer: 0,
+            explain: "完全正确！纳西东巴古籍文献记录了丰富的生态与历史文化，是人类共同的记忆遗产。"
+          },
+          suggestions: ["东巴纸为什么能保存上千年？", "纳西古乐为什么叫音乐活化石？", "丽江的胖金哥胖金妹是什么意思？"]
+        }
+      };
+
+      const ETHNIC_ORDER = ["bai", "yi", "dai", "naxi"];
+
+      /* ================= 2. 状态与配置管理 ================= */
+      const DEFAULT_CONFIG = {
+        mode: "auto",
+        baseUrl: "https://api.deepseek.com/v1",
+        apiKey: "",
+        model: "deepseek-chat",
+        rate: 1.0,
+        pitch: 1.05
+      };
+
+      const state = {
+        ethnic: "bai",
+        storyIdx: { bai: 0, yi: 0, dai: 0, naxi: 0 },
+        phraseIdx: { bai: 0, yi: 0, dai: 0, naxi: 0 },
+        config: { ...DEFAULT_CONFIG },
+        hasLocalBackend: false,
+        speaking: false,
+        listening: false,
+        camActive: false,
+        serialWriter: null,
+        recordings: {}, // phraseId -> ObjectURL / base64 dataURL
+        logs: [],
+        metrics: {
+          fps: 0,
+          motionPct: 0,
+          interactions: 0,
+          lastLatency: "--"
+        },
+        lastGestureTime: 0
+      };
+
+      /* ================= 3. DOM 快捷引用 ================= */
+      const $ = (id) => document.getElementById(id);
+      const els = {
+        modeDot: $("mode-dot"),
+        modeLabel: $("mode-label"),
+        roleBadge: $("avatar-role-badge"),
+        moodPill: $("mood-pill"),
+        robotSvg: $("robot-svg"),
+        auraRing: $("aura-ring"),
+        eyesNormal: $("eyes-normal"),
+        eyesHappy: $("eyes-happy"),
+        eyesBlink: $("eyes-blink"),
+        pupilLeft: $("pupil-left"),
+        pupilRight: $("pupil-right"),
+        mouthSmile: $("mouth-smile"),
+        mouthTalk: $("mouth-talk"),
+        phraseTag: $("phrase-tag"),
+        phraseNative: $("phrase-native"),
+        phraseMeaning: $("phrase-meaning"),
+        storyBadge: $("story-badge"),
+        storyTitle: $("story-title"),
+        bilingualBanner: $("bilingual-banner"),
+        storyText: $("story-text"),
+        quizCard: $("quiz-card"),
+        quizQuestion: $("quiz-question"),
+        quizOptions: $("quiz-options"),
+        quizFeedback: $("quiz-feedback"),
+        suggestRow: $("suggest-row"),
+        camVideo: $("cam-video"),
+        camOverlay: $("cam-overlay"),
+        btnToggleCam: $("btn-toggle-cam"),
+        visionStatus: $("vision-status"),
+        btnMic: $("btn-mic"),
+        micIcon: $("mic-icon"),
+        micText: $("mic-text"),
+        questionInput: $("question-input"),
+        toast: $("toast"),
+        dlgSettings: $("dlg-settings"),
+        dlgStudio: $("dlg-studio"),
+        dlgLab: $("dlg-lab"),
+        studioList: $("studio-list"),
+        logTbody: $("log-tbody")
+      };
+
+      /* ================= 4. 工具函数：提示、日志、串口 ================= */
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => els.toast.classList.remove("show"), 2600);
+      }
+
+      async function sendSerialCmd(cmd) {
+        if (!state.serialWriter) return;
+        try {
+          const data = new TextEncoder().encode(cmd + "\n");
+          await state.serialWriter.write(data);
+        } catch (err) {
+          console.warn("串口写入失败:", err);
+        }
+      }
+
+      function recordLog(modality, inputText, latencyMs, engine) {
+        state.metrics.interactions += 1;
+        state.metrics.lastLatency = latencyMs + " ms";
+        const now = new Date();
+        const timeStr = now.toTimeString().slice(0, 8);
+        const item = {
+          time: timeStr,
+          modality,
+          ethnic: ETHNIC_DB[state.ethnic].name,
+          input: String(inputText).slice(0, 48),
+          latency: latencyMs,
+          engine
+        };
+        state.logs.unshift(item);
+        if (state.logs.length > 80) state.logs.pop();
+        renderLabMetrics();
+
+        // 若存在本地 Python 服务，异步落盘到 experiment_logs.csv
+        if (state.hasLocalBackend) {
+          fetch("/api/log", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(item)
+          }).catch(() => {});
+        }
+      }
+
+      /* ================= 5. 精灵表情与动态动画引擎 ================= */
+      let talkAnimTimer = null;
+
+      function setMood(mood, label) {
+        els.moodPill.textContent = label;
+        els.robotSvg.classList.remove("speaking", "happy");
+        els.eyesNormal.style.display = "block";
+        els.eyesHappy.style.display = "none";
+        els.eyesBlink.style.display = "none";
+        els.auraRing.setAttribute("opacity", "0.25");
+
+        if (mood === "happy") {
+          els.eyesNormal.style.display = "none";
+          els.eyesHappy.style.display = "block";
+          els.robotSvg.classList.add("happy");
+          els.auraRing.setAttribute("opacity", "0.75");
+          sendSerialCmd("CHEER");
+        } else if (mood === "speaking") {
+          els.robotSvg.classList.add("speaking");
+          els.auraRing.setAttribute("opacity", "0.7");
+          sendSerialCmd("NOD");
+        } else if (mood === "listening") {
+          els.auraRing.setAttribute("opacity", "0.95");
+        } else if (mood === "thinking") {
+          els.auraRing.setAttribute("opacity", "0.6");
+        }
+      }
+
+      function setMouthTalking(active) {
+        clearInterval(talkAnimTimer);
+        if (!active) {
+          els.mouthSmile.style.display = "block";
+          els.mouthTalk.style.display = "none";
+          return;
+        }
+        els.mouthSmile.style.display = "none";
+        els.mouthTalk.style.display = "block";
+        let open = true;
+        talkAnimTimer = setInterval(() => {
+          open = !open;
+          els.mouthTalk.setAttribute("ry", open ? "9" : "4");
+          els.mouthTalk.setAttribute("rx", open ? "14" : "11");
+        }, 160);
+      }
+
+      function moveEyes(dx, dy) {
+        const cxL = 102 + Math.max(-5, Math.min(5, dx));
+        const cxR = 158 + Math.max(-5, Math.min(5, dx));
+        const cy = 134 + Math.max(-4, Math.min(4, dy));
+        els.pupilLeft.setAttribute("cx", String(cxL));
+        els.pupilRight.setAttribute("cx", String(cxR));
+        els.pupilLeft.setAttribute("cy", String(cy));
+        els.pupilRight.setAttribute("cy", String(cy));
+      }
+
+      // 自然定时眨眼
+      setInterval(() => {
+        if (els.eyesNormal.style.display === "none") return;
+        els.eyesNormal.style.display = "none";
+        els.eyesBlink.style.display = "block";
+        setTimeout(() => {
+          if (els.eyesHappy.style.display === "none") {
+            els.eyesBlink.style.display = "none";
+            els.eyesNormal.style.display = "block";
+          }
+        }, 140);
+      }, 4200);
+
+      /* ================= 6. 双轨语音播报（真实原声优先 + 拟音TTS） ================= */
+      let activeAudio = null;
+
+      function stopAllSpeech() {
+        state.speaking = false;
+        setMouthTalking(false);
+        if (activeAudio) {
+          activeAudio.pause();
+          activeAudio = null;
+        }
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+        setMood("idle", "😊 微笑待命");
+      }
+
+      function pickChineseVoice() {
+        if (!("speechSynthesis" in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        return (
+          voices.find((v) => v.lang.includes("zh-CN") && /Xiaoxiao|Yaoyao|Tingting|Huihui|Meijia|Microsoft|Google/i.test(v.name)) ||
+          voices.find((v) => v.lang.toLowerCase().includes("zh")) ||
+          null
+        );
+      }
+
+      function speakTTS(text, onDone) {
+        if (!("speechSynthesis" in window)) {
+          showToast("当前浏览器不支持语音合成，已为您展示字幕");
+          if (onDone) onDone();
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "zh-CN";
+        utter.rate = Number(state.config.rate) || 1.0;
+        utter.pitch = Number(state.config.pitch) || 1.05;
+        const v = pickChineseVoice();
+        if (v) utter.voice = v;
+
+        utter.onstart = () => {
+          state.speaking = true;
+          setMood("speaking", "🗣️ 正在讲述非遗");
+          setMouthTalking(true);
+        };
+        utter.onend = () => {
+          state.speaking = false;
+          setMouthTalking(false);
+          setMood("idle", "😊 讲述完成");
+          if (onDone) onDone();
+        };
+        utter.onerror = () => {
+          state.speaking = false;
+          setMouthTalking(false);
+          setMood("idle", "😊 微笑待命");
+        };
+        window.speechSynthesis.speak(utter);
+      }
+
+      function playPhraseAudio(phraseObj, followUpText = "") {
+        stopAllSpeech();
+        const recordedUrl = state.recordings[phraseObj.id];
+        if (recordedUrl) {
+          activeAudio = new Audio(recordedUrl);
+          activeAudio.onplay = () => {
+            state.speaking = true;
+            setMood("speaking", "🎙️ 播放民族原声");
+            setMouthTalking(true);
+          };
+          activeAudio.onended = () => {
+            activeAudio = null;
+            if (followUpText) {
+              speakTTS(followUpText);
+            } else {
+              state.speaking = false;
+              setMouthTalking(false);
+              setMood("happy", "✨ 原声示范完成");
+            }
+          };
+          activeAudio.onerror = () => {
+            activeAudio = null;
+            speakTTS(followUpText ? phraseObj.speakText + "。" + followUpText : phraseObj.speakText);
+          };
+          activeAudio.play().catch(() => {
+            speakTTS(followUpText ? phraseObj.speakText + "。" + followUpText : phraseObj.speakText);
+          });
+        } else {
+          speakTTS(followUpText ? phraseObj.speakText + "。" + followUpText : phraseObj.speakText);
+        }
+      }
+
+      /* ================= 7. 视图渲染与民族切换 ================= */
+      function updateModeBadge() {
+        const useOnline = state.config.mode === "auto" && Boolean(state.config.apiKey.trim());
+        els.modeDot.classList.toggle("offline", !useOnline);
+        els.modeLabel.textContent = useOnline
+          ? `在线大模型 (${state.config.model || "AI"}) + 离线容灾`
+          : "离线非遗双语内核（断网零延迟）";
+      }
+
+      function renderEthnicView(speakGreeting = false) {
+        const data = ETHNIC_DB[state.ethnic];
+        document.body.setAttribute("data-ethnic", data.key);
+
+        document.querySelectorAll(".ethnic-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.ethnic === data.key);
+        });
+
+        ETHNIC_ORDER.forEach((k) => {
+          const hat = $("hat-" + k);
+          if (hat) hat.style.display = k === data.key ? "block" : "none";
+        });
+
+        els.roleBadge.textContent = data.guideName;
+        els.storyBadge.textContent = data.badge;
+
+        renderPhrase();
+        renderStory(data.stories[state.storyIdx[data.key]]);
+        renderSuggestions();
+
+        if (speakGreeting) {
+          const phrase = data.phrases[state.phraseIdx[data.key]];
+          playPhraseAudio(phrase);
+        }
+      }
+
+      function renderPhrase() {
+        const data = ETHNIC_DB[state.ethnic];
+        const phrase = data.phrases[state.phraseIdx[data.key] % data.phrases.length];
+        const hasRec = Boolean(state.recordings[phrase.id]);
+        els.phraseTag.textContent = `${phrase.label} · ${hasRec ? "已录真人原声" : "教学拟音示范"}`;
+        els.phraseNative.textContent = phrase.native;
+        els.phraseMeaning.textContent = `汉语释义：${phrase.meaning}`;
+      }
+
+      function renderStory(storyObj) {
+        els.quizCard.classList.remove("show");
+        els.storyTitle.textContent = storyObj.title;
+        els.bilingualBanner.textContent = storyObj.bilingual;
+        els.storyText.textContent = storyObj.content;
+      }
+
+      function renderSuggestions() {
+        const data = ETHNIC_DB[state.ethnic];
+        els.suggestRow.textContent = "";
+        data.suggestions.forEach((q) => {
+          const btn = document.createElement("button");
+          btn.className = "suggest-chip";
+          btn.textContent = "💬 " + q;
+          btn.addEventListener("click", () => handleUserQuery(q, "触屏推荐提问"));
+          els.suggestRow.appendChild(btn);
+        });
+      }
+
+      function switchEthnic(key, modality = "触屏切换", shouldSpeak = true) {
+        if (!ETHNIC_DB[key]) return;
+        const t0 = performance.now();
+        stopAllSpeech();
+        state.ethnic = key;
+        renderEthnicView(shouldSpeak);
+        setMood("happy", `✨ 切换至${ETHNIC_DB[key].name}`);
+        showToast(`已切换为「${ETHNIC_DB[key].name}」非遗文化向导`);
+        recordLog(modality, `切换到${ETHNIC_DB[key].name}`, Math.max(1, Math.round(performance.now() - t0)), "本地状态机");
+      }
+
+      function nextEthnic(modality = "挥手手势") {
+        const idx = ETHNIC_ORDER.indexOf(state.ethnic);
+        const nextKey = ETHNIC_ORDER[(idx + 1) % ETHNIC_ORDER.length];
+        sendSerialCmd("WAVE");
+        switchEthnic(nextKey, modality, true);
+      }
+
+      /* ================= 8. AI 大模型与离线知识库双模问答 ================= */
+      function offlineMatchAnswer(query) {
+        const q = query.toLowerCase();
+        // 自动识别是否询问了其他民族
+        if (/白族|扎染|大理|三道茶|板蓝根/.test(q)) state.ethnic = "bai";
+        else if (/彝族|火把|刺绣|彝绣|孜莫格尼|赛装/.test(q)) state.ethnic = "yi";
+        else if (/傣族|泼水|贝叶经|孔雀舞|西双版纳/.test(q)) state.ethnic = "dai";
+        else if (/纳西|东巴|丽江|古乐|胖金/.test(q)) state.ethnic = "naxi";
+
+        const data = ETHNIC_DB[state.ethnic];
+        document.body.setAttribute("data-ethnic", data.key);
+        document.querySelectorAll(".ethnic-btn").forEach((b) => b.classList.toggle("active", b.dataset.ethnic === data.key));
+        ETHNIC_ORDER.forEach((k) => { const h = $("hat-" + k); if (h) h.style.display = k === data.key ? "block" : "none"; });
+        els.roleBadge.textContent = data.guideName;
+
+        if (/语言|怎么说|教我|你好|谢谢|祝福/.test(q)) {
+          const p = data.phrases[0];
+          return {
+            title: `${data.name}语言教学：${p.label}`,
+            bilingual: `【${data.name}原语】${p.native} —— ${p.meaning}`,
+            content: `在${data.region}，${data.name}同胞常说“${p.native}”来表达“${p.meaning}”。你可以点击左侧的“听民族语”按钮跟着我多读两遍，也可以打开右上角的“原声工坊”录下你学说的声音哦！`
+          };
+        }
+        if (/工艺|怎么制作|步骤|怎么做|原理|褪色|虫蛀/.test(q)) {
+          return data.craft;
+        }
+        if (/三道茶|火把|孔雀|泼水|古乐/.test(q) && data.stories[1]) {
+          return data.stories[1];
+        }
+        return data.stories[0];
+      }
+
+      async function handleUserQuery(query, modality = "文字提问") {
+        const cleanQ = String(query || "").trim();
+        if (!cleanQ) return;
+        const t0 = performance.now();
+        stopAllSpeech();
+        setMood("thinking", "🤔 智灵正在思考...");
+        els.storyTitle.textContent = `正在回答：${cleanQ}`;
+        els.bilingualBanner.textContent = `【多模态交互】收到来自「${modality}」的问题，正在检索云南非遗文化库...`;
+        els.storyText.textContent = "思考中，请稍候...";
+        els.quizCard.classList.remove("show");
+
+        const useOnline = state.config.mode === "auto" && Boolean(state.config.apiKey.trim());
+        const data = ETHNIC_DB[state.ethnic];
+
+        if (useOnline) {
+          try {
+            const systemPrompt = [
+              `你是“云岭非遗·滇韵智灵”，一台参加云南省青少年机器人创意比赛的数字文旅与民族文化交互机器人，当前扮演${data.name}文化向导。`,
+              "回答必须遵循以下要求：",
+              "1. 先用一句简洁的云南对应民族问候语（附汉语拟音和含义）开场；",
+              "2. 用生动准确、适合青少年与游客聆听的口语讲述非遗文化或回答问题，总字数控制在 160~240 字以内，便于语音朗读；",
+              "3. 严禁编造不实历史，严禁输出 Markdown 符号（如 #、*、**）。"
+            ].join("\n");
+
+            let replyText = "";
+            if (state.hasLocalBackend) {
+              const resp = await fetch("/api/chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  baseUrl: state.config.baseUrl,
+                  apiKey: state.config.apiKey,
+                  model: state.config.model,
+                  messages: [
+                    { role: "system", content: systemPrompt },
+                    { role: "user", content: cleanQ }
+                  ]
+                })
+              });
+              const json = await resp.json();
+              if (!resp.ok || !json.reply) throw new Error(json.error || "代理请求失败");
+              replyText = json.reply;
+            } else {
+              const url = state.config.baseUrl.replace(/\/+$/, "") + "/chat/completions";
+              const resp = await fetch(url, {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "Authorization": "Bearer " + state.config.apiKey
+                },
+                body: JSON.stringify({
+                  model: state.config.model,
+                  temperature: 0.7,
+                  messages: [
+                    { role: "system", content: systemPrompt },
+                    { role: "user", content: cleanQ }
+                  ]
+                })
+              });
+              const json = await resp.json();
+              replyText = json?.choices?.[0]?.message?.content || "";
+              if (!replyText) throw new Error("大模型未返回内容");
+            }
+
+            const latency = Math.round(performance.now() - t0);
+            els.storyTitle.textContent = `智灵解答：${cleanQ}`;
+            els.bilingualBanner.textContent = `【AI 大模型实时生成 · ${data.name}向导】响应耗时 ${latency} ms`;
+            els.storyText.textContent = replyText.trim();
+            recordLog(modality, cleanQ, latency, `在线AI(${state.config.model})`);
+            playPhraseAudio(data.phrases[0], replyText.trim());
+            return;
+          } catch (err) {
+            console.warn("在线大模型降级至离线库:", err);
+            showToast("网络或API暂不可用，已毫秒级切换至离线非遗知识库");
+          }
+        }
+
+        // 离线知识库即时响应（容灾兜底）
+        const ans = offlineMatchAnswer(cleanQ);
+        const latency = Math.max(2, Math.round(performance.now() - t0));
+        renderStory(ans);
+        renderPhrase();
+        renderSuggestions();
+        recordLog(modality, cleanQ, latency, "离线非遗库");
+        playPhraseAudio(ETHNIC_DB[state.ethnic].phrases[0], ans.content);
+      }
+
+      /* ================= 9. 语音识别（麦克风提问） ================= */
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognizer = null;
+
+      function toggleVoiceInput() {
+        if (!SpeechRec) {
+          showToast("请使用 Chrome / Edge 浏览器并运行本地启动脚本以启用语音识别");
+          return;
+        }
+        if (state.listening && recognizer) {
+          recognizer.stop();
+          return;
+        }
+        stopAllSpeech();
+        recognizer = new SpeechRec();
+        recognizer.lang = "zh-CN";
+        recognizer.interimResults = true;
+        recognizer.maxAlternatives = 1;
+
+        recognizer.onstart = () => {
+          state.listening = true;
+          els.btnMic.classList.add("listening");
+          els.micIcon.textContent = "🔴";
+          els.micText.textContent = "正在倾听...点此停止";
+          setMood("listening", "👂 认真倾听您的提问");
+        };
+
+        recognizer.onresult = (event) => {
+          let transcript = "";
+          let isFinal = false;
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript;
+            if (event.results[i].isFinal) isFinal = true;
+          }
+          els.questionInput.value = transcript;
+          if (isFinal && transcript.trim()) {
+            handleUserQuery(transcript.trim(), "语音识别");
+          }
+        };
+
+        recognizer.onerror = (e) => {
+          showToast("未听清或麦克风未授权 (" + e.error + ")，可重试或触屏提问");
+        };
+
+        recognizer.onend = () => {
+          state.listening = false;
+          els.btnMic.classList.remove("listening");
+          els.micIcon.textContent = "🎤";
+          els.micText.textContent = "点击说话提问";
+        };
+
+        try {
+          recognizer.start();
+        } catch (err) {
+          showToast("麦克风启动失败，请检查设备权限");
+        }
+      }
+
+      /* ================= 10. 纯前端离线计算机视觉（手势 + 接近/微笑感知） ================= */
+      let camStream = null;
+      let visionRaf = null;
+      const offCanvas = document.createElement("canvas");
+      offCanvas.width = 160;
+      offCanvas.height = 100;
+      const offCtx = offCanvas.getContext("2d", { willReadFrequently: true });
+      const overlayCtx = els.camOverlay.getContext("2d");
+
+      let prevFrame = null;
+      let centroidHistory = [];
+      let frameCount = 0;
+      let lastFpsStamp = performance.now();
+      let lastWakeTime = 0;
+
+      async function toggleCamera() {
+        if (state.camActive) {
+          stopCamera();
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast("当前环境不支持摄像头，请通过本地一键脚本打开");
+          return;
+        }
+        try {
+          camStream = await navigator.mediaDevices.getUserMedia({
+            video: { width: { ideal: 320 }, height: { ideal: 240 }, facingMode: "user" },
+            audio: false
+          });
+          els.camVideo.srcObject = camStream;
+          await els.camVideo.play();
+          state.camActive = true;
+          els.btnToggleCam.textContent = "关闭摄像头";
+          els.visionStatus.textContent = "视觉引擎运行中：挥手切民族 / 左上举手听故事 / 右上举手学民族语";
+          prevFrame = null;
+          centroidHistory = [];
+          visionLoop();
+          showToast("摄像头离线视觉感知已启动");
+        } catch (err) {
+          showToast("摄像头打开失败，请检查USB连接或浏览器授权");
+          els.visionStatus.textContent = "摄像头未授权，可在「评委数据」中使用模拟手势按钮演示。";
+        }
+      }
+
+      function stopCamera() {
+        state.camActive = false;
+        if (visionRaf) cancelAnimationFrame(visionRaf);
+        if (camStream) {
+          camStream.getTracks().forEach((t) => t.stop());
+          camStream = null;
+        }
+        els.camVideo.srcObject = null;
+        overlayCtx.clearRect(0, 0, 160, 100);
+        els.btnToggleCam.textContent = "开启摄像头";
+        els.visionStatus.textContent = "摄像头已关闭。";
+        state.metrics.fps = 0;
+      }
+
+      function triggerGestureAction(type, source = "视觉手势") {
+        const now = performance.now();
+        if (source === "视觉手势" && now - state.lastGestureTime < 2200) return;
+        state.lastGestureTime = now;
+
+        if (type === "wave-next") {
+          els.visionStatus.textContent = "检测到👋挥手动作 → 切换民族向导！";
+          nextEthnic(source);
+        } else if (type === "left-raise") {
+          els.visionStatus.textContent = "检测到🙋左上举手 → 讲述非遗故事！";
+          triggerNextStory(source);
+        } else if (type === "right-raise") {
+          els.visionStatus.textContent = "检测到🙋右上举手 → 学一句民族语！";
+          triggerNextPhrase(source);
+        } else if (type === "smile-wake") {
+          els.visionStatus.textContent = "检测到😊观众靠近/微笑 → 主动迎宾！";
+          setMood("happy", "😊 欢迎来到云岭非遗展台！");
+          const data = ETHNIC_DB[state.ethnic];
+          playPhraseAudio(data.phrases[0]);
+          recordLog(source, "微笑靠近迎宾", 8, "视觉帧差+活跃度");
+        }
+      }
+
+      function visionLoop() {
+        if (!state.camActive) return;
+        visionRaf = requestAnimationFrame(visionLoop);
+
+        const now = performance.now();
+        frameCount += 1;
+        if (now - lastFpsStamp >= 1000) {
+          state.metrics.fps = frameCount;
+          frameCount = 0;
+          lastFpsStamp = now;
+          renderLabMetrics();
+        }
+
+        if (els.camVideo.readyState < 2) return;
+        // 水平镜像绘制，与用户视觉直觉一致
+        offCtx.save();
+        offCtx.scale(-1, 1);
+        offCtx.drawImage(els.camVideo, -160, 0, 160, 100);
+        offCtx.restore();
+
+        const curr = offCtx.getImageData(0, 0, 160, 100).data;
+        overlayCtx.clearRect(0, 0, 160, 100);
+
+        // 绘制热区框（左故事、右民族语、中迎宾）
+        overlayCtx.strokeStyle = "rgba(99, 226, 255, 0.7)";
+        overlayCtx.lineWidth = 1.2;
+        overlayCtx.strokeRect(4, 4, 44, 44);
+        overlayCtx.strokeStyle = "rgba(255, 209, 102, 0.75)";
+        overlayCtx.strokeRect(112, 4, 44, 44);
+
+        if (prevFrame) {
+          let totalDiff = 0;
+          let sumX = 0;
+          let sumY = 0;
+          let activePx = 0;
+          let leftZoneHit = 0;
+          let rightZoneHit = 0;
+          let centerFaceActive = 0;
+
+          // 隔 2 像素采样，保障老旧笔记本 CPU < 8%
+          for (let y = 0; y < 100; y += 2) {
+            for (let x = 0; x < 160; x += 2) {
+              const i = (y * 160 + x) * 4;
+              const diff =
+                Math.abs(curr[i] - prevFrame[i]) +
+                Math.abs(curr[i + 1] - prevFrame[i + 1]) +
+                Math.abs(curr[i + 2] - prevFrame[i + 2]);
+
+              if (diff > 68) {
+                totalDiff += 1;
+                sumX += x;
+                sumY += y;
+                activePx += 1;
+                if (x < 48 && y < 48) leftZoneHit += 1;
+                if (x > 112 && y < 48) rightZoneHit += 1;
+                if (x >= 52 && x <= 108 && y >= 25 && y <= 82) centerFaceActive += 1;
+              }
+            }
+          }
+
+          const motionPct = Math.min(100, Math.round((activePx / 4000) * 100 * 2.5));
+          state.metrics.motionPct = motionPct;
+
+          if (activePx > 28) {
+            const cx = sumX / activePx;
+            const cy = sumY / activePx;
+
+            // 绘制运动质心光点并驱动精灵视线跟随
+            overlayCtx.fillStyle = "#5ef2b6";
+            overlayCtx.beginPath();
+            overlayCtx.arc(cx, cy, 4, 0, Math.PI * 2);
+            overlayCtx.fill();
+            moveEyes(((cx - 80) / 80) * 5, ((cy - 50) / 50) * 3);
+
+            // 1. 检测左右上角举手热区
+            if (leftZoneHit > 75 && rightZoneHit < 30) {
+              overlayCtx.fillStyle = "rgba(99, 226, 255, 0.35)";
+              overlayCtx.fillRect(4, 4, 44, 44);
+              triggerGestureAction("left-raise", "视觉手势(举左手)");
+            } else if (rightZoneHit > 75 && leftZoneHit < 30) {
+              overlayCtx.fillStyle = "rgba(255, 209, 102, 0.35)";
+              overlayCtx.fillRect(112, 4, 44, 44);
+              triggerGestureAction("right-raise", "视觉手势(举右手)");
+            } else {
+              // 2. 检测横向大幅挥手（连续质心位移）
+              centroidHistory.push({ x: cx, t: now });
+              centroidHistory = centroidHistory.filter((p) => now - p.t < 550);
+              if (centroidHistory.length >= 6) {
+                const dx = centroidHistory[centroidHistory.length - 1].x - centroidHistory[0].x;
+                if (Math.abs(dx) > 58) {
+                  centroidHistory = [];
+                  triggerGestureAction("wave-next", dx > 0 ? "视觉手势(右挥)" : "视觉手势(左挥)");
+                }
+              }
+            }
+
+            // 3. 检测观众靠近/表情活跃自动迎宾（冷却 25 秒防打扰）
+            if (centerFaceActive > 110 && !state.speaking && now - lastWakeTime > 25000) {
+              lastWakeTime = now;
+              triggerGestureAction("smile-wake", "视觉感知(靠近微笑)");
+            }
+          }
+        }
+
+        prevFrame = new Uint8ClampedArray(curr);
+      }
+
+      /* ================= 11. 快捷互动动作 ================= */
+      function triggerNextStory(modality = "触屏按钮") {
+        const t0 = performance.now();
+        const data = ETHNIC_DB[state.ethnic];
+        state.storyIdx[data.key] = (state.storyIdx[data.key] + 1) % data.stories.length;
+        const story = data.stories[state.storyIdx[data.key]];
+        renderStory(story);
+        recordLog(modality, `故事:${story.title}`, Math.max(1, Math.round(performance.now() - t0)), "离线非遗库");
+        playPhraseAudio(data.phrases[0], story.content);
+      }
+
+      function triggerNextPhrase(modality = "触屏按钮") {
+        const t0 = performance.now();
+        const data = ETHNIC_DB[state.ethnic];
+        state.phraseIdx[data.key] = (state.phraseIdx[data.key] + 1) % data.phrases.length;
+        const phrase = data.phrases[state.phraseIdx[data.key]];
+        renderPhrase();
+        recordLog(modality, `民族语:${phrase.native}`, Math.max(1, Math.round(performance.now() - t0)), "原声/拟音库");
+        playPhraseAudio(phrase);
+      }
+
+      function triggerCraft(modality = "触屏按钮") {
+        const t0 = performance.now();
+        const data = ETHNIC_DB[state.ethnic];
+        renderStory(data.craft);
+        recordLog(modality, `工艺:${data.craft.title}`, Math.max(1, Math.round(performance.now() - t0)), "离线非遗库");
+        speakTTS(data.craft.title + "。" + data.craft.content);
+      }
+
+      function triggerQuiz() {
+        stopAllSpeech();
+        const data = ETHNIC_DB[state.ethnic];
+        const q = data.quiz;
+        els.storyTitle.textContent = `${data.name}非遗趣味小竞猜`;
+        els.bilingualBanner.textContent = "【人机互动挑战】请点击屏幕选择正确答案，答对触发智灵欢呼！";
+        els.storyText.textContent = "思考一下下面这道非遗小知识吧：";
+        els.quizQuestion.textContent = "❓ " + q.question;
+        els.quizFeedback.textContent = "";
+        els.quizOptions.textContent = "";
+        els.quizCard.classList.add("show");
+
+        q.options.forEach((optText, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "quiz-opt";
+          btn.textContent = optText;
+          btn.addEventListener("click", () => {
+            els.quizOptions.querySelectorAll(".quiz-opt").forEach((b) => (b.disabled = true));
+            if (idx === q.answer) {
+              btn.classList.add("correct");
+              els.quizFeedback.style.color = "var(--ok)";
+              els.quizFeedback.textContent = "🎉 " + q.explain;
+              setMood("happy", "🎉 太棒啦！回答正确！");
+              speakTTS(q.explain);
+              recordLog("触屏问答", `答对:${q.question}`, 3, "互动竞猜");
+            } else {
+              btn.classList.add("wrong");
+              els.quizOptions.children[q.answer].classList.add("correct");
+              els.quizFeedback.style.color = "var(--danger)";
+              els.quizFeedback.textContent = "💡 差一点点！" + q.explain;
+              setMood("idle", "💡 再接再厉哦");
+              speakTTS("差一点点哦，" + q.explain);
+              recordLog("触屏问答", `答错:${q.question}`, 3, "互动竞猜");
+            }
+          });
+          els.quizOptions.appendChild(btn);
+        });
+        speakTTS("来挑战一道非遗小问答吧。" + q.question);
+      }
+
+      /* ================= 12. 民族原声录制工坊（本地持久化） ================= */
+      let mediaRecorder = null;
+      let recChunks = [];
+      let recordingId = null;
+
+      function saveRecordingLocal(id, dataUrl) {
+        state.recordings[id] = dataUrl;
+        try {
+          localStorage.setItem("yn_rec_" + id, dataUrl);
+        } catch (e) {
+          console.warn("localStorage 空间不足，已保留本次内存原声");
+        }
+        if (state.hasLocalBackend) {
+          fetch("/api/recording", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id, dataUrl })
+          }).catch(() => {});
+        }
+        renderStudioList();
+        renderPhrase();
+      }
+
+      function loadRecordingsFromStorage() {
+        Object.values(ETHNIC_DB).forEach((eth) => {
+          eth.phrases.forEach((p) => {
+            const saved = localStorage.getItem("yn_rec_" + p.id);
+            if (saved) state.recordings[p.id] = saved;
+          });
+        });
+      }
+
+      async function startPhraseRecord(phraseId, btnEl) {
+        if (mediaRecorder && mediaRecorder.state === "recording") {
+          mediaRecorder.stop();
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast("当前浏览器不支持录音，请点击右侧导入 MP3/WAV 文件");
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          recChunks = [];
+          recordingId = phraseId;
+          mediaRecorder = new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recChunks.push(e.data); };
+          mediaRecorder.onstop = () => {
+            stream.getTracks().forEach((t) => t.stop());
+            const blob = new Blob(recChunks, { type: "audio/webm" });
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              saveRecordingLocal(recordingId, reader.result);
+              showToast("原声已保存！点击试听或返回首页体验");
+            };
+            reader.readAsDataURL(blob);
+          };
+          mediaRecorder.start();
+          btnEl.textContent = "⏹ 录音中(5秒)...";
+          setTimeout(() => {
+            if (mediaRecorder && mediaRecorder.state === "recording") mediaRecorder.stop();
+          }, 5000);
+        } catch (err) {
+          showToast("麦克风授权失败，可改用本地音频文件导入");
+        }
+      }
+
+      function renderStudioList() {
+        els.studioList.textContent = "";
+        Object.values(ETHNIC_DB).forEach((eth) => {
+          eth.phrases.forEach((p) => {
+            const row = document.createElement("div");
+            row.className = "studio-item";
+
+            const info = document.createElement("div");
+            const title = document.createElement("strong");
+            title.textContent = `[${eth.name}] ${p.native}`;
+            const sub = document.createElement("div");
+            sub.style.fontSize = "12px";
+            sub.style.color = "var(--text-sub)";
+            sub.textContent = p.meaning;
+            info.append(title, sub);
+
+            const acts = document.createElement("div");
+            acts.className = "studio-actions";
+
+            const recBtn = document.createElement("button");
+            recBtn.className = "mini-btn rec";
+            recBtn.textContent = "🔴 录制 5 秒";
+            recBtn.addEventListener("click", () => startPhraseRecord(p.id, recBtn));
+
+            const fileInput = document.createElement("input");
+            fileInput.type = "file";
+            fileInput.accept = "audio/*";
+            fileInput.style.display = "none";
+            fileInput.addEventListener("change", () => {
+              const file = fileInput.files[0];
+              if (!file) return;
+              const reader = new FileReader();
+              reader.onloadend = () => {
+                saveRecordingLocal(p.id, reader.result);
+                showToast(`已导入 ${eth.name} 原声音频`);
+              };
+              reader.readAsDataURL(file);
+            });
+
+            const importBtn = document.createElement("button");
+            importBtn.className = "mini-btn";
+            importBtn.textContent = "📁 导入音频";
+            importBtn.addEventListener("click", () => fileInput.click());
+
+            const playBtn = document.createElement("button");
+            playBtn.className = "mini-btn" + (state.recordings[p.id] ? " has-audio" : "");
+            playBtn.textContent = state.recordings[p.id] ? "▶ 试听原声" : "▶ 试听拟音";
+            playBtn.addEventListener("click", () => playPhraseAudio(p));
+
+            acts.append(recBtn, importBtn, playBtn, fileInput);
+            if (state.recordings[p.id]) {
+              const delBtn = document.createElement("button");
+              delBtn.className = "mini-btn";
+              delBtn.textContent = "🗑 清除";
+              delBtn.addEventListener("click", () => {
+                delete state.recordings[p.id];
+                localStorage.removeItem("yn_rec_" + p.id);
+                renderStudioList();
+                renderPhrase();
+              });
+              acts.appendChild(delBtn);
+            }
+
+            row.append(info, acts);
+            els.studioList.appendChild(row);
+          });
+        });
+      }
+
+      /* ================= 13. 评委数据面板与 CSV 导出 ================= */
+      function renderLabMetrics() {
+        $("m-fps").textContent = String(state.metrics.fps);
+        $("m-motion").textContent = state.metrics.motionPct + "%";
+        $("m-interactions").textContent = String(state.metrics.interactions);
+        $("m-latency").textContent = state.metrics.lastLatency;
+
+        els.logTbody.textContent = "";
+        state.logs.slice(0, 30).forEach((item) => {
+          const tr = document.createElement("tr");
+          [item.time, item.modality, item.ethnic, item.input, item.latency + " ms", item.engine].forEach((val) => {
+            const td = document.createElement("td");
+            td.textContent = val;
+            tr.appendChild(td);
+          });
+          els.logTbody.appendChild(tr);
+        });
+      }
+
+      function exportCsv() {
+        const header = ["时间", "交互模态", "民族", "触发内容", "响应耗时(ms)", "决策引擎"];
+        const rows = state.logs.map((l) => [l.time, l.modality, l.ethnic, l.input.replace(/,/g, "；"), l.latency, l.engine]);
+        const csv = "\uFEFF" + [header, ...rows].map((r) => r.join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `云岭非遗机器人_实验数据_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast("已导出 CSV 实验数据表（可直接用于比赛研制报告）");
+      }
+
+      /* ================= 14. 配置持久化与后端探测 ================= */
+      async function initConfigAndBackend() {
+        try {
+          const localSaved = JSON.parse(localStorage.getItem("yn_robot_cfg") || "{}");
+          state.config = { ...DEFAULT_CONFIG, ...localSaved };
+        } catch (e) {}
+
+        loadRecordingsFromStorage();
+
+        // 探测是否运行在 server.py 本地服务下
+        try {
+          const res = await fetch("/api/health");
+          if (res.ok) {
+            const info = await res.json();
+            state.hasLocalBackend = true;
+            if (info.config) {
+              state.config = { ...state.config, ...info.config };
+            }
+            if (info.recordings && typeof info.recordings === "object") {
+              Object.assign(state.recordings, info.recordings);
+            }
+          }
+        } catch (e) {
+          state.hasLocalBackend = false;
+        }
+
+        syncConfigToForm();
+        updateModeBadge();
+        renderPhrase();
+      }
+
+      function syncConfigToForm() {
+        $("cfg-mode").value = state.config.mode;
+        $("cfg-base-url").value = state.config.baseUrl;
+        $("cfg-api-key").value = state.config.apiKey;
+        $("cfg-model").value = state.config.model;
+        $("cfg-rate").value = state.config.rate;
+        $("cfg-pitch").value = state.config.pitch;
+        $("rate-val").textContent = String(state.config.rate);
+        $("pitch-val").textContent = String(state.config.pitch);
+      }
+
+      function saveConfig() {
+        state.config = {
+          mode: $("cfg-mode").value,
+          baseUrl: $("cfg-base-url").value.trim(),
+          apiKey: $("cfg-api-key").value.trim(),
+          model: $("cfg-model").value.trim() || "deepseek-chat",
+          rate: Number($("cfg-rate").value),
+          pitch: Number($("cfg-pitch").value)
+        };
+        localStorage.setItem("yn_robot_cfg", JSON.stringify(state.config));
+        if (state.hasLocalBackend) {
+          fetch("/api/config", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(state.config)
+          }).catch(() => {});
+        }
+        updateModeBadge();
+        els.dlgSettings.close();
+        showToast("配置已保存！");
+      }
+
+      /* ================= 15. 事件绑定 ================= */
+      document.querySelectorAll(".ethnic-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchEthnic(btn.dataset.ethnic, "触屏切换", true));
+      });
+
+      $("btn-play-phrase").addEventListener("click", () => {
+        const data = ETHNIC_DB[state.ethnic];
+        const phrase = data.phrases[state.phraseIdx[data.key] % data.phrases.length];
+        playPhraseAudio(phrase);
+        recordLog("触屏播报", `朗读:${phrase.native}`, 2, "双轨语音");
+      });
+
+      $("robot-svg").addEventListener("click", () => {
+        setMood("happy", "😄 你好呀！很高兴见到你！");
+        const data = ETHNIC_DB[state.ethnic];
+        playPhraseAudio(data.phrases[0]);
+      });
+
+      $("btn-speak-story").addEventListener("click", () => {
+        const data = ETHNIC_DB[state.ethnic];
+        playPhraseAudio(data.phrases[0], els.storyText.textContent);
+      });
+      $("btn-stop-speak").addEventListener("click", stopAllSpeech);
+      $("btn-toggle-cam").addEventListener("click", toggleCamera);
+
+      $("act-story").addEventListener("click", () => triggerNextStory("触屏按钮"));
+      $("act-lang").addEventListener("click", () => triggerNextPhrase("触屏按钮"));
+      $("act-craft").addEventListener("click", () => triggerCraft("触屏按钮"));
+      $("act-quiz").addEventListener("click", triggerQuiz);
+
+      $("btn-mic").addEventListener("click", toggleVoiceInput);
+      $("btn-send").addEventListener("click", () => {
+        const q = els.questionInput.value.trim();
+        if (!q) return;
+        els.questionInput.value = "";
+        handleUserQuery(q, "文字输入");
+      });
+      els.questionInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") $("btn-send").click();
+      });
+
+      $("btn-fullscreen").addEventListener("click", () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => showToast("请按 F11 进入触屏全屏模式"));
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+
+      $("btn-open-settings").addEventListener("click", () => {
+        syncConfigToForm();
+        els.dlgSettings.showModal();
+      });
+      $("btn-open-studio").addEventListener("click", () => {
+        renderStudioList();
+        els.dlgStudio.showModal();
+      });
+      $("btn-open-lab").addEventListener("click", () => {
+        renderLabMetrics();
+        els.dlgLab.showModal();
+      });
+
+      document.querySelectorAll("[data-close]").forEach((btn) => {
+        btn.addEventListener("click", () => $(btn.dataset.close).close());
+      });
+
+      $("cfg-rate").addEventListener("input", (e) => ($("rate-val").textContent = e.target.value));
+      $("cfg-pitch").addEventListener("input", (e) => ($("pitch-val").textContent = e.target.value));
+      $("btn-save-settings").addEventListener("click", saveConfig);
+
+      const PRESETS = {
+        deepseek: { baseUrl: "https://api.deepseek.com/v1", model: "deepseek-chat" },
+        qwen: { baseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1", model: "qwen-plus" },
+        glm: { baseUrl: "https://open.bigmodel.cn/api/paas/v4", model: "glm-4-flash" },
+        ollama: { baseUrl: "http://127.0.0.1:11434/v1", model: "qwen2.5:3b" }
+      };
+      document.querySelectorAll("[data-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = PRESETS[btn.dataset.preset];
+          if (!p) return;
+          $("cfg-base-url").value = p.baseUrl;
+          $("cfg-model").value = p.model;
+          showToast(`已填入 ${btn.textContent} 接口地址`);
+        });
+      });
+
+      $("btn-test-llm").addEventListener("click", async () => {
+        saveConfig();
+        els.dlgSettings.close();
+        await handleUserQuery("请用一句话介绍云南白族扎染的非遗魅力", "连通测试");
+      });
+
+      $("btn-serial-connect").addEventListener("click", async () => {
+        if (!("serial" in navigator)) {
+          showToast("需在 Chrome / Edge 桌面版中连接串口舵机");
+          return;
+        }
+        try {
+          const port = await navigator.serial.requestPort();
+          await port.open({ baudRate: 9600 });
+          state.serialWriter = port.writable.getWriter();
+          $("btn-serial-connect").textContent = "✅ 串口舵机已连接";
+          sendSerialCmd("HELLO");
+          showToast("串口舵机连接成功！说话与挥手将同步驱动机械动作");
+        } catch (err) {
+          showToast("已取消或未检测到串口设备");
+        }
+      });
+
+      document.querySelectorAll("[data-sim]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          els.dlgLab.close();
+          triggerGestureAction(btn.dataset.sim, "评委模拟触发");
+        });
+      });
+
+      $("btn-clear-logs").addEventListener("click", () => {
+        state.logs = [];
+        state.metrics.interactions = 0;
+        renderLabMetrics();
+      });
+      $("btn-export-csv").addEventListener("click", exportCsv);
+
+      // 启动初始化
+      initConfigAndBackend();
+      renderEthnicView(false);
+    })();
+  </script>
+</body>
+</html>

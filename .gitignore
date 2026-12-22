@@ -1,0 +1,18 @@
+# 严禁将本机 API Key 与个人隐私文件推至公开 GitHub
+config.json
+*.env
+*.key
+*.pem
+
+# 观众人脸实拍明信片与本地测试日志（保护隐私）
+postcards/*
+!postcards/.gitkeep
+recordings/*
+!recordings/.gitkeep
+experiment_logs.csv
+
+# Python 与系统临时缓存
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
