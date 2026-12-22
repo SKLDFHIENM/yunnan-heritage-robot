@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>云岭非遗 · 滇韵智灵 v3.0 多模态民族文化交互机器人</title>
+  <title>云岭非遗 · 滇韵智灵 v3.1 云南—东盟多语种非遗交互机器人</title>
   <style>
     :root {
       --bg-page: #f5f1e8;
@@ -391,8 +391,8 @@
 
     .mode-switcher {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
       background: var(--bg-soft);
       padding: 6px;
       border-radius: 16px;
@@ -404,13 +404,213 @@
       background: transparent;
       color: var(--text-sub);
       border-radius: 12px;
-      padding: 12px 14px;
-      font-size: clamp(15px, 1.15vw, 18px);
+      padding: 11px 8px;
+      font-size: clamp(13px, 1.05vw, 17px);
       font-weight: 800;
       cursor: pointer;
       min-height: 50px;
       transition: all 0.2s;
     }
+
+    /* 多语种非遗展播剧场（可随时点屏打断） */
+    #pane-theater {
+      grid-template-rows: auto 1fr auto;
+      gap: 10px;
+    }
+
+    .topic-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .topic-pill {
+      border: 1.5px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      min-height: 42px;
+      flex-shrink: 0;
+    }
+
+    .topic-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .theater-stage {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      background: linear-gradient(145deg, var(--primary-dark) 0%, var(--primary) 55%, #192634 100%);
+      color: #fffdf8;
+      border: 2px solid var(--border);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      min-height: 260px;
+    }
+
+    .theater-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.42;
+      display: none;
+      pointer-events: none;
+    }
+    .theater-video.active { display: block; }
+
+    .theater-layer {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .theater-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .asean-tag {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .interrupt-hint {
+      background: rgba(214, 154, 45, 0.92);
+      color: #1c1505;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .theater-title {
+      margin: 0;
+      font-size: clamp(18px, 1.4vw, 23px);
+      line-height: 1.3;
+    }
+
+    .subtitles-box {
+      background: rgba(12, 20, 30, 0.62);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sub-zh { font-size: clamp(16px, 1.25vw, 20px); font-weight: 800; line-height: 1.55; color: #ffffff; }
+    .sub-eth { font-size: 14px; font-weight: 700; color: #ffd982; line-height: 1.45; }
+    .sub-en { font-size: 13px; color: #dbe9f6; line-height: 1.45; }
+    .sub-asean { font-size: 14px; color: #9df0cf; line-height: 1.5; font-weight: 600; }
+
+    .theater-progress {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+    }
+    .theater-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #ffd166;
+      transition: width 0.25s linear;
+    }
+
+    .theater-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .lang-switches {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .lang-chip {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      min-height: 42px;
+    }
+    .lang-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .interrupt-panel {
+      display: none;
+      background: #fffaf0;
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      padding: 12px 14px;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .interrupt-panel.show { display: flex; }
+
+    .interrupt-qa-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .qa-chip {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--primary-dark);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+    .qa-chip:active { background: var(--bg-soft); }
+
+    .interrupt-answer {
+      background: #fff;
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--text-main);
+      display: none;
+    }
+    .interrupt-answer.show { display: block; }
 
     .mode-tab.active {
       background: var(--primary);
@@ -991,15 +1191,73 @@
         </div>
       </section>
 
-      <!-- 右侧：大气双模式展台（实时对话 | 非遗文化深度馆） -->
-      <section class="right-card" aria-label="交互与非遗文化馆">
+      <!-- 右侧：大气三模式展台（多语种非遗剧场 | 实时对话 | 非遗文化深度馆） -->
+      <section class="right-card" aria-label="多语种非遗剧场与交互中心">
         <div class="mode-switcher" role="tablist">
-          <button class="mode-tab active" data-pane="pane-chat" role="tab">🎙️ 实时视觉对话</button>
-          <button class="mode-tab" data-pane="pane-culture" role="tab">🏛️ 非遗文化深度馆</button>
+          <button class="mode-tab active" data-pane="pane-theater" role="tab">🎬 多语种剧场</button>
+          <button class="mode-tab" data-pane="pane-chat" role="tab">🎙️ 实时对话</button>
+          <button class="mode-tab" data-pane="pane-culture" role="tab">🏛️ 深度文化馆</button>
+        </div>
+
+        <!-- 模式 0：云南—东盟多语种非遗展播剧场（随时点屏打断互动 + 断点续播） -->
+        <div class="tab-pane active" id="pane-theater">
+          <div class="topic-strip" id="topic-strip" aria-label="云南与东盟非遗团结交流专题"></div>
+
+          <div class="theater-stage" id="theater-stage" title="轻触画面任意处可随时打断讲解并提问">
+            <video id="theater-video" class="theater-video" playsinline></video>
+            <div class="theater-layer">
+              <div class="theater-head">
+                <span class="asean-tag" id="theater-asean-tag">🌏 云南—东盟民族团结交流专题</span>
+                <span class="interrupt-hint" id="theater-interrupt-hint">👆 播放中轻触画面，随时打断提问</span>
+              </div>
+              <h2 class="theater-title" id="theater-title">正在加载多语种非遗知识库...</h2>
+              <div style="font-size:13px;opacity:0.86;" id="theater-step-label">第 1 / 3 段 · 点击下方「开始多语种展播」</div>
+            </div>
+
+            <div class="theater-layer">
+              <div class="subtitles-box">
+                <div class="sub-zh" id="sub-zh"></div>
+                <div class="sub-eth" id="sub-eth"></div>
+                <div class="sub-en" id="sub-en"></div>
+                <div class="sub-asean" id="sub-asean"></div>
+              </div>
+              <div class="theater-progress"><div class="theater-progress-bar" id="theater-progress-bar"></div></div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="theater-controls">
+              <div class="lang-switches" id="theater-lang-bar">
+                <button class="lang-chip active" data-tlang="zh">🇨🇳 中文讲解</button>
+                <button class="lang-chip" data-tlang="en">🇬🇧 English</button>
+                <button class="lang-chip" data-tlang="asean">🌏 东盟语种</button>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="big-btn primary" style="min-height:46px;padding:8px 16px;" id="btn-theater-play">▶ 开始展播</button>
+                <button class="big-btn" style="min-height:46px;padding:8px 14px;" id="btn-theater-interrupt">✋ 打断提问</button>
+                <button class="big-btn" style="min-height:46px;padding:8px 12px;" id="btn-load-mp4">📁 载入MP4</button>
+                <input type="file" id="mp4-file-input" accept="video/mp4,video/webm" style="display:none">
+              </div>
+            </div>
+
+            <!-- 点屏打断后的现场互动提问区 -->
+            <div class="interrupt-panel" id="interrupt-panel">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong style="color:var(--primary-dark);font-size:15px;" id="interrupt-title">✋ 已暂停讲解，请随时提问互动：</strong>
+                <button class="big-btn primary" style="min-height:40px;padding:6px 14px;font-size:14px;" id="btn-theater-resume">▶ 从断点继续讲解</button>
+              </div>
+              <div class="interrupt-qa-row" id="interrupt-qa-row"></div>
+              <div class="interrupt-answer" id="interrupt-answer"></div>
+              <div class="input-row">
+                <input id="interrupt-input" class="text-input" type="text" placeholder="针对刚才讲的非遗内容，输入或点击语音直接追问..." autocomplete="off">
+                <button class="send-btn" id="btn-interrupt-ask">提问</button>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- 模式 1：实时视觉对话 -->
-        <div class="tab-pane active" id="pane-chat">
+        <div class="tab-pane" id="pane-chat">
           <div class="chat-list" id="chat-list" aria-live="polite"></div>
 
           <div class="quick-prompts">
@@ -2522,6 +2780,285 @@
         });
       }
 
+      /* ================= 12. 多语种非遗展播剧场 + 点屏一键打断与断点续播 ================= */
+      const theater = {
+        kb: null,
+        topicIdx: 0,
+        segIdx: 0,
+        lang: "zh", // zh | en | asean
+        playing: false,
+        interrupted: false,
+        localVideoUrls: {},
+        timer: null,
+        progressTimer: null,
+        elapsedMs: 0
+      };
+
+      const FALLBACK_KB = {
+        topics: [
+          {
+            id: "dai_beiye_songkran", ethnicKey: "dai", ethnicName: "傣族", region: "西双版纳",
+            aseanLink: "与泰国、老挝、缅甸同源的宋干泼水与贝叶经文化", aseanLangName: "泰语 / ภาษาไทย", aseanTtsLang: "th-TH",
+            title: "澜沧湄公一衣带水：傣族贝叶经与泼水节的东盟文化共鸣", videoFile: "media/dai_beiye.mp4",
+            segments: [{
+              index: 1, durationSec: 12, visualTitle: "澜沧江—湄公河文化走廊",
+              zh: "云南西双版纳傣族与泰国、老挝、缅甸人民同饮一江水，泼水节与宋干节传递和平与民族团结祝福。",
+              ethnic: "【傣语】糯闷！水！水！水！",
+              en: "Connected by the Lancang-Mekong River, Yunnan's Dai festival resonates with ASEAN Songkran in unity.",
+              asean: "แม่น้ำล้านช้างและแม่น้ำโขงเชื่อมโยงชาวไทในยูนนานกับอาเซียนด้วยวัฒนธรรมและมิตรภาพ"
+            }],
+            qa: [{ q: "傣族泼水节和泰国宋干节有什么共同点？", a: "两者同源相近，都在四月以互泼清水传递和平与友谊祝福。" }]
+          }
+        ]
+      };
+
+      async function loadHeritageKB() {
+        try {
+          const r = await fetch("data/heritage_kb.json");
+          if (r.ok) {
+            const j = await r.json();
+            if (j && Array.isArray(j.topics) && j.topics.length) theater.kb = j;
+          }
+        } catch (e) {}
+        if (!theater.kb) theater.kb = FALLBACK_KB;
+        renderTopicStrip();
+        renderTheaterView();
+      }
+
+      function currentTopic() {
+        const list = (theater.kb && theater.kb.topics) || FALLBACK_KB.topics;
+        return list[theater.topicIdx % list.length];
+      }
+
+      function renderTopicStrip() {
+        const strip = $("topic-strip");
+        strip.textContent = "";
+        const topics = (theater.kb && theater.kb.topics) || [];
+        topics.forEach((tp, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "topic-pill" + (idx === theater.topicIdx ? " active" : "");
+          btn.textContent = `${tp.ethnicName} · ${tp.title.split("：")[0]}`;
+          btn.onclick = () => selectTheaterTopic(idx);
+          strip.appendChild(btn);
+        });
+      }
+
+      function selectTheaterTopic(idx) {
+        pauseTheaterInternal(false);
+        theater.topicIdx = idx;
+        theater.segIdx = 0;
+        theater.interrupted = false;
+        $("interrupt-panel").classList.remove("show");
+        $("interrupt-answer").classList.remove("show");
+        const tp = currentTopic();
+        if (ETHNIC_DB[tp.ethnicKey] && state.ethnic !== tp.ethnicKey) {
+          state.ethnic = tp.ethnicKey;
+          syncEthnicUI();
+        }
+        renderTopicStrip();
+        bindTopicVideo(tp);
+        renderTheaterView();
+      }
+
+      function bindTopicVideo(tp) {
+        const vid = $("theater-video");
+        vid.pause();
+        vid.classList.remove("active");
+        const customUrl = theater.localVideoUrls[tp.id];
+        if (customUrl) {
+          vid.src = customUrl;
+          vid.classList.add("active");
+          return;
+        }
+        if (tp.videoFile) {
+          fetch(tp.videoFile, { method: "HEAD" }).then((r) => {
+            if (r.ok) { vid.src = tp.videoFile; vid.classList.add("active"); }
+          }).catch(() => {});
+        }
+      }
+
+      function renderTheaterView() {
+        const tp = currentTopic();
+        const seg = tp.segments[theater.segIdx % tp.segments.length];
+        $("theater-asean-tag").textContent = `🌏 ${tp.aseanLink}`;
+        $("theater-title").textContent = tp.title;
+        $("theater-step-label").textContent = `第 ${theater.segIdx + 1} / ${tp.segments.length} 段 · ${seg.visualTitle}（${tp.aseanLangName}同步）`;
+        $("sub-zh").textContent = seg.zh;
+        $("sub-eth").textContent = seg.ethnic;
+        $("sub-en").textContent = "EN: " + seg.en;
+        $("sub-asean").textContent = `${tp.aseanLangName}: ${seg.asean}`;
+        $("theater-interrupt-hint").textContent = theater.playing
+          ? "✋ 播放中！轻触画面任意处随时打断提问"
+          : (theater.interrupted ? "⏸ 已停在断点，互动完点「继续讲解」" : "👆 点击开始多语种展播，过程可随时点屏打断");
+        $("btn-theater-play").textContent = theater.playing ? "⏸ 暂停展播" : "▶ 开始展播";
+        const pct = Math.round(((theater.segIdx) / tp.segments.length) * 100);
+        if (!theater.playing) $("theater-progress-bar").style.width = pct + "%";
+      }
+
+      function speakTheaterSegment(seg, tp, onEnded) {
+        if (!("speechSynthesis" in window)) {
+          theater.timer = setTimeout(onEnded, (seg.durationSec || 10) * 1000);
+          return;
+        }
+        window.speechSynthesis.cancel();
+        let text = seg.zh;
+        let langCode = "zh-CN";
+        if (theater.lang === "en") { text = seg.en; langCode = "en-US"; }
+        else if (theater.lang === "asean") { text = seg.asean; langCode = tp.aseanTtsLang || "th-TH"; }
+
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = langCode;
+        u.rate = Number(state.config.rate) || 1.0;
+        u.onstart = () => { state.speaking = true; setMood("speaking", `🗣️ 多语种展播 (${langCode})`); setMouthTalking(true); };
+        u.onend = () => {
+          state.speaking = false;
+          setMouthTalking(false);
+          if (theater.playing) onEnded();
+        };
+        u.onerror = () => {
+          state.speaking = false;
+          setMouthTalking(false);
+          if (theater.playing) theater.timer = setTimeout(onEnded, 5000);
+        };
+        window.speechSynthesis.speak(u);
+      }
+
+      function playCurrentSegment() {
+        if (!theater.playing) return;
+        const tp = currentTopic();
+        const seg = tp.segments[theater.segIdx % tp.segments.length];
+        renderTheaterView();
+
+        const vid = $("theater-video");
+        if (vid.classList.contains("active")) {
+          vid.play().catch(() => {});
+        }
+
+        const totalMs = (seg.durationSec || 12) * 1000;
+        theater.elapsedMs = 0;
+        clearInterval(theater.progressTimer);
+        theater.progressTimer = setInterval(() => {
+          if (!theater.playing) return;
+          theater.elapsedMs += 250;
+          const segRatio = Math.min(1, theater.elapsedMs / totalMs);
+          const totalPct = ((theater.segIdx + segRatio) / tp.segments.length) * 100;
+          $("theater-progress-bar").style.width = Math.min(100, totalPct).toFixed(1) + "%";
+        }, 250);
+
+        speakTheaterSegment(seg, tp, () => {
+          if (!theater.playing) return;
+          clearInterval(theater.progressTimer);
+          if (theater.segIdx + 1 < tp.segments.length) {
+            theater.segIdx += 1;
+            playCurrentSegment();
+          } else {
+            theater.playing = false;
+            theater.segIdx = 0;
+            $("theater-progress-bar").style.width = "100%";
+            renderTheaterView();
+            setMood("happy", "✨ 本专题展播完成");
+            showToast(`「${tp.ethnicName}」多语种非遗展播完成，可切换下一专题！`);
+          }
+        });
+      }
+
+      function startTheaterPlay() {
+        stopAllAudio(false);
+        theater.playing = true;
+        theater.interrupted = false;
+        $("interrupt-panel").classList.remove("show");
+        recordLog("多语种剧场", `开播:${currentTopic().ethnicName}(${theater.lang})`, 3, "内置知识库");
+        playCurrentSegment();
+      }
+
+      function pauseTheaterInternal(markInterrupted) {
+        theater.playing = false;
+        clearTimeout(theater.timer);
+        clearInterval(theater.progressTimer);
+        const vid = $("theater-video");
+        if (vid && !vid.paused) vid.pause();
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        state.speaking = false;
+        setMouthTalking(false);
+        if (markInterrupted) theater.interrupted = true;
+        renderTheaterView();
+      }
+
+      function interruptTheaterAndAsk() {
+        const tp = currentTopic();
+        const seg = tp.segments[theater.segIdx % tp.segments.length];
+        pauseTheaterInternal(true);
+        setMood("idle", "👂 您打断了讲解，请提问");
+        $("interrupt-title").textContent = `✋ 已在「${tp.ethnicName} · 第 ${theater.segIdx + 1} 段（${seg.visualTitle}）」暂停，随时提问：`;
+
+        const qaRow = $("interrupt-qa-row");
+        qaRow.textContent = "";
+        (tp.qa || []).forEach((item) => {
+          const btn = document.createElement("button");
+          btn.className = "qa-chip";
+          btn.textContent = "💬 " + item.q;
+          btn.onclick = () => answerInterruptQuestion(item.q, item.a);
+          qaRow.appendChild(btn);
+        });
+
+        $("interrupt-panel").classList.add("show");
+        showToast("已为您暂停讲解，可直接点选追问或自由提问，答完可从断点续播！");
+        recordLog("点屏打断", `打断:${tp.ethnicName}第${theater.segIdx + 1}段`, 2, "断点状态机");
+      }
+
+      async function answerInterruptQuestion(qText, directAnswer = null) {
+        const tp = currentTopic();
+        const seg = tp.segments[theater.segIdx % tp.segments.length];
+        const ansBox = $("interrupt-answer");
+        ansBox.classList.add("show");
+
+        if (directAnswer) {
+          ansBox.textContent = `【知识库即时解答】${directAnswer}`;
+          enqueueSpeech(directAnswer);
+          recordLog("打断问答", qText, 2, "内置非遗知识库");
+          return;
+        }
+
+        // 先尝试知识库模糊匹配
+        const matched = (tp.qa || []).find((x) => qText.includes(x.q.slice(0, 4)) || x.q.includes(qText.slice(0, 4)));
+        const useOnline = state.config.mode === "auto" && Boolean(state.config.apiKey.trim());
+        if (!useOnline && matched) {
+          ansBox.textContent = `【知识库解答】${matched.a}`;
+          enqueueSpeech(matched.a);
+          recordLog("打断问答", qText, 3, "内置非遗知识库");
+          return;
+        }
+
+        if (useOnline && state.hasBackend) {
+          ansBox.textContent = "正在结合刚才讲解的非遗段落为您思考回答...";
+          const t0 = performance.now();
+          try {
+            const resp = await fetch("api/chat", {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                baseUrl: state.config.baseUrl, apiKey: state.config.apiKey, model: state.config.model,
+                messages: [
+                  { role: "system", content: `你是云南与东盟民族文化非遗交互机器人。观众刚才在观看《${tp.title}》第${theater.segIdx + 1}段（内容：${seg.zh}）时点击屏幕打断并提问。请用温和口语在100字内准确回答，突出云南与东盟民族团结交流，不用Markdown符号。` },
+                  { role: "user", content: qText }
+                ]
+              })
+            });
+            const data = await resp.json();
+            if (resp.ok && data.reply) {
+              ansBox.textContent = `【大模型上下文解答】${data.reply}`;
+              enqueueSpeech(data.reply);
+              recordLog("打断问答", qText, Math.round(performance.now() - t0), state.config.model);
+              return;
+            }
+          } catch (e) {}
+        }
+
+        const fb = matched ? matched.a : `关于您刚才在《${tp.title}》中提出的问题：${seg.zh} 这体现了${tp.aseanLink}，促进了云南各民族与东盟友人的团结交流！`;
+        ansBox.textContent = `【内置非遗知识库】${fb}`;
+        enqueueSpeech(fb);
+        recordLog("打断问答", qText, 4, "内置非遗知识库");
+      }
+
       async function initApp() {
         try { Object.assign(state.config, JSON.parse(localStorage.getItem("yn_robot_cfg_v3") || localStorage.getItem("yn_robot_cfg_v2") || "{}")); } catch (e) {}
         Object.values(ETHNIC_DB).forEach((eth) => eth.phrases.forEach((p) => { const s = localStorage.getItem("yn_rec_" + p.id); if (s) state.recordings[p.id] = s; }));
@@ -2536,8 +3073,41 @@
         } catch (e) {}
         syncEthnicUI();
         updateModeBadge();
-        appendBubble("bot", "诺塞！欢迎体验云岭非遗·滇韵智灵。\n1）点左侧「开启前置摄像头」即可实时佩戴云南四族全套 AR 头饰、耳坠与云肩；\n2）点下方「开启实时自由对话」面对面聊天，或切到右侧「🏛️ 非遗文化深度馆」系统探索千年渊源、四步古法工艺、民族语言与趣味闯关！", "滇韵智灵 · 欢迎语");
+        await loadHeritageKB();
+        appendBubble("bot", "诺塞！欢迎体验云岭非遗·滇韵智灵 v3.1。\n新增「🎬 多语种剧场」：内置云南与东盟 6 大民族团结非遗专题（中/民/英/东盟四语同步），播放中随时轻触屏幕即可打断提问，答完无缝续播！", "滇韵智灵 · 欢迎语");
       }
+
+      /* 剧场交互事件 */
+      $("theater-stage").onclick = () => {
+        if (theater.playing) interruptTheaterAndAsk();
+        else if (theater.interrupted) startTheaterPlay();
+        else startTheaterPlay();
+      };
+      $("btn-theater-play").onclick = () => { if (theater.playing) pauseTheaterInternal(false); else startTheaterPlay(); };
+      $("btn-theater-interrupt").onclick = interruptTheaterAndAsk;
+      $("btn-theater-resume").onclick = startTheaterPlay;
+      $("btn-load-mp4").onclick = () => $("mp4-file-input").click();
+      $("mp4-file-input").onchange = () => {
+        const f = $("mp4-file-input").files[0];
+        if (!f) return;
+        const tp = currentTopic();
+        theater.localVideoUrls[tp.id] = URL.createObjectURL(f);
+        bindTopicVideo(tp);
+        showToast(`已为「${tp.ethnicName}」载入本地视频，点击开始展播即可边放视频边同步多语字幕！`);
+      };
+      document.querySelectorAll("#theater-lang-bar .lang-chip").forEach((b) => b.onclick = () => {
+        theater.lang = b.dataset.tlang;
+        document.querySelectorAll("#theater-lang-bar .lang-chip").forEach((x) => x.classList.toggle("active", x === b));
+        showToast("已切换展播语音语种：" + b.textContent);
+        if (theater.playing) playCurrentSegment();
+      });
+      $("btn-interrupt-ask").onclick = () => {
+        const q = $("interrupt-input").value.trim();
+        if (!q) return;
+        $("interrupt-input").value = "";
+        answerInterruptQuestion(q);
+      };
+      $("interrupt-input").addEventListener("keydown", (e) => { if (e.key === "Enter") $("btn-interrupt-ask").click(); });
 
       /* 事件绑定 */
       document.querySelectorAll(".eth-btn").forEach((b) => b.onclick = () => switchEthnic(b.dataset.ethnic));
