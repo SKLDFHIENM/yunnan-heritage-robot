@@ -471,13 +471,16 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
 
 def main():
     port = 8765
+    env_port = os.environ.get("PORT", "")
+    if env_port.isdigit():
+        port = int(env_port)
     if len(sys.argv) > 1 and sys.argv[1].isdigit():
         port = int(sys.argv[1])
     ensure_dirs()
-    server = ThreadingHTTPServer(("127.0.0.1", port), HeritageRobotHandler)
+    server = ThreadingHTTPServer(("0.0.0.0", port), HeritageRobotHandler)
     print("============================================================")
     print("  云岭非遗 · 滇韵智灵多模态视觉对话机器人 v2.0 已启动")
-    print(f"  触屏交互地址: http://127.0.0.1:{port}/")
+    print(f"  触屏交互地址: http://0.0.0.0:{port}/")
     print("  推荐浏览器: Windows 自带 Microsoft Edge（中文语音最稳）")
     print("  提示: 拖至外接触摸屏后按 F11 全屏，开启实时自由对话")
     print("============================================================")
