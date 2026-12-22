@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>云岭非遗 · 滇韵智灵 v3.3 云南—东盟多语种非遗交互机器人</title>
+  <title>云岭非遗 · 滇韵智灵 v3.4 写实民族盛装 AR 换装与多语种非遗机器人</title>
   <style>
     :root {
       --bg-page: #f5f1e8;
@@ -235,6 +235,8 @@
       inset: 0;
       width: 100%;
       height: 100%;
+      min-width: 100%;
+      min-height: 100%;
       object-fit: cover;
       transform: scaleX(-1);
       display: none;
@@ -291,14 +293,15 @@
 
     .mirror-viewport.cam-on .avatar-box {
       position: absolute;
-      left: 12px;
-      bottom: 12px;
-      background: rgba(18, 28, 38, 0.76);
+      left: 10px;
+      bottom: 10px;
+      background: rgba(18, 28, 38, 0.68);
       backdrop-filter: blur(8px);
-      border: 1.5px solid rgba(255, 255, 255, 0.22);
-      border-radius: 18px;
-      padding: 8px 12px;
-      gap: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 5px 8px;
+      gap: 2px;
+      pointer-events: none;
     }
 
     .robot-svg {
@@ -308,7 +311,7 @@
       transition: width 0.35s ease;
     }
 
-    .mirror-viewport.cam-on .robot-svg { width: 84px; }
+    .mirror-viewport.cam-on .robot-svg { width: 52px; }
     .robot-svg.speaking #robot-body-group { animation: gentleBob 1s ease-in-out infinite; }
     @keyframes gentleBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 
@@ -1185,12 +1188,23 @@
           </div>
         </div>
 
-        <div class="mirror-bar">
-          <button class="big-btn" id="btn-toggle-cam">📷 开启魔镜</button>
-          <button class="big-btn" id="btn-flip-cam">👑 配饰：开</button>
-          <button class="big-btn" id="btn-photo-tryon">🖼️ 照片试戴</button>
-          <button class="big-btn primary" id="btn-postcard">📸 拍明信片</button>
-          <input type="file" id="tryon-photo-input" accept="image/*" style="display:none">
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:var(--bg-soft);border:1px solid var(--border);border-radius:14px;padding:6px 10px;">
+            <span style="font-size:13px;font-weight:800;color:var(--primary-dark);">👘 写实民族盛装微调：</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="mini-btn" id="btn-gender-toggle">👔 白族款：男装(阿鹏)</button>
+              <button class="mini-btn" id="btn-ar-smaller">➖ 缩小</button>
+              <button class="mini-btn" id="btn-ar-larger">➕ 放大</button>
+              <button class="mini-btn" id="btn-ar-reset">🎯 复位</button>
+            </div>
+          </div>
+          <div class="mirror-bar">
+            <button class="big-btn" id="btn-toggle-cam">📷 开启魔镜</button>
+            <button class="big-btn" id="btn-flip-cam">👑 盛装：开</button>
+            <button class="big-btn" id="btn-photo-tryon">🖼️ 照片试穿</button>
+            <button class="big-btn primary" id="btn-postcard">📸 拍明信片</button>
+            <input type="file" id="tryon-photo-input" accept="image/*" style="display:none">
+          </div>
         </div>
       </section>
 
@@ -1616,7 +1630,9 @@
         camActive: false,
         tryonPhotoImg: null,
         arEnabled: true,
-        manualAnchor: null, // 若用户手动点击/拖动画面，精准锁定配饰锚点
+        baiStyle: "male", // male(阿鹏哥) | female(金花)
+        arScale: 1.0,
+        manualAnchor: null, // 若用户手动点击/拖动画面，精准锁定盛装中心
         faceHoldMs: 0,
         lastGreetTs: 0,
         liveChat: false,
@@ -1921,262 +1937,73 @@
         }
       }
 
+      /* ================= 7. 博物馆级写实高清民族盛装（头冠 + 完整半身衣袍）AR 实时换装引擎 ================= */
+      const COSTUME_PATHS = {
+        bai_male: "assets/costumes/bai_male.png",
+        bai_female: "assets/costumes/bai_female.png",
+        yi: "assets/costumes/yi.png",
+        dai: "assets/costumes/dai.png",
+        naxi: "assets/costumes/naxi.png"
+      };
+      const COSTUME_IMGS = {};
+      Object.entries(COSTUME_PATHS).forEach(([k, url]) => {
+        const im = new Image();
+        im.onload = () => {
+          COSTUME_IMGS[k] = im;
+          if (state.tryonPhotoImg && !state.camActive) renderTryonPhotoFrame();
+        };
+        im.src = url;
+      });
+
+      function activeCostumeKey() {
+        if (state.ethnic === "bai") return state.baiStyle === "female" ? "bai_female" : "bai_male";
+        return state.ethnic;
+      }
+
       function drawFullEthnicAccessories(ctx, w, h) {
         if (!state.arEnabled) return;
         const eth = ETHNIC_DB[state.ethnic];
-        const anchor = state.manualAnchor || state.faceTrack;
-        const cx = anchor.x * w;
-        const cy = anchor.y * h;
+        const cKey = activeCostumeKey();
+        const img = COSTUME_IMGS[cKey];
         const baseUnit = Math.min(w, h);
-        const headW = Math.max(baseUnit * 0.28, Math.min(baseUnit * 0.56, (anchor.w || 0.36) * baseUnit * 1.18));
-        const headTopY = cy - headW * 0.62;
-        const earY = cy + headW * 0.08;
-        const neckY = cy + headW * 0.78;
-        const t = performance.now() * 0.003;
 
         ctx.save();
-        // 1) 四角雅致非遗相框暗金角线
+        if (img && img.complete && img.naturalWidth > 0) {
+          // 以人脸定位或手动拖拽锚点为基准，将 3:4 真实高清民族盛装（头冠+完整双肩衣服）严丝合缝套在人像上
+          const anchor = state.manualAnchor || (state.faceTrack.seen ? state.faceTrack : { x: 0.5, y: 0.44, w: 0.36 });
+          const cx = anchor.x * w;
+          const cy = anchor.y * h;
+          // 盛装目标高度自适应画布与用户手动缩放
+          const drawH = h * 0.96 * state.arScale;
+          const drawW = drawH * (img.naturalWidth / img.naturalHeight);
+          // 盛装镂空脸部中心约位于整张 3:4 图的 y = 0.415 处，让它对准人像中心 cy
+          const dx = cx - drawW * 0.5;
+          const dy = cy - drawH * 0.415;
+          ctx.drawImage(img, dx, dy, drawW, drawH);
+        }
+
+        // 雅致非遗相框暗金角线
         ctx.strokeStyle = "rgba(247, 226, 173, 0.72)";
-        ctx.lineWidth = 3;
-        const m = 16, c = 26;
+        ctx.lineWidth = 2.5;
+        const m = 14, c = 24;
         [[m, m + c, m, m, m + c, m], [w - m - c, m, w - m, m, w - m, m + c], [w - m, h - m - c, w - m, h - m, w - m - c, h - m]].forEach((pts) => {
           ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); ctx.lineTo(pts[2], pts[3]); ctx.lineTo(pts[4], pts[5]); ctx.stroke();
         });
 
         // 右下角民族非遗印章铭牌
-        const badgeText = `${eth.name} · ${eth.region}`;
-        ctx.font = `bold ${Math.max(13, Math.round(baseUnit * 0.036))}px "PingFang SC","Microsoft YaHei",sans-serif`;
-        const tw = ctx.measureText(badgeText).width + 26;
-        ctx.fillStyle = "rgba(18, 28, 38, 0.72)";
+        const styleLabel = state.ethnic === "bai" ? (state.baiStyle === "female" ? "金花女装" : "阿鹏男装") : "传统盛装";
+        const badgeText = `${eth.name}${styleLabel} · ${eth.region.split("/")[0].trim()}`;
+        ctx.font = `bold ${Math.max(12, Math.round(baseUnit * 0.033))}px "PingFang SC","Microsoft YaHei",sans-serif`;
+        const tw = ctx.measureText(badgeText).width + 24;
+        ctx.fillStyle = "rgba(18, 28, 38, 0.78)";
         ctx.beginPath();
-        ctx.roundRect(w - tw - 16, h - 46, tw, 32, 999);
+        ctx.roundRect(w - tw - 14, h - 42, tw, 30, 999);
         ctx.fill();
         ctx.strokeStyle = eth.goldColor;
         ctx.lineWidth = 1.5;
         ctx.stroke();
         ctx.fillStyle = "#fff8e8";
-        ctx.fillText(badgeText, w - tw - 3, h - 25);
-
-        // 2) 绘制四大民族全套头饰 + 耳饰 + 胸前云肩纹饰
-        if (state.ethnic === "bai") {
-          // 白族「风花雪月」包头巾
-          ctx.save();
-          ctx.translate(cx, headTopY);
-          // 苍山雪洁白帽顶
-          ctx.fillStyle = "rgba(248, 246, 240, 0.95)";
-          ctx.beginPath();
-          ctx.moveTo(-headW * 0.54, headW * 0.14);
-          ctx.quadraticCurveTo(0, -headW * 0.52, headW * 0.54, headW * 0.14);
-          ctx.quadraticCurveTo(0, -headW * 0.06, -headW * 0.54, headW * 0.14);
-          ctx.fill();
-          // 洱海月靛蓝刺绣弯月箍
-          ctx.fillStyle = "rgba(27, 73, 115, 0.94)";
-          ctx.beginPath();
-          ctx.moveTo(-headW * 0.56, headW * 0.16);
-          ctx.quadraticCurveTo(0, -headW * 0.24, headW * 0.56, headW * 0.16);
-          ctx.quadraticCurveTo(0, -headW * 0.02, -headW * 0.56, headW * 0.16);
-          ctx.fill();
-          // 上关花彩绣花朵
-          [-0.24, 0, 0.24].forEach((ox, i) => {
-            ctx.fillStyle = i === 1 ? "#e65b65" : "#f2c14e";
-            ctx.beginPath();
-            ctx.arc(headW * ox, -headW * (i === 1 ? 0.12 : 0.05), headW * (i === 1 ? 0.075 : 0.052), 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = "#fff8dc";
-            ctx.beginPath();
-            ctx.arc(headW * ox, -headW * (i === 1 ? 0.12 : 0.05), headW * 0.024, 0, Math.PI * 2);
-            ctx.fill();
-          });
-          // 下关风右侧飘逸长白穗（随微风轻轻摆动）
-          const sway = Math.sin(t * 1.4) * 8;
-          ctx.strokeStyle = "rgba(255, 253, 246, 0.96)";
-          ctx.lineWidth = Math.max(4, headW * 0.042);
-          ctx.lineCap = "round";
-          for (let k = -1; k <= 1; k++) {
-            ctx.beginPath();
-            ctx.moveTo(headW * (0.48 + k * 0.03), headW * 0.12);
-            ctx.quadraticCurveTo(headW * (0.64 + k * 0.03) + sway * 0.5, headW * 0.52, headW * (0.56 + k * 0.04) + sway, headW * 0.96);
-            ctx.stroke();
-          }
-          ctx.restore();
-
-          // 精致白族银耳坠
-          [-1, 1].forEach((side) => {
-            const ex = cx + side * headW * 0.48;
-            ctx.strokeStyle = "#eef4f8";
-            ctx.lineWidth = 2.5;
-            ctx.beginPath(); ctx.arc(ex, earY, headW * 0.055, 0, Math.PI * 2); ctx.stroke();
-            ctx.fillStyle = "#d9a538";
-            ctx.beginPath(); ctx.arc(ex, earY + headW * 0.085, headW * 0.032, 0, Math.PI * 2); ctx.fill();
-          });
-
-          // 胸前扎染靛青云肩领饰
-          if (neckY < h - 20) {
-            ctx.strokeStyle = "rgba(27, 73, 115, 0.85)";
-            ctx.lineWidth = headW * 0.09;
-            ctx.beginPath();
-            ctx.arc(cx, neckY - headW * 0.12, headW * 0.58, 0.25 * Math.PI, 0.75 * Math.PI);
-            ctx.stroke();
-            ctx.strokeStyle = "rgba(247, 244, 236, 0.9)";
-            ctx.lineWidth = 2.5;
-            ctx.setLineDash([6, 5]);
-            ctx.beginPath();
-            ctx.arc(cx, neckY - headW * 0.12, headW * 0.58, 0.28 * Math.PI, 0.72 * Math.PI);
-            ctx.stroke();
-            ctx.setLineDash([]);
-          }
-        } else if (state.ethnic === "yi") {
-          // 彝族华美「鸡冠银饰帽」
-          ctx.save();
-          ctx.translate(cx, headTopY);
-          ctx.fillStyle = "rgba(159, 39, 38, 0.95)";
-          ctx.beginPath();
-          ctx.moveTo(-headW * 0.58, headW * 0.18);
-          ctx.lineTo(-headW * 0.36, -headW * 0.34);
-          ctx.lineTo(0, -headW * 0.52);
-          ctx.lineTo(headW * 0.36, -headW * 0.34);
-          ctx.lineTo(headW * 0.58, headW * 0.18);
-          ctx.closePath();
-          ctx.fill();
-          ctx.strokeStyle = "#f5cf72";
-          ctx.lineWidth = 3.5;
-          ctx.stroke();
-          // 层叠银泡与火纹珠链
-          [-0.36, -0.18, 0, 0.18, 0.36].forEach((ox, idx) => {
-            const py = idx === 2 ? -headW * 0.28 : (idx === 1 || idx === 3 ? -headW * 0.16 : -headW * 0.03);
-            ctx.fillStyle = idx === 2 ? "#ffffff" : "#f7d983";
-            ctx.beginPath(); ctx.arc(headW * ox, py, headW * (idx === 2 ? 0.068 : 0.045), 0, Math.PI * 2); ctx.fill();
-          });
-          // 两侧红穗流苏
-          const sw = Math.sin(t * 1.5) * 6;
-          [-1, 1].forEach((s) => {
-            ctx.strokeStyle = "#d93b3b";
-            ctx.lineWidth = 4;
-            ctx.beginPath();
-            ctx.moveTo(s * headW * 0.52, headW * 0.16);
-            ctx.quadraticCurveTo(s * headW * 0.58 + sw, headW * 0.44, s * headW * 0.54 + sw, headW * 0.66);
-            ctx.stroke();
-          });
-          ctx.restore();
-
-          // 彝族银耳坠
-          [-1, 1].forEach((s) => {
-            const ex = cx + s * headW * 0.49;
-            ctx.fillStyle = "#f5f7fa";
-            ctx.beginPath(); ctx.arc(ex, earY, headW * 0.045, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = "#d93b3b";
-            ctx.beginPath(); ctx.arc(ex, earY + headW * 0.09, headW * 0.04, 0, Math.PI * 2); ctx.fill();
-          });
-
-          // 胸前火红马缨花云肩
-          if (neckY < h - 20) {
-            ctx.strokeStyle = "rgba(159, 39, 38, 0.88)";
-            ctx.lineWidth = headW * 0.1;
-            ctx.beginPath();
-            ctx.arc(cx, neckY - headW * 0.1, headW * 0.6, 0.24 * Math.PI, 0.76 * Math.PI);
-            ctx.stroke();
-            ctx.strokeStyle = "#f5cf72";
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.arc(cx, neckY - headW * 0.1, headW * 0.65, 0.27 * Math.PI, 0.73 * Math.PI);
-            ctx.stroke();
-          }
-        } else if (state.ethnic === "dai") {
-          // 傣族鎏金「孔雀羽冠」
-          ctx.save();
-          ctx.translate(cx, headTopY);
-          // 翠绿底座
-          ctx.fillStyle = "rgba(22, 106, 88, 0.92)";
-          ctx.beginPath();
-          ctx.moveTo(-headW * 0.48, headW * 0.14);
-          ctx.quadraticCurveTo(0, -headW * 0.34, headW * 0.48, headW * 0.14);
-          ctx.closePath();
-          ctx.fill();
-          // 两侧舒展孔雀金羽
-          [-1, 1].forEach((s) => {
-            ctx.strokeStyle = "#e5b540";
-            ctx.lineWidth = 4;
-            ctx.beginPath();
-            ctx.moveTo(s * headW * 0.16, -headW * 0.12);
-            ctx.quadraticCurveTo(s * headW * 0.46, -headW * 0.56, s * headW * 0.54, -headW * 0.2);
-            ctx.stroke();
-            ctx.fillStyle = "#1fa17e";
-            ctx.beginPath(); ctx.arc(s * headW * 0.45, -headW * 0.33, headW * 0.055, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = "#f7d978";
-            ctx.beginPath(); ctx.arc(s * headW * 0.45, -headW * 0.33, headW * 0.025, 0, Math.PI * 2); ctx.fill();
-          });
-          // 中央高耸金顶塔尖
-          ctx.fillStyle = "#e6b43c";
-          ctx.beginPath();
-          ctx.moveTo(0, -headW * 0.68);
-          ctx.lineTo(headW * 0.17, -headW * 0.12);
-          ctx.lineTo(0, headW * 0.06);
-          ctx.lineTo(-headW * 0.17, -headW * 0.12);
-          ctx.closePath();
-          ctx.fill();
-          ctx.fillStyle = "#1fa17e";
-          ctx.beginPath(); ctx.arc(0, -headW * 0.24, headW * 0.06, 0, Math.PI * 2); ctx.fill();
-          ctx.restore();
-
-          // 金色垂珠耳饰
-          [-1, 1].forEach((s) => {
-            const ex = cx + s * headW * 0.48;
-            ctx.fillStyle = "#e6b43c";
-            ctx.beginPath(); ctx.arc(ex, earY, headW * 0.04, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.arc(ex, earY + headW * 0.08, headW * 0.032, 0, Math.PI * 2); ctx.fill();
-          });
-
-          // 傣锦金绿项圈
-          if (neckY < h - 20) {
-            ctx.strokeStyle = "rgba(230, 180, 60, 0.9)";
-            ctx.lineWidth = headW * 0.07;
-            ctx.beginPath();
-            ctx.arc(cx, neckY - headW * 0.12, headW * 0.56, 0.26 * Math.PI, 0.74 * Math.PI);
-            ctx.stroke();
-          }
-        } else {
-          // 纳西族「披星戴月七星冠」
-          ctx.save();
-          ctx.translate(cx, headTopY);
-          ctx.fillStyle = "rgba(41, 64, 84, 0.95)";
-          ctx.beginPath();
-          ctx.moveTo(-headW * 0.54, headW * 0.16);
-          ctx.quadraticCurveTo(0, -headW * 0.42, headW * 0.54, headW * 0.16);
-          ctx.closePath();
-          ctx.fill();
-          ctx.strokeStyle = "#d9e3ec";
-          ctx.lineWidth = 2.5;
-          ctx.stroke();
-          // 北斗七星银盘 + 中央朱砂太阳纹
-          [-0.36, -0.24, -0.12, 0, 0.12, 0.24, 0.36].forEach((ox, idx) => {
-            const py = -headW * (0.18 - Math.abs(ox) * 0.48);
-            ctx.fillStyle = idx === 3 ? "#c64b39" : "#f4f8fb";
-            ctx.beginPath(); ctx.arc(headW * ox, py, headW * (idx === 3 ? 0.068 : 0.042), 0, Math.PI * 2); ctx.fill();
-          });
-          ctx.restore();
-
-          // 纳西大银环耳饰
-          [-1, 1].forEach((s) => {
-            const ex = cx + s * headW * 0.5;
-            ctx.strokeStyle = "#f2f6fa";
-            ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.arc(ex, earY + headW * 0.04, headW * 0.075, 0, Math.PI * 2); ctx.stroke();
-          });
-
-          // 经典「披星戴月」日月双星肩饰
-          if (neckY < h - 20) {
-            ctx.strokeStyle = "rgba(41, 64, 84, 0.88)";
-            ctx.lineWidth = headW * 0.1;
-            ctx.beginPath();
-            ctx.arc(cx, neckY - headW * 0.08, headW * 0.62, 0.22 * Math.PI, 0.78 * Math.PI);
-            ctx.stroke();
-            // 左右日月圆盘
-            [-0.45, 0.45].forEach((sx, i) => {
-              ctx.fillStyle = i === 0 ? "#e6b43c" : "#f4f8fb";
-              ctx.beginPath(); ctx.arc(cx + headW * sx, neckY + headW * 0.35, headW * 0.075, 0, Math.PI * 2); ctx.fill();
-            });
-          }
-        }
+        ctx.fillText(badgeText, w - tw - 2, h - 22);
         ctx.restore();
       }
 
@@ -3343,7 +3170,31 @@
       $("btn-toggle-cam").onclick = toggleCamera;
       $("btn-flip-cam").onclick = () => {
         state.arEnabled = !state.arEnabled;
-        els.btnFlipCam.textContent = `👑 配饰：${state.arEnabled ? "开" : "关"}`;
+        els.btnFlipCam.textContent = `👑 盛装：${state.arEnabled ? "开" : "关"}`;
+        if (state.tryonPhotoImg && !state.camActive) renderTryonPhotoFrame();
+      };
+      $("btn-gender-toggle").onclick = () => {
+        state.ethnic = "bai";
+        state.baiStyle = state.baiStyle === "male" ? "female" : "male";
+        $("btn-gender-toggle").textContent = state.baiStyle === "male" ? "👔 白族款：男装(阿鹏)" : "👗 白族款：女装(金花)";
+        syncEthnicUI();
+        showToast(state.baiStyle === "male" ? "已换上大理白族阿鹏哥男装盛装" : "已换上大理白族金花女装盛装");
+      };
+      $("btn-ar-smaller").onclick = () => {
+        state.arScale = Math.max(0.65, Number((state.arScale - 0.08).toFixed(2)));
+        showToast(`盛装缩放：${Math.round(state.arScale * 100)}%`);
+        if (state.tryonPhotoImg && !state.camActive) renderTryonPhotoFrame();
+      };
+      $("btn-ar-larger").onclick = () => {
+        state.arScale = Math.min(1.55, Number((state.arScale + 0.08).toFixed(2)));
+        showToast(`盛装缩放：${Math.round(state.arScale * 100)}%`);
+        if (state.tryonPhotoImg && !state.camActive) renderTryonPhotoFrame();
+      };
+      $("btn-ar-reset").onclick = () => {
+        state.arScale = 1.0;
+        state.manualAnchor = null;
+        els.hudTip.textContent = "👆 轻触拖动画面可精准对齐衣领与头冠";
+        showToast("已复位自动追踪与默认 100% 尺寸");
         if (state.tryonPhotoImg && !state.camActive) renderTryonPhotoFrame();
       };
       $("btn-photo-tryon").onclick = () => $("tryon-photo-input").click();
