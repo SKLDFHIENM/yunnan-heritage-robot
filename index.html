@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>云岭非遗 · 滇韵智灵 v3.4 写实民族盛装 AR 换装与多语种非遗机器人</title>
+  <title>云岭非遗 · 滇韵智灵 v3.5 真人神经语音与写实民族盛装交互机器人</title>
   <style>
     :root {
       --bg-page: #f5f1e8;
@@ -1376,7 +1376,15 @@
           <input id="cfg-api-key" type="password" placeholder="粘贴 API Key...">
         </div>
         <div class="field">
-          <label for="cfg-rate">播报语速：<span id="rate-val">1.05</span></label>
+          <label for="cfg-voice">真人神经声音性格</label>
+          <select id="cfg-voice">
+            <option value="zh-xiaoyi">晓伊 · 灵动活泼文旅少女（推荐，活人感强）</option>
+            <option value="zh-xiaoxiao">晓晓 · 温暖甜美知性向导</option>
+            <option value="zh-yunxi">云希 · 阳光清朗少年声</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cfg-rate">离线回退语速：<span id="rate-val">1.05</span></label>
           <input id="cfg-rate" type="range" min="0.75" max="1.4" step="0.05" value="1.05">
         </div>
         <div class="field">
@@ -1614,6 +1622,7 @@
         vision: "on",
         autoGreet: "on",
         facing: "user",
+        voice: "zh-xiaoyi",
         baseUrl: "https://open.bigmodel.cn/api/paas/v4",
         model: "glm-4v-flash",
         apiKey: "",
@@ -1627,6 +1636,7 @@
         quizScore: 0,
         config: { ...DEFAULT_CFG },
         hasBackend: false,
+        hasNeuralTts: false,
         camActive: false,
         tryonPhotoImg: null,
         arEnabled: true,
@@ -1743,15 +1753,17 @@
         setTimeout(() => { if (els.eyesHappy.style.display === "none") { els.eyesBlink.style.display = "none"; els.eyesNormal.style.display = "block"; } }, 130);
       }, 4200);
 
-      /* ================= 5. 流式分段语音播报（防回声硬互斥） ================= */
+      /* ================= 5. 真人级神经语音引擎（Edge Neural TTS 优先 + 浏览器本地兜底 + 防回声互斥） ================= */
       let ttsQueue = [];
       let activeAudio = null;
+      let activeAudioUrl = null;
+      let ttsAbortCtrl = null;
       let resumeListenTimer = null;
 
       function pickZhVoice() {
         if (!("speechSynthesis" in window)) return null;
         const list = window.speechSynthesis.getVoices() || [];
-        return list.find((v) => v.lang.includes("zh-CN") && /Xiaoxiao|Xiaoyi|Tingting|Microsoft|Google/i.test(v.name)) ||
+        return list.find((v) => v.lang.includes("zh-CN") && /Xiaoyi|Xiaoxiao|Tingting|Microsoft|Google/i.test(v.name)) ||
                list.find((v) => v.lang.toLowerCase().includes("zh")) || null;
       }
 
@@ -1776,17 +1788,80 @@
         state.speaking = false;
         setMouthTalking(false);
         clearTimeout(resumeListenTimer);
+        if (ttsAbortCtrl) { try { ttsAbortCtrl.abort(); } catch (e) {} ttsAbortCtrl = null; }
         if (activeAudio) { activeAudio.pause(); activeAudio = null; }
+        if (activeAudioUrl) { URL.revokeObjectURL(activeAudioUrl); activeAudioUrl = null; }
         if ("speechSynthesis" in window) window.speechSynthesis.cancel();
         setMood("idle", "😊 微笑待命");
         if (!keepLive) { state.liveChat = false; stopListening(); }
         updateLiveUI();
       }
 
-      function enqueueSpeech(text) {
+      async function playOneUtterance(text, langCode = "zh-CN", mood = "chat", onDone) {
+        const clean = String(text || "").replace(/[*#`_<>【】\[\]]+/g, "").trim();
+        if (!clean) { if (onDone) onDone(); return; }
+
+        // 优先走后端 Edge Neural TTS 真人自然神经语音（手机/电脑全端一致灵动音色）
+        if (state.hasBackend && state.hasNeuralTts) {
+          try {
+            if (ttsAbortCtrl) { try { ttsAbortCtrl.abort(); } catch (e) {} }
+            ttsAbortCtrl = new AbortController();
+            const resp = await fetch("api/tts", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              signal: ttsAbortCtrl.signal,
+              body: JSON.stringify({
+                text: clean,
+                lang: langCode,
+                voice: state.config.voice || "zh-xiaoyi",
+                mood
+              })
+            });
+            if (resp.ok) {
+              const blob = await resp.blob();
+              if (blob.size > 400) {
+                if (activeAudioUrl) URL.revokeObjectURL(activeAudioUrl);
+                activeAudioUrl = URL.createObjectURL(blob);
+                activeAudio = new Audio(activeAudioUrl);
+                activeAudio.onended = () => {
+                  activeAudio = null;
+                  if (onDone) onDone();
+                };
+                activeAudio.onerror = () => {
+                  activeAudio = null;
+                  fallbackBrowserSpeak(clean, langCode, onDone);
+                };
+                await activeAudio.play();
+                return;
+              }
+            }
+          } catch (e) {
+            if (e && e.name === "AbortError") return;
+          }
+        }
+        fallbackBrowserSpeak(clean, langCode, onDone);
+      }
+
+      function fallbackBrowserSpeak(clean, langCode, onDone) {
+        if (!("speechSynthesis" in window)) { setTimeout(() => onDone && onDone(), 500); return; }
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(clean);
+        u.lang = langCode || "zh-CN";
+        u.rate = Number(state.config.rate) || 1.05;
+        u.pitch = Number(state.config.pitch) || 1.05;
+        if (u.lang.startsWith("zh")) {
+          const v = pickZhVoice();
+          if (v) u.voice = v;
+        }
+        u.onend = () => onDone && onDone();
+        u.onerror = () => onDone && onDone();
+        window.speechSynthesis.speak(u);
+      }
+
+      function enqueueSpeech(text, mood = "chat", langCode = "zh-CN") {
         const clean = String(text || "").replace(/[*#`>_]/g, "").trim();
         if (!clean) return;
-        ttsQueue.push(clean);
+        ttsQueue.push({ text: clean, mood, langCode });
         if (!state.speaking) drainSpeechQueue();
       }
 
@@ -1794,7 +1869,7 @@
         if (ttsQueue.length === 0) {
           state.speaking = false;
           setMouthTalking(false);
-          setMood("idle", state.liveChat ? "👂 请继续说话..." : "😊 微笑待命");
+          setMood("idle", state.liveChat ? "👂 还在听着呢，请继续聊~" : "😊 微笑待命");
           updateLiveUI();
           if (state.liveChat && !state.thinking) {
             clearTimeout(resumeListenTimer);
@@ -1804,20 +1879,13 @@
         }
         stopListening();
         state.speaking = true;
-        setMood("speaking", "🗣️ 正在讲述非遗");
+        setMood("speaking", "🗣️ 灵动讲述中");
         setMouthTalking(true);
         updateLiveUI();
         const seg = ttsQueue.shift();
-        if (!("speechSynthesis" in window)) { setTimeout(drainSpeechQueue, 600); return; }
-        const u = new SpeechSynthesisUtterance(seg);
-        u.lang = "zh-CN";
-        u.rate = Number(state.config.rate) || 1.05;
-        u.pitch = Number(state.config.pitch) || 1.05;
-        const v = pickZhVoice();
-        if (v) u.voice = v;
-        u.onend = () => drainSpeechQueue();
-        u.onerror = () => drainSpeechQueue();
-        window.speechSynthesis.speak(u);
+        playOneUtterance(seg.text, seg.langCode, seg.mood, () => {
+          if (state.speaking) drainSpeechQueue();
+        });
       }
 
       function playNativePhrase(phraseObj, afterText = "") {
@@ -1830,11 +1898,11 @@
           setMouthTalking(true);
           updateLiveUI();
           activeAudio = new Audio(recUrl);
-          activeAudio.onended = () => { activeAudio = null; state.speaking = false; if (afterText) enqueueSpeech(afterText); else drainSpeechQueue(); };
-          activeAudio.onerror = () => { activeAudio = null; state.speaking = false; enqueueSpeech(afterText ? phraseObj.speakText + "。" + afterText : phraseObj.speakText); };
-          activeAudio.play().catch(() => { state.speaking = false; enqueueSpeech(afterText ? phraseObj.speakText + "。" + afterText : phraseObj.speakText); });
+          activeAudio.onended = () => { activeAudio = null; state.speaking = false; if (afterText) enqueueSpeech(afterText, "story"); else drainSpeechQueue(); };
+          activeAudio.onerror = () => { activeAudio = null; state.speaking = false; enqueueSpeech(afterText ? phraseObj.speakText + " " + afterText : phraseObj.speakText, "happy"); };
+          activeAudio.play().catch(() => { state.speaking = false; enqueueSpeech(afterText ? phraseObj.speakText + " " + afterText : phraseObj.speakText, "happy"); });
         } else {
-          enqueueSpeech(afterText ? phraseObj.speakText + "。" + afterText : phraseObj.speakText);
+          enqueueSpeech(afterText ? phraseObj.speakText + " " + afterText : phraseObj.speakText, afterText ? "story" : "happy");
         }
       }
 
@@ -2159,8 +2227,8 @@
             state.lastGreetTs = now;
             state.faceHoldMs = 0;
             const eth = ETHNIC_DB[state.ethnic];
-            setMood("happy", `😊 欢迎体验${eth.name}非遗`);
-            playNativePhrase(eth.phrases[0], `欢迎来到云岭非遗展台，戴上${eth.name}配饰真好看！可以直接跟我聊天，也可以点上方探索非遗文化馆。`);
+            setMood("happy", `😊 嘿！欢迎来到${eth.name}小院`);
+            playNativePhrase(eth.phrases[0], `哎呀，你站这儿穿上咱们${eth.name}盛装也太精神啦！想听云南和东盟的非遗故事，随时点我聊，或者拍张专属明信片带走呀！`);
             recordLog("无人迎宾", `入镜自动${eth.name}语迎宾`, 8, "端侧肤色跟踪");
           }
         } else {
@@ -2519,14 +2587,16 @@
         const eth = ETHNIC_DB[state.ethnic];
         const refs = searchIhchinaItems(userQuery, 2);
         const ragBlock = refs.length
-          ? "\n以下为你从中国非物质文化遗产网（ihchina.cn）本地内置资料库检索到的权威参考，请优先准确引用：\n" +
-            refs.map((r, i) => `[资料${i + 1}] 《${r.title}》（${r.section}，${r.date}）：${(r.detail_text || r.summary || "").slice(0, 220)}`).join("\n")
+          ? "\n以下为你从中国非遗网本地资料库查到的参考事实（请用鲜活口语转述，切勿念编号或照搬公文）：\n" +
+            refs.map((r, i) => `[参考${i + 1}] ${r.title}：${(r.detail_text || r.summary || "").slice(0, 200)}`).join("\n")
           : "";
         return [
-          `你是“云岭非遗·滇韵智灵”，参加第41届云南省青少年机器人创意比赛（主题：数智赋能兴云岭，绿电驱动联东盟）的数字文旅与民族文化交互机器人，当前化身${eth.name}（${eth.region}）文化向导。`,
-          `1. 若附带摄像头画面，请自然观察对面观众的衣着色彩、表情笑容或手势并真诚夸奖回应；`,
-          `2. 尽量用一句${eth.name}问候语（${eth.phrases[0].native}）亲切开场，再紧扣云南非遗文化与云南—东盟民族团结交流生动回答；`,
-          "3. 口语化、温暖大气，控制在 90~160 字便于语音播报，严禁输出任何 Markdown 符号（# * -）。",
+          `你不是冰冷的机器客服，你是“滇韵智灵”——一位14岁、爱笑、机灵又热情的云南${eth.name}（${eth.region}）非遗小向导，正在和眼前的朋友面对面聊天！`,
+          "【去 AI 味铁律】",
+          "1. 绝对禁止官话、公文腔和教科书句式（禁说“据记载、综上所述、体现了……的典范、欢迎体验本系统、首先其次”）；",
+          `2. 用自然鲜活的口语短句聊天，带点轻快语气词（比如“哎呀”“你瞧”“跟你说个好玩儿的”“猜猜看”），先用一句亲切的${eth.name}问候语（${eth.phrases[0].native}）开场；`,
+          "3. 如果看到摄像头画面，像朋友一样真诚夸夸对方的笑容、穿戴的民族盛装或互动动作；聊到非遗时多讲生活画面感，并自然引出云南与东盟各民族一家亲的故事；",
+          "4. 控制在 80~140 字左右，节奏轻快有呼吸感，结尾顺口抛一个轻松小互动或小追问，严禁任何 Markdown 符号（# * -）。",
           ragBlock
         ].join("\n");
       }
@@ -2540,14 +2610,14 @@
         syncEthnicUI();
         const eth = ETHNIC_DB[state.ethnic];
         if (/看看|装扮|推荐|穿搭/.test(low)) {
-          return `${eth.phrases[0].native} ${hasImg ? "我通过魔镜看到你啦，戴上" + eth.name + "配饰气质超棒！" : ""}特别推荐你了解${eth.heritageTitle}：${eth.stories[0].body.slice(0, 115)}…… 点上方「非遗文化深度馆」还能检索中国非遗网 100 条权威云南资料哦！`;
+          return `${eth.phrases[0].native} ${hasImg ? "哎呀，你这身" + eth.name + "盛装穿得也太有精气神儿啦！" : ""}跟你说个超有意思的非遗宝贝——${eth.heritageTitle}！咱们云南和东南亚很多民族的巧手艺可都是相通的呢，要不要点一下上面剧场，听我用中英泰多语讲给你听？`;
         }
         const hits = searchIhchinaItems(q, 1);
         if (hits.length && (hits[0].detail_text || hits[0].summary)) {
           const it = hits[0];
-          return `依据中国非物质文化遗产网权威资料《${it.title}》（${it.date || "官方收录"}）：${(it.detail_text || it.summary).slice(0, 180)}……`;
+          return `跟你说呀，咱们非遗资料库里正好收了《${it.title}》的故事！${(it.detail_text || it.summary).slice(0, 145)}……是不是特别有意思？想听哪一段都可以随时打断问我哦！`;
         }
-        return eth.stories[0].body;
+        return `${eth.phrases[0].native} 来听我讲讲咱们${eth.name}的宝贝吧！` + eth.stories[0].body.slice(0, 140) + "……你想不想猜猜这手艺背后藏着什么小秘密呀？";
       }
 
       async function sendUserMessage(text, modality = "文字提问", forceVision = false) {
@@ -2761,7 +2831,8 @@
       function updateModeBadge() {
         const on = state.config.mode === "auto" && Boolean(state.config.apiKey.trim());
         els.modeDot.classList.toggle("offline", !on);
-        els.modeLabel.textContent = on ? `视觉大模型 (${state.config.model}) 在线` : "离线非遗双语内核（点右上角配置视觉AI）";
+        const ttsTag = state.hasNeuralTts ? "真人神经语音就绪" : "本地语音";
+        els.modeLabel.textContent = on ? `视觉大模型 (${state.config.model}) · ${ttsTag}` : `${ttsTag} · 离线非遗双语内核`;
       }
 
       let mediaRec = null, recChunks = [], recTargetId = null;
@@ -2940,31 +3011,19 @@
       }
 
       function speakTheaterSegment(seg, tp, onEnded) {
-        if (!("speechSynthesis" in window)) {
-          theater.timer = setTimeout(onEnded, (seg.durationSec || 10) * 1000);
-          return;
-        }
-        window.speechSynthesis.cancel();
         let text = seg.zh;
         let langCode = "zh-CN";
         if (theater.lang === "en") { text = seg.en; langCode = "en-US"; }
         else if (theater.lang === "asean") { text = seg.asean; langCode = tp.aseanTtsLang || "th-TH"; }
 
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = langCode;
-        u.rate = Number(state.config.rate) || 1.0;
-        u.onstart = () => { state.speaking = true; setMood("speaking", `🗣️ 多语种展播 (${langCode})`); setMouthTalking(true); };
-        u.onend = () => {
+        state.speaking = true;
+        setMood("speaking", `🗣️ 真人神经语音 (${langCode})`);
+        setMouthTalking(true);
+        playOneUtterance(text, langCode, "story", () => {
           state.speaking = false;
           setMouthTalking(false);
           if (theater.playing) onEnded();
-        };
-        u.onerror = () => {
-          state.speaking = false;
-          setMouthTalking(false);
-          if (theater.playing) theater.timer = setTimeout(onEnded, 5000);
-        };
-        window.speechSynthesis.speak(u);
+        });
       }
 
       function playCurrentSegment() {
@@ -3021,6 +3080,8 @@
         clearInterval(theater.progressTimer);
         const vid = $("theater-video");
         if (vid && !vid.paused) vid.pause();
+        if (ttsAbortCtrl) { try { ttsAbortCtrl.abort(); } catch (e) {} ttsAbortCtrl = null; }
+        if (activeAudio) { activeAudio.pause(); activeAudio = null; }
         if ("speechSynthesis" in window) window.speechSynthesis.cancel();
         state.speaking = false;
         setMouthTalking(false);
@@ -3111,6 +3172,7 @@
           if (r.ok) {
             const j = await r.json();
             state.hasBackend = true;
+            state.hasNeuralTts = Boolean(j.neural_tts);
             if (j.config) Object.assign(state.config, j.config);
             if (j.recordings) Object.assign(state.recordings, j.recordings);
           }
@@ -3119,7 +3181,7 @@
         updateModeBadge();
         await loadHeritageKB();
         loadIhchinaArchive();
-        appendBubble("bot", "诺塞！欢迎体验云岭非遗·滇韵智灵 v3.1。\n新增「🎬 多语种剧场」：内置云南与东盟 6 大民族团结非遗专题（中/民/英/东盟四语同步），播放中随时轻触屏幕即可打断提问，答完无缝续播！", "滇韵智灵 · 欢迎语");
+        appendBubble("bot", "诺塞！嘿，你好呀！我是云南非遗小向导「滇韵智灵」~\n你可以先点左边开摄像头，试穿咱们白族、纳西族、彝族、傣族的实景民族盛装；再点上面「🎬 多语种剧场」听我用真人感中、英、泰、越、缅多语讲故事，听到哪儿好奇了，直接戳一下屏幕打断问我就行！", "滇韵智灵 · 欢迎语");
       }
 
       /* 剧场交互事件 */
@@ -3233,6 +3295,7 @@
         $("cfg-vision").value = state.config.vision;
         $("cfg-greet").value = state.config.autoGreet || "on";
         $("cfg-facing").value = state.config.facing || "user";
+        $("cfg-voice").value = state.config.voice || "zh-xiaoyi";
         $("cfg-base-url").value = state.config.baseUrl;
         $("cfg-model").value = state.config.model;
         $("cfg-api-key").value = state.config.apiKey;
@@ -3266,6 +3329,7 @@
           vision: $("cfg-vision").value,
           autoGreet: $("cfg-greet").value,
           facing: $("cfg-facing").value,
+          voice: $("cfg-voice").value,
           baseUrl: $("cfg-base-url").value.trim(),
           model: $("cfg-model").value.trim() || "glm-4v-flash",
           apiKey: $("cfg-api-key").value.trim(),

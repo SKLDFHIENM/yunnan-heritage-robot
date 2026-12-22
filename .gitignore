@@ -10,6 +10,7 @@ postcards/*
 recordings/*
 !recordings/.gitkeep
 experiment_logs.csv
+tts_cache/
 
 # Python 与系统临时缓存
 __pycache__/

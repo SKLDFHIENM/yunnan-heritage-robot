@@ -11,9 +11,11 @@ v2.0 新增能力：
 4. 保留 /api/health、/api/config、/api/recording、/api/log、/api/chat 全部能力。
 """
 
+import asyncio
 import base64
 import csv
 import datetime
+import hashlib
 import json
 import os
 import re
@@ -22,18 +24,97 @@ import urllib.error
 import urllib.request
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
+try:
+    import edge_tts
+    HAS_EDGE_TTS = True
+except Exception:
+    edge_tts = None
+    HAS_EDGE_TTS = False
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(BASE_DIR, "config.json")
 RECORDINGS_DIR = os.path.join(BASE_DIR, "recordings")
 POSTCARDS_DIR = os.path.join(BASE_DIR, "postcards")
+TTS_CACHE_DIR = os.path.join(BASE_DIR, "tts_cache")
 LOG_CSV_PATH = os.path.join(BASE_DIR, "experiment_logs.csv")
 
 SAFE_ID_RE = re.compile(r"^[a-zA-Z0-9_-]{1,64}$")
+
+VOICE_MAP = {
+    "zh-xiaoyi": "zh-CN-XiaoyiNeural",
+    "zh-xiaoxiao": "zh-CN-XiaoxiaoNeural",
+    "zh-yunxi": "zh-CN-YunxiNeural",
+    "en": "en-US-AriaNeural",
+    "th": "th-TH-PremwadeeNeural",
+    "vi": "vi-VN-HoaiMyNeural",
+    "my": "my-MM-NilarNeural",
+}
 
 
 def ensure_dirs():
     os.makedirs(RECORDINGS_DIR, exist_ok=True)
     os.makedirs(POSTCARDS_DIR, exist_ok=True)
+    os.makedirs(TTS_CACHE_DIR, exist_ok=True)
+
+
+def synth_neural_tts_mp3(text, lang="zh-CN", voice_pref="zh-xiaoyi", mood="chat"):
+    """调用微软 Edge Neural TTS 生成真人级自然语调 MP3，并做磁盘 MD5 缓存。"""
+    if not HAS_EDGE_TTS:
+        return None, "edge_tts 未安装"
+    clean = re.sub(r"[\r\n]+", "，", str(text or "")).strip()
+    clean = re.sub(r"[*#`_<>【】\[\]]+", "", clean)[:600]
+    if not clean:
+        return None, "文本为空"
+
+    lang_l = str(lang or "zh-CN").lower()
+    if lang_l.startswith("th"):
+        voice = VOICE_MAP["th"]
+    elif lang_l.startswith("vi"):
+        voice = VOICE_MAP["vi"]
+    elif lang_l.startswith("my"):
+        voice = VOICE_MAP["my"]
+    elif lang_l.startswith("en"):
+        voice = VOICE_MAP["en"]
+    else:
+        voice = VOICE_MAP.get(voice_pref, VOICE_MAP["zh-xiaoyi"])
+
+    rate, pitch = "+3%", "+2Hz"
+    if mood == "happy":
+        rate, pitch = "+7%", "+4Hz"
+    elif mood == "story":
+        rate, pitch = "+0%", "+0Hz"
+
+    # 非中文母语语音保持官方原生默认韵律，最自然且 100% 兼容
+    if not lang_l.startswith("zh"):
+        rate, pitch = "+0%", "+0Hz"
+
+    key = hashlib.md5(f"{voice}|{rate}|{pitch}|{clean}".encode("utf-8")).hexdigest()
+    ensure_dirs()
+    out_path = os.path.join(TTS_CACHE_DIR, f"{key}.mp3")
+    if os.path.isfile(out_path) and os.path.getsize(out_path) > 512:
+        with open(out_path, "rb") as f:
+            return f.read(), None
+
+    tmp_path = out_path + f".{os.getpid()}.tmp"
+    async def _run(r_arg, p_arg):
+        comm = edge_tts.Communicate(clean, voice=voice, rate=r_arg, pitch=p_arg)
+        await comm.save(tmp_path)
+
+    for r_arg, p_arg in ((rate, pitch), ("+0%", "+0Hz")):
+        try:
+            asyncio.run(_run(r_arg, p_arg))
+            if os.path.isfile(tmp_path) and os.path.getsize(tmp_path) > 512:
+                os.replace(tmp_path, out_path)
+                with open(out_path, "rb") as f:
+                    return f.read(), None
+        except Exception as exc:
+            last_err = str(exc)
+            if os.path.exists(tmp_path):
+                try:
+                    os.remove(tmp_path)
+                except OSError:
+                    pass
+    return None, last_err if "last_err" in locals() else "合成失败"
 
 
 def load_config():
@@ -149,7 +230,8 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
         if self.path == "/api/health":
             self._send_json(200, {
                 "ok": True,
-                "version": "2.0",
+                "version": "3.5",
+                "neural_tts": HAS_EDGE_TTS,
                 "service": "yunnan-heritage-robot",
                 "config": load_config(),
                 "recordings": list_recordings(),
@@ -335,6 +417,28 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
                 self._send_json(200, {"ok": True, "url": f"postcards/{fname}", "filename": fname})
             except Exception as exc:
                 self._send_json(500, {"ok": False, "error": str(exc)})
+            return
+
+        if self.path == "/api/tts":
+            data, err = self._read_json_body(max_bytes=64 * 1024)
+            if err or not isinstance(data, dict):
+                self._send_json(400, {"ok": False, "error": err or "参数错误"})
+                return
+            audio_bytes, tts_err = synth_neural_tts_mp3(
+                text=data.get("text", ""),
+                lang=data.get("lang", "zh-CN"),
+                voice_pref=data.get("voice", "zh-xiaoyi"),
+                mood=data.get("mood", "chat"),
+            )
+            if not audio_bytes:
+                self._send_json(503, {"ok": False, "error": tts_err or "TTS不可用"})
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "audio/mpeg")
+            self.send_header("Content-Length", str(len(audio_bytes)))
+            self.send_header("Cache-Control", "public, max-age=86400")
+            self.end_headers()
+            self.wfile.write(audio_bytes)
             return
 
         if self.path == "/api/chat_stream":
