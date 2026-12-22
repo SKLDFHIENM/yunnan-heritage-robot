@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>云岭非遗 · 滇韵智灵 v3.1 云南—东盟多语种非遗交互机器人</title>
+  <title>云岭非遗 · 滇韵智灵 v3.2 云南—东盟多语种非遗交互机器人</title>
   <style>
     :root {
       --bg-page: #f5f1e8;
@@ -343,11 +343,11 @@
       line-height: 1.5;
     }
 
-    /* 魔镜底部大气三键 */
+    /* 魔镜底部大气四键 */
     .mirror-bar {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
     }
 
     .big-btn {
@@ -1069,7 +1069,8 @@
       .culture-scroll { max-height: none; overflow: visible; }
       .craft-grid { grid-template-columns: 1fr; }
       .sub-tabs { grid-template-columns: repeat(2, 1fr); }
-      .big-btn { min-height: 50px; font-size: 13px; padding: 8px 6px; }
+      .big-btn { min-height: 48px; font-size: 12px; padding: 8px 4px; }
+      .mirror-bar { grid-template-columns: repeat(2, 1fr); gap: 8px; }
     }
   </style>
 </head>
@@ -1187,7 +1188,9 @@
         <div class="mirror-bar">
           <button class="big-btn" id="btn-toggle-cam">📷 开启魔镜</button>
           <button class="big-btn" id="btn-flip-cam">👑 配饰：开</button>
-          <button class="big-btn primary" id="btn-postcard">📸 拍非遗明信片</button>
+          <button class="big-btn" id="btn-photo-tryon">🖼️ 照片试戴</button>
+          <button class="big-btn primary" id="btn-postcard">📸 拍明信片</button>
+          <input type="file" id="tryon-photo-input" accept="image/*" style="display:none">
         </div>
       </section>
 
@@ -1447,7 +1450,7 @@
         bai: {
           key: "bai", name: "白族", region: "大理白族自治州",
           arTitle: "白族「风花雪月」包头巾 + 银坠 + 扎染云肩",
-          heritageLevel: "国家级非物质文化遗产 · 2006年首批入选",
+          heritageLevel: "国家级非遗 Ⅷ-26（第一批 2006） · 数据参考：中国非物质文化遗产网 ihchina.cn",
           heritageTitle: "大理白族扎染技艺与三道茶礼仪",
           primaryColor: "#1b4973", goldColor: "#c68a28",
           postcardTag: "大理白族 · 风花雪月蓝白扎染",
@@ -1483,7 +1486,7 @@
         yi: {
           key: "yi", name: "彝族", region: "楚雄 / 红河 / 石林",
           arTitle: "彝族「火把鸡冠银冠」+ 银耳坠 + 马缨花云肩",
-          heritageLevel: "国家级非物质文化遗产 · 千年赛装节活态传承",
+          heritageLevel: "国家级非遗 Ⅶ-78 / Ⅹ-156 · 数据参考：中国非物质文化遗产网 ihchina.cn",
           heritageTitle: "云南彝族刺绣与火把节文化",
           primaryColor: "#9f2726", goldColor: "#d29426",
           postcardTag: "云南彝族 · 火把映红马缨花绣",
@@ -1519,7 +1522,7 @@
         dai: {
           key: "dai", name: "傣族", region: "西双版纳 / 德宏",
           arTitle: "傣族「孔雀金羽冠」+ 垂珠金耳坠 + 傣锦金链",
-          heritageLevel: "国家级非物质文化遗产 · 联结东盟文化纽带",
+          heritageLevel: "国家级非遗 Ⅷ-142 / Ⅹ-8 · 数据参考：中国非物质文化遗产网 ihchina.cn",
           heritageTitle: "傣族贝叶经、孔雀舞与泼水节",
           primaryColor: "#166a58", goldColor: "#c99128",
           postcardTag: "西双版纳傣族 · 雨林孔雀贝叶经",
@@ -1555,7 +1558,7 @@
         naxi: {
           key: "naxi", name: "纳西族", region: "丽江市",
           arTitle: "纳西族「披星戴月七星冠」+ 大银环 + 日月星辰肩饰",
-          heritageLevel: "联合国教科文组织《世界记忆名录》 · 2003年入选",
+          heritageLevel: "国家级非遗 Ⅶ-13（第一批 2006） · 数据参考：中国非物质文化遗产网 ihchina.cn",
           heritageTitle: "纳西东巴象形文字、东巴纸与纳西古乐",
           primaryColor: "#294054", goldColor: "#b54736",
           postcardTag: "丽江纳西族 · 玉龙雪山东巴象形文",
@@ -1610,6 +1613,7 @@
         config: { ...DEFAULT_CFG },
         hasBackend: false,
         camActive: false,
+        tryonPhotoImg: null,
         arEnabled: true,
         manualAnchor: null, // 若用户手动点击/拖动画面，精准锁定配饰锚点
         faceHoldMs: 0,
@@ -2184,19 +2188,65 @@
         return snapCanvas.toDataURL("image/jpeg", 0.72);
       }
 
+      function renderTryonPhotoFrame() {
+        if (!state.tryonPhotoImg) return;
+        syncCanvasSize();
+        const cw = els.canvas.width, ch = els.canvas.height;
+        const img = state.tryonPhotoImg;
+        const scale = Math.max(cw / img.width, ch / img.height);
+        const dw = img.width * scale, dh = img.height * scale;
+        mirrorCtx.clearRect(0, 0, cw, ch);
+        mirrorCtx.drawImage(img, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+        drawFullEthnicAccessories(mirrorCtx, cw, ch);
+      }
+
       async function toggleCamera() {
         if (state.camActive) { stopCamera(); return; }
+        state.tryonPhotoImg = null;
+        if (!window.isSecureContext) {
+          showToast("当前非 HTTPS/localhost 安全地址，浏览器禁止调用摄像头；可点「🖼️ 照片试戴」体验");
+          return;
+        }
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showToast("无法调用摄像头：请用手机自带 Safari / Chrome 或电脑 Edge 打开 HTTPS 链接");
+          showToast("当前浏览器内核不支持摄像头（微信内置页常被拦截），请用手机自带 Safari/Chrome 打开或点「🖼️ 照片试戴」");
+          return;
+        }
+        const facing = state.config.facing || "user";
+        const attempts = [
+          { video: { facingMode: { ideal: facing } }, audio: false },
+          { video: { facingMode: facing }, audio: false },
+          { video: true, audio: false }
+        ];
+        let lastErr = null;
+        for (const constraints of attempts) {
+          try {
+            camStream = await navigator.mediaDevices.getUserMedia(constraints);
+            break;
+          } catch (e) {
+            lastErr = e;
+            if (e && (e.name === "NotAllowedError" || e.name === "PermissionDeniedError")) break;
+          }
+        }
+        if (!camStream) {
+          const code = lastErr ? lastErr.name : "UnknownError";
+          let hint = "请检查浏览器摄像头权限";
+          if (code === "NotAllowedError" || code === "PermissionDeniedError") {
+            hint = "权限被拒绝：请点浏览器地址栏左侧图标→允许摄像头，并刷新页面重试";
+          } else if (code === "NotFoundError" || code === "DevicesNotFoundError") {
+            hint = "未检测到摄像头设备，请点「🖼️ 照片试戴」选张自拍体验 AR 配饰";
+          } else if (code === "NotReadableError" || code === "TrackStartError") {
+            hint = "摄像头正被其他软件占用，关闭后重试";
+          }
+          showToast(`摄像头启动失败 (${code})：${hint}`);
+          els.hudVision.textContent = `⚠️ ${code} · 可用「🖼️ 照片试戴」或允许摄像头权限后重试`;
           return;
         }
         try {
-          camStream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: state.config.facing || "user", width: { ideal: 720 }, height: { ideal: 960 } },
-            audio: false
-          });
           els.video.srcObject = camStream;
-          els.video.classList.toggle("rear", state.config.facing === "environment");
+          els.video.setAttribute("playsinline", "true");
+          els.video.setAttribute("webkit-playsinline", "true");
+          els.video.muted = true;
+          els.video.classList.toggle("rear", facing === "environment");
           await els.video.play();
           state.camActive = true;
           els.video.classList.add("active");
@@ -2207,9 +2257,10 @@
           waveTrail = [];
           syncCanvasSize();
           visionLoop();
-          showToast("前置摄像头魔镜已开启！点击画面可微调配饰位置");
+          showToast("前置摄像头已开启！轻触画面可随时微调配饰位置");
         } catch (err) {
-          showToast("摄像头授权失败：若在微信内打开，请点右上角选“在浏览器打开”");
+          stopCamera();
+          showToast(`视频播放失败 (${err.name || "Error"})，请刷新重试或点「🖼️ 照片试戴」`);
         }
       }
 
@@ -2310,18 +2361,19 @@
         prevPixels = new Uint8ClampedArray(curr);
       }
 
-      // 允许手指/鼠标在摄像头画面轻点或拖动微调配饰中心
+      // 允许手指/鼠标在摄像头或试戴照片上轻点或拖动微调配饰中心
       let draggingAr = false;
       function updateManualAnchor(evt) {
-        if (!state.camActive) return;
+        if (!state.camActive && !state.tryonPhotoImg) return;
         const rect = els.canvas.getBoundingClientRect();
         const pt = evt.touches ? evt.touches[0] : evt;
         const nx = Math.max(0.18, Math.min(0.82, (pt.clientX - rect.left) / rect.width));
         const ny = Math.max(0.24, Math.min(0.76, (pt.clientY - rect.top) / rect.height));
         state.manualAnchor = { x: nx, y: ny, w: state.faceTrack.w || 0.35 };
         els.hudTip.textContent = "📌 已手动锁定配饰位置（点数据可重置自动追踪）";
+        if (state.tryonPhotoImg && !state.camActive) renderTryonPhotoFrame();
       }
-      els.canvas.addEventListener("pointerdown", (e) => { if (!state.camActive) return; draggingAr = true; updateManualAnchor(e); });
+      els.canvas.addEventListener("pointerdown", (e) => { if (!state.camActive && !state.tryonPhotoImg) return; draggingAr = true; updateManualAnchor(e); });
       els.canvas.addEventListener("pointermove", (e) => { if (draggingAr) updateManualAnchor(e); });
       window.addEventListener("pointerup", () => { draggingAr = false; });
 
@@ -2630,6 +2682,14 @@
           ctx.translate(56, 62);
           drawFullEthnicAccessories(ctx, 520, 400);
           ctx.restore();
+        } else if (state.tryonPhotoImg) {
+          const im = state.tryonPhotoImg;
+          const sc = Math.max(520 / im.width, 400 / im.height);
+          ctx.drawImage(im, 56 + (520 - im.width * sc) / 2, 62 + (400 - im.height * sc) / 2, im.width * sc, im.height * sc);
+          ctx.save();
+          ctx.translate(56, 62);
+          drawFullEthnicAccessories(ctx, 520, 400);
+          ctx.restore();
         } else {
           ctx.fillStyle = eth.primaryColor;
           ctx.fillRect(56, 62, 520, 400);
@@ -2702,6 +2762,7 @@
         ETHNIC_ORDER.forEach((k) => { const h = $("hat-" + k); if (h) h.style.display = k === eth.key ? "block" : "none"; });
         els.hudVision.textContent = `👑 ${eth.arTitle}`;
         renderCultureHall();
+        if (state.tryonPhotoImg && !state.camActive) renderTryonPhotoFrame();
       }
 
       function switchEthnic(key, modality = "触屏切换") {
@@ -2880,7 +2941,7 @@
       function renderTheaterView() {
         const tp = currentTopic();
         const seg = tp.segments[theater.segIdx % tp.segments.length];
-        $("theater-asean-tag").textContent = `🌏 ${tp.aseanLink}`;
+        $("theater-asean-tag").textContent = `📜 ${tp.ihchinaCode || tp.badge} · 数据参考 ihchina.cn ｜ 🌏 ${tp.aseanLink}`;
         $("theater-title").textContent = tp.title;
         $("theater-step-label").textContent = `第 ${theater.segIdx + 1} / ${tp.segments.length} 段 · ${seg.visualTitle}（${tp.aseanLangName}同步）`;
         $("sub-zh").textContent = seg.zh;
@@ -3126,6 +3187,22 @@
       $("btn-flip-cam").onclick = () => {
         state.arEnabled = !state.arEnabled;
         els.btnFlipCam.textContent = `👑 配饰：${state.arEnabled ? "开" : "关"}`;
+        if (state.tryonPhotoImg && !state.camActive) renderTryonPhotoFrame();
+      };
+      $("btn-photo-tryon").onclick = () => $("tryon-photo-input").click();
+      $("tryon-photo-input").onchange = () => {
+        const f = $("tryon-photo-input").files[0];
+        if (!f) return;
+        stopCamera();
+        const url = URL.createObjectURL(f);
+        const im = new Image();
+        im.onload = () => {
+          state.tryonPhotoImg = im;
+          els.viewport.classList.add("cam-on");
+          renderTryonPhotoFrame();
+          showToast("照片已载入！轻触或拖动画面可微调民族配饰位置");
+        };
+        im.src = url;
       };
       $("btn-postcard").onclick = generatePostcard;
       $("robot-svg").onclick = () => { setMood("happy", "😄 你好呀！"); playNativePhrase(ETHNIC_DB[state.ethnic].phrases[0]); };

@@ -1,6 +1,11 @@
 {
-  "schema_version": "3.1",
-  "title": "云岭联东盟 · 云南少数民族非遗多语种交互知识库",
+  "schema_version": "3.2",
+  "title": "云岭联东盟 · 云南少数民族国家级非遗多语种交互知识库",
+  "authority_reference": {
+    "name": "中国非物质文化遗产网 · 中国非物质文化遗产数字博物馆",
+    "url": "https://www.ihchina.cn/",
+    "note": "项目编号、公布批次、类别与申报地区均对照中国非物质文化遗产网（ihchina.cn）国家级非物质文化遗产代表性项目名录核验整理。"
+  },
   "mission": "以数字文旅与多语种非遗交互，促进云南各民族交往交流交融及中国云南—东盟跨境民族文化互鉴与团结",
   "supported_languages": [
     { "code": "zh", "name": "简体中文", "tts": "zh-CN" },
@@ -13,12 +18,16 @@
       "id": "dai_beiye_songkran",
       "ethnicKey": "dai",
       "ethnicName": "傣族",
-      "region": "西双版纳 / 德宏",
+      "region": "云南省西双版纳傣族自治州 / 德宏傣族景颇族自治州",
+      "ihchinaCode": "Ⅷ-142（贝叶经制作技艺） / Ⅹ-8（傣族泼水节）",
+      "batch": "第一批（2006年） / 第二批扩展（2008年）",
+      "category": "传统技艺 / 民俗",
+      "sourceUrl": "https://www.ihchina.cn/",
       "aseanLink": "与泰国、老挝、缅甸同源的宋干泼水与贝叶经文化",
       "aseanLangName": "泰语 / ภาษาไทย",
       "aseanTtsLang": "th-TH",
       "title": "澜沧湄公一衣带水：傣族贝叶经与泼水节的东盟文化共鸣",
-      "badge": "国家级非遗 · 云南—东盟跨境纽带",
+      "badge": "国家级非遗 Ⅷ-142 · Ⅹ-8",
       "videoFile": "media/dai_beiye.mp4",
       "themeColor": "#166a58",
       "accentColor": "#c99128",
@@ -28,7 +37,7 @@
           "durationSec": 12,
           "visualTitle": "澜沧江—湄公河：同饮一江水的文化走廊",
           "visualMotif": "peacock",
-          "zh": "沿着澜沧江一路向南便是湄公河，云南西双版纳傣族与泰国、老挝、缅甸人民同饮一江水，在语言、历法与节日上血脉相连。",
+          "zh": "沿着澜沧江一路向南便是湄公河，云南西双版纳、德宏傣族与泰国、老挝、缅甸人民同饮一江水，在语言、历法与节日上血脉相连。",
           "ethnic": "【傣语】糯闷！水！水！水！（平安顺遂，吉祥圣水）",
           "en": "Flowing south as the Mekong River, the Lancang connects Yunnan's Dai people with Thailand, Laos, and Myanmar through shared festivals and heritage.",
           "asean": "แม่น้ำล้านช้างและแม่น้ำโขงเชื่อมโยงชาวไทในยูนนานกับไทย ลาว และเมียนมา ด้วยวัฒนธรรมและมิตรภาพอันงดงาม"
@@ -36,40 +45,44 @@
         {
           "index": 2,
           "durationSec": 14,
-          "visualTitle": "刻在树叶上的千年东盟共读图书馆：贝叶经",
+          "visualTitle": "运载傣族历史文化的神舟：贝叶经制作技艺（Ⅷ-142）",
           "visualMotif": "leaf",
-          "zh": "国家级非遗贝叶经刻写在贝多罗树叶上，经草药蒸煮、铁笔刻字与松烟显墨，可防虫防潮数百年，记录着生态保护、医药与文学史诗。",
+          "zh": "据中国非物质文化遗产网名录，贝叶经制作技艺（编号 Ⅷ-142，2008年入选）以铁笔在煮晒压平的贝多罗树叶上刻写老傣文，再涂油墨显字，可防潮防蛀数百年，被誉为“树叶上的百科全书”。",
           "ethnic": "【傣语】坦兰（贝叶经）——有林才有水，有水才有田。",
-          "en": "Inscribed with an iron stylus onto boiled palm leaves, Palm-Leaf Manuscripts survive for centuries, preserving tropical ecology and medicine.",
+          "en": "Listed as National ICH (VIII-142, 2008), Palm-Leaf Manuscripts are inscribed with an iron stylus onto boiled palm leaves, preserving ecology and history for centuries.",
           "asean": "คัมภีร์ใบลานจารึกด้วยเหล็กจารบนใบลานที่ต้มสมุนไพร สามารถเก็บรักษาภูมิปัญญานิเวศวิทยาได้นานนับร้อยปี"
         },
         {
           "index": 3,
           "durationSec": 12,
-          "visualTitle": "一滴清泉连结千万心灵：泼水节与宋干节",
+          "visualTitle": "一滴清泉连结千万心灵：傣族泼水节（Ⅹ-8）与东盟宋干节",
           "visualMotif": "water",
-          "zh": "每年四月，云南傣乡泼水节与泰国宋干节、老挝新年同步欢庆，互泼清水象征洗去尘埃、传递和平与民族团结的美好祝愿。",
+          "zh": "傣族泼水节（编号 Ⅹ-8，2006年首批入选）与泰国宋干节、老挝新年同期欢庆，互泼清水象征洗去尘埃、传递和平与民族团结的美好祝愿。",
           "ethnic": "【傣语】水！水！水！愿吉祥安康撒满澜湄两岸！",
-          "en": "Every April, the Dai Water-Splashing Festival resonates with Songkran across ASEAN, celebrating peace, renewal, and unity.",
+          "en": "The Dai Water-Splashing Festival (X-8, 2006) resonates with Songkran across ASEAN every April, celebrating peace, renewal, and unity.",
           "asean": "ทุกเดือนเมษายน เทศกาลสาดน้ำของชาวไทและสงกรานต์อาเซียนร่วมส่งคำอวยพรแห่งสันติภาพและความสามัคคี"
         }
       ],
       "qa": [
-        { "q": "傣族泼水节和泰国宋干节有什么共同点？", "a": "两者都源自相近的傣历新年传统，都在每年四月中旬举行，通过互相泼洒清水表达洗去烦恼、祈愿和平健康与友好团结的共同心愿，是云南与东盟民心相通的生动象征。" },
-        { "q": "贝叶经为什么能保存几百年不被虫蛀？", "a": "制作贝叶经时，匠人会先用天然草药和清水蒸煮贝多罗树叶去除油脂与糖分，再压平阴干并用核桃油配松烟墨涂抹，具有天然防潮防虫作用。" },
-        { "q": "用泰语和傣语怎么送祝福？", "a": "在云南傣乡，大家会欢呼“水！水！水！”并说“糯闷”祝平安顺遂；在泰国宋干节常说“สวัสดีปีใหม่（萨瓦迪比迈，新年快乐）”，两地群众一听就倍感亲切！" }
+        { "q": "贝叶经在国家级非遗名录里的编号和地位是什么？", "a": "依据中国非物质文化遗产网（ihchina.cn），贝叶经制作技艺项目编号为 Ⅷ-142（传统技艺，2008年第二批扩展入选），被誉为“运载傣族历史文化的神舟”。" },
+        { "q": "傣族泼水节和泰国宋干节有什么共同点？", "a": "傣族泼水节（国家级非遗 Ⅹ-8）与泰国宋干节同源相近，都在每年四月中旬以互泼清水表达洗去烦恼、祈愿和平健康与友好团结的共同心愿。" },
+        { "q": "贝叶经为什么能保存几百年不被虫蛀？", "a": "制作时先用草药与清水蒸煮贝多罗树叶去除油脂糖分，压平阴干后再以植物油调松烟墨显字，天然防潮抗虫。" }
       ]
     },
     {
       "id": "bai_tiedye_silkroad",
       "ethnicKey": "bai",
       "ethnicName": "白族",
-      "region": "大理白族自治州",
+      "region": "云南省大理白族自治州（周城、巍山）",
+      "ihchinaCode": "Ⅷ-26（白族扎染技艺）",
+      "batch": "第一批（2006年）",
+      "category": "传统技艺",
+      "sourceUrl": "https://www.ihchina.cn/",
       "aseanLink": "南方丝绸之路靛蓝植物染技艺与东南亚蜡染扎染互鉴",
       "aseanLangName": "泰语 / ภาษาไทย",
       "aseanTtsLang": "th-TH",
-      "title": "南方丝路蓝白印记：大理白族扎染与东南亚靛染对话",
-      "badge": "国家级非遗 · 南方丝路绿色工艺",
+      "title": "南方丝路蓝白印记：白族扎染技艺（Ⅷ-26）与东南亚靛染对话",
+      "badge": "国家级非遗 Ⅷ-26 · 2006首批",
       "videoFile": "media/bai_tiedye.mp4",
       "themeColor": "#1b4973",
       "accentColor": "#c68a28",
@@ -77,19 +90,19 @@
         {
           "index": 1,
           "durationSec": 12,
-          "visualTitle": "苍山板蓝根：自然馈赠的东方靛蓝",
+          "visualTitle": "古称“绞缬”：白族扎染技艺（Ⅷ-26）",
           "visualMotif": "cloud",
-          "zh": "大理周城白族扎染距今已有千年历史，采用苍山野生板蓝根发酵制靛，天然草本染就苍山云影与洱海蓝韵，环保亲肤且久洗不褪色。",
+          "zh": "据中国非物质文化遗产网记载，白族扎染技艺（编号 Ⅷ-26，2006年首批入选）流传于大理周城、巍山等地，古称“绞缬”。匠人以板蓝根等天然植物为染料，缝扎成“疙瘩”反复浸染，拆线即现苍山云影般的蓝白晕染。",
           "ethnic": "【白语】诺塞！（你好）欢迎欣赏苍山洱海间的蓝白奇迹。",
-          "en": "Dali Bai tie-dye has thrived for over a thousand years, using wild Isatis indigo from Cangshan Mountain to dye eco-friendly cloud patterns.",
-          "asean": "ผ้ามัดย้อมชาวไป๋แห่งต้าหลี่สืบทอดมานับพันปี ใช้ครามธรรมชาติจากภูเขาชางซานสร้างลวดลายเมฆาและทะเลสาบเอ๋อร์ไห่"
+          "en": "Dali Bai Tie-Dye (National ICH VIII-26, 2006) uses wild Isatis indigo from Cangshan Mountain and intricate stitched knots to create natural cloud motifs.",
+          "asean": "ผ้ามัดย้อมชาวไป๋แห่งต้าหลี่ (มรดกแห่งชาติ VIII-26) ใช้ครามธรรมชาติจากภูเขาชางซานสร้างลวดลายเมฆาและทะเลสาบเอ๋อร์ไห่"
         },
         {
           "index": 2,
           "durationSec": 13,
           "visualTitle": "南方丝绸之路上的植物染美学共鸣",
           "visualMotif": "indigo",
-          "zh": "历史上大理是南方丝绸之路茶马古道枢纽，云南白族扎染与泰国清迈蓝染、印尼巴迪克蜡染同属天然靛蓝文化圈，见证了千年商贸与工艺交流。",
+          "zh": "大理自古是南方丝绸之路枢纽，云南白族板蓝根靛染与泰国清迈蓝染、东南亚巴迪克蜡染同属东方天然植物染文化圈，见证了千年商贸与工艺互鉴。",
           "ethnic": "【白语】阿妈尼！（谢谢）一块蓝布连接云岭与东南亚友人。",
           "en": "Along the Ancient Southern Silk Road, Bai indigo tie-dye shares deep botanical dyeing roots with Chiang Mai indigo and ASEAN batik traditions.",
           "asean": "บนเส้นทางสายไหมใต้ ผ้ามัดย้อมครามต้าหลี่มีความเชื่อมโยงทางศิลปะกับผ้าครามเชียงใหม่และผ้าบาติกอาเซียน"
@@ -97,30 +110,34 @@
         {
           "index": 3,
           "durationSec": 11,
-          "visualTitle": "三道茶礼待远客：一苦二甜三回味",
+          "visualTitle": "白族三道茶：一苦二甜三回味待远客",
           "visualMotif": "tea",
-          "zh": "白族以国家级非遗三道茶款待海内外宾朋，一苦励志、二甜感恩、三回味沉淀，把中华待客礼仪化作跨文化交流的温暖茶香。",
+          "zh": "白族以三道茶款待四海宾朋，一苦励志、二甜感恩、三回味沉淀，把中华礼仪化作跨文化交流的温暖茶香。",
           "ethnic": "【白语】阿鹏哥、金花妹请喝三道茶！",
           "en": "Bai Three-Course Tea welcomes guests from afar with bitter, sweet, and lingering flavors, symbolizing life's journey and warm hospitality.",
           "asean": "ชาสามรสของชาวไป๋ต้อนรับแขกผู้มาเยือนด้วยรสขม หวาน และกลมกล่อม สื่อถึงปรัชญาชีวิตและไมตรีจิต"
         }
       ],
       "qa": [
-        { "q": "白族扎染和东南亚蓝染有什么文化联系？", "a": "大理地处南方丝绸之路要冲，云南白族扎染与泰国北部蓝染、东南亚蜡染都擅长利用马蓝等天然植物发酵制靛，展现了人与自然和谐共生的东方生态美学。" },
-        { "q": "白族扎染一共有哪四个关键步骤？", "a": "核心工序分为四步：绘图刷花、绞扎缝缀、天然板蓝根靛缸反复浸染氧化、拆线漂洗晾干。" },
-        { "q": "白族三道茶的寓意是什么？", "a": "第一道苦茶象征创业立身先吃苦，第二道甜茶象征苦尽甘来，第三道回味茶融合甜香麻辣，寓意收获之后常怀反思与感恩。" }
+        { "q": "白族扎染技艺在国家非遗名录中的编号与古称是什么？", "a": "依据中国非物质文化遗产网（ihchina.cn），白族扎染技艺项目编号为 Ⅷ-26（第一批，2006年，传统技艺），古称“绞缬”，主要流传于大理周城和巍山等地。" },
+        { "q": "白族扎染和东南亚蓝染有什么文化联系？", "a": "大理地处南方丝绸之路要冲，云南白族扎染与泰国北部蓝染、东南亚蜡染都擅长利用马蓝（板蓝根）等天然植物发酵制靛，展现绿色东方美学。" },
+        { "q": "白族扎染一共有哪四个关键步骤？", "a": "核心工序分为四步：绘图刷花、绞扎缝缀成疙瘩、天然板蓝根靛缸反复浸染氧化、拆线漂洗晾干。" }
       ]
     },
     {
       "id": "jingpo_munao",
       "ethnicKey": "dai",
       "ethnicName": "景颇族",
-      "region": "德宏傣族景颇族自治州",
+      "region": "云南省德宏傣族景颇族自治州",
+      "ihchinaCode": "Ⅹ-11（景颇族目瑙纵歌）",
+      "batch": "第一批（2006年）",
+      "category": "民俗",
+      "sourceUrl": "https://www.ihchina.cn/",
       "aseanLink": "中缅跨境景颇/克钦民族共享的“目瑙纵歌”万人团结盛典",
       "aseanLangName": "缅甸语 / မြန်မာဘာသာ",
       "aseanTtsLang": "en-US",
-      "title": "万人同跳一支舞：景颇族目瑙纵歌与跨境民族团结",
-      "badge": "国家级非遗 · 万人之舞民族团结典范",
+      "title": "万人同跳一支舞：景颇族目瑙纵歌（Ⅹ-11）与跨境民族团结",
+      "badge": "国家级非遗 Ⅹ-11 · 2006首批",
       "videoFile": "media/jingpo_munao.mp4",
       "themeColor": "#8f2222",
       "accentColor": "#d69a2d",
@@ -128,39 +145,43 @@
         {
           "index": 1,
           "durationSec": 12,
-          "visualTitle": "天堂之舞：目瑙纵歌的盛大画卷",
+          "visualTitle": "万人狂欢舞：景颇族目瑙纵歌（Ⅹ-11）",
           "visualMotif": "sun",
-          "zh": "“目瑙纵歌”在景颇语中意为“大家一起来跳舞”，2006年入选首批国家级非遗。每逢盛会，数万名各族群众在“瑙双”领舞下排成长龙翩翩起舞。",
+          "zh": "据中国非物质文化遗产网名录，目瑙纵歌（编号 Ⅹ-11，2006年首批入选）流传于云南德宏。“目瑙”为景颇语，“纵歌”为载瓦语，意为“大家一起来跳舞”，素有“万人狂欢舞”美誉。",
           "ethnic": "【景颇语】嘎木嘎！（你好/吉祥）大家一起来跳目瑙纵歌！",
-          "en": "Munao Zongge means 'everyone dancing together' in Jingpo. Tens of thousands join in a sweeping spiral dance celebrating joy and unity.",
+          "en": "Listed as National ICH (X-11, 2006), Munao Zongge means 'everyone dancing together' in Jingpo and Zaiwa, uniting tens of thousands in a grand spiral dance.",
           "asean": "မနောပွဲတော်သည် လူတိုင်းအတူတကွကခုန်ကြသော စည်းလုံးညီညွတ်မှုနှင့် ငြိမ်းချမ်းရေးပွဲတော်ဖြစ်ပါသည်။"
         },
         {
           "index": 2,
           "durationSec": 13,
-          "visualTitle": "目瑙示栋柱：铭刻团结与和平图腾",
+          "visualTitle": "目瑙示栋柱：铭刻边疆睦邻与和平图腾",
           "visualMotif": "totem",
-          "zh": "广场中央巍峨的“目瑙示栋”刻绘着太阳、月亮与犀鸟纹样，寓意万物共生。中缅边境的景颇族与周边各族亲友常跨寨共舞，唱响睦邻友好赞歌。",
+          "zh": "广场中央的“目瑙示栋”刻绘太阳、月亮与犀鸟纹样，寓意万物共生。中缅边境的景颇族与周边各族亲友常跨寨共舞，唱响民族团结与睦邻友好赞歌。",
           "ethnic": "【景颇语】目瑙示栋照耀边疆，各族儿女一家亲！",
           "en": "The towering Munao pillars bear sun, moon, and hornbill motifs, uniting border communities in Yunnan and Myanmar in harmony.",
           "asean": "မနောတိုင်ပေါ်ရှိ နေ၊ လနှင့် အောက်ချင်းငှက်ပုံများသည် နယ်စပ်တစ်လျှောက် ချစ်ကြည်ရင်းနှီးမှုကို ကိုယ်စားပြုပါသည်။"
         }
       ],
       "qa": [
-        { "q": "“目瑙纵歌”是什么意思？", "a": "在景颇语中，“目瑙纵歌”意为“大家一起来跳舞”或“欢聚歌舞”，被誉为“万人之舞”，集中体现了团结协作与欢庆丰收的精神。" },
-        { "q": "景颇族文化如何体现云南与东盟的交流？", "a": "景颇族是中缅跨境民族，每逢目瑙纵歌节，云南德宏各族群众与来自东南亚的友好宾客都会手拉手同跳一支舞，是边境和平与民族团结的亮丽名片。" }
+        { "q": "“目瑙纵歌”名称是怎么来的？", "a": "依据中国非物质文化遗产网（ihchina.cn，编号 Ⅹ-11），“目瑙”是景颇语、“纵歌”是载瓦语，合起来意为“欢聚歌舞”或“大家一起来跳舞”，是景颇族最隆重的万人盛会。" },
+        { "q": "景颇族文化如何体现云南与东盟的交流？", "a": "景颇族是中缅跨境民族，目瑙纵歌盛会常汇聚云南德宏各族群众与东南亚友好宾客手拉手共舞，是边疆和平与民心相通的生动名片。" }
       ]
     },
     {
       "id": "yi_embroidery_torch",
       "ethnicKey": "yi",
       "ethnicName": "彝族",
-      "region": "楚雄 / 红河 / 石林",
+      "region": "云南省楚雄彝族自治州 / 石林彝族自治县",
+      "ihchinaCode": "Ⅶ-78（彝族撒尼刺绣） / Ⅹ-156（楚雄彝族服饰）",
+      "batch": "第一批扩展 / 第四批国家级非遗",
+      "category": "传统美术 / 民俗",
+      "sourceUrl": "https://www.ihchina.cn/",
       "aseanLink": "彝族非遗刺绣走向国际与东南亚山地纺织文化交流",
       "aseanLangName": "越南语 / Tiếng Việt",
       "aseanTtsLang": "vi-VN",
-      "title": "指尖史诗照山河：彝族刺绣、火把节与山地文明共融",
-      "badge": "国家级非遗 · 1350年赛装节活化石",
+      "title": "指尖史诗照山河：彝族刺绣（Ⅶ-78）与楚雄彝族服饰（Ⅹ-156）",
+      "badge": "国家级非遗 Ⅶ-78 · Ⅹ-156",
       "videoFile": "media/yi_embroidery.mp4",
       "themeColor": "#9f2726",
       "accentColor": "#d29426",
@@ -168,39 +189,43 @@
         {
           "index": 1,
           "durationSec": 12,
-          "visualTitle": "穿在身上的民族史诗：楚雄彝绣",
+          "visualTitle": "穿在身上的民族史诗：彝族刺绣与服饰",
           "visualMotif": "flower",
-          "zh": "云南彝族把高山马缨花、太阳纹与虎图腾绣入衣裙，红黑黄三色交织出奔放热情。楚雄永仁直苴赛装节已延续 1350 多年，如今借数字文创远销海内外。",
+          "zh": "据中国非物质文化遗产网，云南石林彝族（撒尼）刺绣（编号 Ⅶ-78）与楚雄彝族服饰（编号 Ⅹ-156）以剪纸为底，融平绣、挑花、贴补绣等十余种针法，把马缨花与太阳纹绣成流光溢彩的穿戴史诗。",
           "ethnic": "【彝语】孜莫格尼！（吉祥如意）欢迎欣赏指尖上的非遗史诗。",
-          "en": "Yi embroidery weaves mountain azaleas and sun totems into vibrant clothing, evolving from a 1,350-year village runway to global cultural exchange.",
-          "asean": "Nghệ thuật thêu dân tộc Di Vân Nam kết hợp hoa đỗ quyên và biểu tượng mặt trời, lan tỏa vẻ đẹp văn hóa vùng núi ra quốc tế."
+          "en": "Yunnan Yi (Sani) Embroidery (VII-78) and Chuxiong Yi Costume (X-156) combine over ten needlework techniques, turning mountain azaleas into living wearable epics.",
+          "asean": "Nghệ thuật thêu và trang phục dân tộc Di Vân Nam kết hợp hơn mười kỹ thuật thêu tinh xảo, lan tỏa vẻ đẹp văn hóa vùng núi ra quốc tế."
         },
         {
           "index": 2,
           "durationSec": 12,
-          "visualTitle": "篝火映初心：火把节与各族大团结",
+          "visualTitle": "千年赛装节与火把节：各族大团结欢歌",
           "visualMotif": "torch",
-          "zh": "每年农历六月二十四火把节，云岭各族同胞与国内外游客手举火把、同跳左脚舞，崇尚光明与不畏艰难的火把精神激励着各民族携手奋进。",
+          "zh": "楚雄永仁直苴赛装节已延续 1350 多年，与火把节篝火左脚舞一道吸引中外宾客齐聚云岭，让中华优秀民族文化在数字文旅与国际时尚舞台绽放光彩。",
           "ethnic": "【彝语】瓦几瓦！（太棒了）一起围着篝火跳左脚舞！",
-          "en": "During the Torch Festival, people of all ethnic groups and international guests dance around bonfires, celebrating courage, light, and solidarity.",
-          "asean": "Lễ hội Đuốc truyền thống quy tụ các dân tộc và bạn bè quốc tế cùng múa quanh lửa trại, tôn vinh ánh sáng và tình đoàn kết."
+          "en": "From the 1,350-year Village Costume Runway to the Torch Festival bonfires, Yi heritage brings people of all nationalities together in warmth and solidarity.",
+          "asean": "Từ lễ hội trình diễn trang phục hơn 1.350 năm đến Lễ hội Đuốc, di sản dân tộc Di gắn kết bạn bè quốc tế trong tình đoàn kết."
         }
       ],
       "qa": [
-        { "q": "彝族刺绣最经典的三原色代表什么？", "a": "彝绣以黑为底象征大地庄重，以红为焰象征火把热情，以黄为光象征太阳与丰收。" },
-        { "q": "彝语“孜莫格尼”和“瓦几瓦”怎么用？", "a": "“孜莫格尼”是最温暖的吉祥如意祝福，“瓦几瓦”用来称赞太棒了、好极了！" }
+        { "q": "云南彝族刺绣与服饰在国家非遗名录中有哪些代表项目？", "a": "依据中国非物质文化遗产网（ihchina.cn），代表项目包括云南石林的彝族（撒尼）刺绣（编号 Ⅶ-78，传统美术）和楚雄彝族服饰（编号 Ⅹ-156，民俗）。" },
+        { "q": "彝族刺绣最经典的三原色代表什么？", "a": "彝绣讲究以黑为底象征大地庄重，以红为焰象征火把热情，以黄为光象征太阳与丰收。" }
       ]
     },
     {
       "id": "hani_terraces",
       "ethnicKey": "naxi",
       "ethnicName": "哈尼族",
-      "region": "红河哈尼族彝族自治州",
-      "aseanLink": "红河哈尼梯田与越南、老挝、菲律宾东南亚稻作梯田生态智慧互鉴",
+      "region": "云南省红河哈尼族彝族自治州",
+      "ihchinaCode": "Ⅱ-30（哈尼族多声部民歌）",
+      "batch": "第一批（2006年） · 叠加世界文化遗产哈尼梯田",
+      "category": "传统音乐 / 生态文化",
+      "sourceUrl": "https://www.ihchina.cn/",
+      "aseanLink": "红河哈尼梯田及多声部民歌与越南、老挝、缅甸阿卡山地农耕文明互鉴",
       "aseanLangName": "越南语 / Tiếng Việt",
       "aseanTtsLang": "vi-VN",
-      "title": "森林村寨梯田水系：哈尼梯田的东方绿色生态密码",
-      "badge": "世界文化遗产 · 绿水青山生态样板",
+      "title": "天籁稻歌与生态梯田：哈尼族多声部民歌（Ⅱ-30）与绿色农耕",
+      "badge": "国家级非遗 Ⅱ-30 · 世界遗产梯田",
       "videoFile": "media/hani_terraces.mp4",
       "themeColor": "#285943",
       "accentColor": "#c68b2c",
@@ -208,39 +233,43 @@
         {
           "index": 1,
           "durationSec": 13,
-          "visualTitle": "四素同构：山顶森林涵养千年清泉",
+          "visualTitle": "森林村寨梯田水系与多声部天籁（Ⅱ-30）",
           "visualMotif": "terrace",
-          "zh": "红河哈尼梯田绵延 1300 余年，2013年入选世界文化遗产。山顶茂密森林涵养雨水，经沟渠自流灌溉半山村寨与层层梯田，不靠抽水机便实现绿色循环。",
+          "zh": "红河哈尼族创造了“森林—村寨—梯田—水系”四素同构绿色生态奇迹；劳作间响起的哈尼族多声部民歌（中国非遗网编号 Ⅱ-30，2006年首批入选）宛如山泉和鸣，是梯田生态文明的活态声音档案。",
           "ethnic": "【哈尼语】阿波阿妈好！山有多高，水就有多高。",
-          "en": "The Honghe Hani Rice Terraces form a 1,300-year gravity-fed ecosystem uniting mountaintop forests, villages, terraces, and rivers.",
-          "asean": "Ruộng bậc thang Hà Nhì Hồng Hà là di sản thế giới hơn 1.300 năm, kết hợp hài hòa giữa rừng đầu nguồn, bản làng và dòng nước tự nhiên."
+          "en": "Honghe Hani Polyphonic Folk Songs (National ICH II-30, 2006) echo across 1,300-year gravity-fed rice terraces, celebrating a timeless green forest-water ecosystem.",
+          "asean": "Dân ca đa thanh Hà Nhì (di sản quốc gia II-30) vang vọng trên ruộng bậc thang Hồng Hà hơn 1.300 năm, tôn vinh hệ sinh thái xanh bền vững."
         },
         {
           "index": 2,
           "durationSec": 12,
-          "visualTitle": "跨越国界的东南亚山地稻作智慧",
+          "visualTitle": "跨越国界的澜湄山地稻作生态智慧",
           "visualMotif": "water",
-          "zh": "哈尼族与老挝、越南、缅甸阿卡人共享稻作农耕与长街宴文化，这份顺应自然的绿色生态智慧，正为澜湄流域可持续发展提供宝贵经验。",
+          "zh": "哈尼族与老挝、越南、缅甸阿卡人共享稻作农耕与长街宴传统，这份不用水泵的绿色梯田生态智慧，正为澜湄流域可持续发展贡献东方方案。",
           "ethnic": "【哈尼语】共赴长街宴，澜湄生态一家亲！",
-          "en": "Sharing rice-farming wisdom with Akha communities across Laos, Vietnam, and Myanmar, Hani ecological heritage inspires sustainable green development.",
+          "en": "Sharing rice-farming wisdom and Long-Street Banquets with Akha communities in Laos, Vietnam, and Myanmar, Hani heritage inspires green ASEAN cooperation.",
           "asean": "Trí tuệ canh tác lúa nước bền vững của người Hà Nhì kết nối chặt chẽ với cộng đồng vùng núi Đông Nam Á vì tương lai xanh."
         }
       ],
       "qa": [
-        { "q": "哈尼梯田为什么不用水泵也能千年不旱？", "a": "哈尼先民创造了“森林—村寨—梯田—水系”四素同构系统，山顶森林像天然绿色水库一样涵养云雾与雨水，利用重力沿水沟精准分水灌溉每一级梯田。" },
-        { "q": "哈尼族长街宴有什么寓意？", "a": "长街宴是哈尼族昂玛突节等盛大节日的传统，全村把饭桌首尾相连摆成千米长龙，象征各民族团结互助、共享丰收。" }
+        { "q": "哈尼族多声部民歌的国家非遗编号是多少？", "a": "依据中国非物质文化遗产网（ihchina.cn），哈尼族多声部民歌项目编号为 Ⅱ-30（第一批，2006年，传统音乐），主要流传于云南省红河哈尼族彝族自治州。" },
+        { "q": "哈尼梯田为什么不用水泵也能千年不旱？", "a": "哈尼先民打造了“森林—村寨—梯田—水系”四素同构系统，山顶森林涵养云雾与雨水，借重力沿沟渠自流灌溉每一级梯田。" }
       ]
     },
     {
       "id": "naxi_dongba",
       "ethnicKey": "naxi",
       "ethnicName": "纳西族",
-      "region": "丽江市",
-      "aseanLink": "世界记忆遗产东巴文与人与自然和谐共生的国际生态对话",
+      "region": "云南省丽江市",
+      "ihchinaCode": "Ⅶ-13（纳西族东巴画） · 世界记忆遗产东巴古籍",
+      "batch": "第一批（2006年）",
+      "category": "传统美术 / 传统技艺",
+      "sourceUrl": "https://www.ihchina.cn/",
+      "aseanLink": "东巴画与东巴文“人与自然是兄弟”生态观面向国际文化交流",
       "aseanLangName": "泰语 / ภาษาไทย",
       "aseanTtsLang": "th-TH",
-      "title": "雪山下的生态密码：纳西东巴象形文字与千年东巴纸",
-      "badge": "世界记忆遗产 · 活态象形文字",
+      "title": "雪山下的生态图画：纳西族东巴画（Ⅶ-13）与千年东巴纸",
+      "badge": "国家级非遗 Ⅶ-13 · 世界记忆遗产",
       "videoFile": "media/naxi_dongba.mp4",
       "themeColor": "#294054",
       "accentColor": "#b54736",
@@ -248,27 +277,27 @@
         {
           "index": 1,
           "durationSec": 12,
-          "visualTitle": "图画里的生命诗篇：东巴象形文字",
+          "visualTitle": "绘制在东巴纸上的古老艺术：纳西族东巴画（Ⅶ-13）",
           "visualMotif": "star",
-          "zh": "丽江纳西东巴文是世界上唯一仍在活态使用的象形文字，入选联合国世界记忆名录。它以生动图画记录下“人与自然是兄弟”的古老生态伦理。",
+          "zh": "据中国非物质文化遗产网名录，纳西族东巴画（编号 Ⅶ-13，2006年首批入选）流传于丽江及周边，绘于东巴纸、麻布或木板上，以独特原始造型与活态东巴象形文字，记录“人与自然是兄弟”的生态智慧。",
           "ethnic": "【纳西语】阿勒！（你好）胖金哥、胖金妹吉祥如意！",
-          "en": "Naxi Dongba script is the world's only living pictographic writing system, listed in UNESCO Memory of the World for its profound ecological wisdom.",
-          "asean": "อักษรภาพตงปาของชาวน่าซีเป็นอักษรภาพที่ยังมีชีวิตอยู่แห่งเดียวในโลก สะท้อนภูมิปัญญาการอยู่ร่วมกับธรรมชาติอย่างกลมกลืน"
+          "en": "Naxi Dongba Painting (National ICH VII-13, 2006) is painted on handmade Dongba paper alongside living pictographs, expressing profound ecological harmony.",
+          "asean": "จิตรกรรมตงปาของชาวน่าซี (มรดกแห่งชาติ VII-13) วาดบนกระดาษตงปาทำมือเคียงคู่อักษรภาพตงปา สะท้อนภูมิปัญญาการอยู่ร่วมกับธรรมชาติอย่างกลมกลืน"
         },
         {
           "index": 2,
           "durationSec": 12,
-          "visualTitle": "寿千年的荛花纸与唐宋雅韵古乐",
+          "visualTitle": "寿千年的荛花东巴纸与唐宋雅韵纳西古乐",
           "visualMotif": "scroll",
-          "zh": "以高原荛花树皮手工抄制的东巴纸防虫耐存千年，与“音乐活化石”纳西古乐一道，向世界讲述云南多民族交往交流交融的动人故事。",
+          "zh": "以高原荛花树皮手工抄制的东巴纸防虫耐存千年，与“音乐活化石”纳西古乐一道，向海内外宾客讲述云南多民族交往交流交融的动人画卷。",
           "ethnic": "【纳西语】玉龙雪山见证多民族和谐共生。",
-          "en": "Handmade Dongba paper from plateau bark lasts a millennium, preserving ancient wisdom alongside Naxi Ancient Music.",
+          "en": "Handmade Dongba paper from plateau bark lasts a millennium, preserving ancient wisdom alongside Naxi Ancient Music for global cultural dialogue.",
           "asean": "กระดาษตงปาทำมือจากเปลือกไม้บนที่ราบสูงสามารถเก็บรักษาได้นานนับพันปี เคียงคู่ดนตรีโบราณน่าซีอันทรงคุณค่า"
         }
       ],
       "qa": [
-        { "q": "为什么说东巴文体现了生态环保理念？", "a": "东巴古籍中反复强调“自然与人类是同父异母的兄弟”，严禁乱砍滥伐和污染水源，与当今绿色发展理念高度契合。" },
-        { "q": "东巴纸为什么能保存一千年？", "a": "东巴纸以高原野生荛花内皮为原料，植物本身含有轻微天然抗虫成分，纤维长且韧性极强，因此防虫耐折。" }
+        { "q": "纳西族东巴画在国家级非遗名录里的编号和特点是什么？", "a": "依据中国非物质文化遗产网（ihchina.cn），纳西族东巴画编号为 Ⅶ-13（第一批，2006年，传统美术），多绘于东巴纸、麻布或木板，造型质朴生动，与东巴文、东巴造纸技艺共同构成丽江瑰宝。" },
+        { "q": "东巴纸为什么能保存一千年？", "a": "东巴纸以高原野生荛花内皮为原料，植物天然含微量防虫成分，纤维长且韧性极强，因此防虫耐折。" }
       ]
     }
   ]
