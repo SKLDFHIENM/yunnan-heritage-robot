@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>云岭非遗 · 滇韵智灵 v3.2 云南—东盟多语种非遗交互机器人</title>
+  <title>云岭非遗 · 滇韵智灵 v3.3 云南—东盟多语种非遗交互机器人</title>
   <style>
     :root {
       --bg-page: #f5f1e8;
@@ -810,8 +810,8 @@
 
     .sub-tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
     }
 
     .sub-tab {
@@ -1292,6 +1292,7 @@
             <button class="sub-tab" data-sub="craft">🎨 古法工艺</button>
             <button class="sub-tab" data-sub="lang">🗣️ 民族语言</button>
             <button class="sub-tab" data-sub="quiz">✨ 趣味闯关</button>
+            <button class="sub-tab" data-sub="archive">📚 非遗网(100)</button>
           </div>
           <div class="culture-scroll" id="culture-content"></div>
         </div>
@@ -2518,7 +2519,151 @@
             qBox.append(title, opts, fb);
             box.appendChild(qBox);
           });
+        } else if (state.cultureTab === "archive") {
+          renderIhchinaArchive(box);
         }
+      }
+
+      /* ================= 8.5 中国非遗网 100 条权威资料检索与 RAG ================= */
+      const ihchinaArchive = { items: [], query: "", onlyVideo: false };
+
+      async function loadIhchinaArchive() {
+        try {
+          const r = await fetch("data/ihchina_yunnan_cat20.json");
+          if (r.ok) {
+            const j = await r.json();
+            if (j && Array.isArray(j.items)) ihchinaArchive.items = j.items;
+          }
+        } catch (e) {}
+        if (state.cultureTab === "archive") renderCultureHall();
+      }
+
+      function searchIhchinaItems(q, limit = 2) {
+        if (!ihchinaArchive.items.length) return [];
+        const tokens = String(q || "").replace(/[，。？！、\s]+/g, " ").trim().split(" ").filter((w) => w.length >= 2);
+        if (!tokens.length) return [];
+        const scored = [];
+        for (const it of ihchinaArchive.items) {
+          const hay = `${it.title} ${it.section || ""} ${it.summary || ""} ${it.detail_text || ""}`;
+          let score = 0;
+          for (const tk of tokens) {
+            if (it.title.includes(tk)) score += 5;
+            else if (hay.includes(tk)) score += 2;
+          }
+          // 额外对单字/双字民族与云南地名切词打分
+          for (const kw of ["白族", "彝族", "傣族", "纳西", "景颇", "哈尼", "大理", "丽江", "西双版纳", "德宏", "楚雄", "红河", "通海", "弥渡", "扎染", "刺绣", "泼水", "贝叶经", "东巴", "梯田", "花灯", "舞龙", "普洱茶", "瓦猫", "甲马"]) {
+            if (q.includes(kw) && hay.includes(kw)) score += 6;
+          }
+          if (score > 0) scored.push({ score, it });
+        }
+        scored.sort((a, b) => b.score - a.score);
+        return scored.slice(0, limit).map((x) => x.it);
+      }
+
+      function renderIhchinaArchive(box) {
+        const ctrl = document.createElement("div");
+        ctrl.style.display = "flex";
+        ctrl.style.gap = "8px";
+        ctrl.style.flexWrap = "wrap";
+
+        const inp = document.createElement("input");
+        inp.className = "text-input";
+        inp.style.flex = "1";
+        inp.style.minWidth = "180px";
+        inp.placeholder = "检索中国非遗网 100 条云南资料（如：大理 / 花灯 / 通海 / 丽江 / 普洱茶）...";
+        inp.value = ihchinaArchive.query;
+        inp.oninput = () => { ihchinaArchive.query = inp.value.trim(); renderIhchinaArchiveList(listWrap); };
+
+        const btnVid = document.createElement("button");
+        btnVid.className = "big-btn" + (ihchinaArchive.onlyVideo ? " primary" : "");
+        btnVid.style.minHeight = "44px";
+        btnVid.style.padding = "6px 14px";
+        btnVid.textContent = ihchinaArchive.onlyVideo ? "🎬 仅看视频(已开)" : "🎬 仅看含官方视频";
+        btnVid.onclick = () => { ihchinaArchive.onlyVideo = !ihchinaArchive.onlyVideo; renderCultureHall(); };
+
+        ctrl.append(inp, btnVid);
+        box.appendChild(ctrl);
+
+        const listWrap = document.createElement("div");
+        listWrap.style.display = "flex";
+        listWrap.style.flexDirection = "column";
+        listWrap.style.gap = "10px";
+        box.appendChild(listWrap);
+        renderIhchinaArchiveList(listWrap);
+      }
+
+      function renderIhchinaArchiveList(container) {
+        container.textContent = "";
+        const q = ihchinaArchive.query.toLowerCase();
+        const filtered = ihchinaArchive.items.filter((it) => {
+          if (ihchinaArchive.onlyVideo && !(it.video_urls && it.video_urls.length)) return false;
+          if (!q) return true;
+          return `${it.title} ${it.section || ""} ${it.summary || ""} ${it.detail_text || ""}`.toLowerCase().includes(q);
+        });
+
+        const stat = document.createElement("div");
+        stat.style.fontSize = "13px";
+        stat.style.color = "var(--text-sub)";
+        stat.textContent = `来源：中国非物质文化遗产网（ihchina.cn）全 10 页实采 ｜ 匹配 ${filtered.length} / ${ihchinaArchive.items.length} 条`;
+        container.appendChild(stat);
+
+        filtered.slice(0, 25).forEach((it) => {
+          const card = document.createElement("article");
+          card.className = "story-card";
+          const h3 = document.createElement("h3");
+          h3.textContent = `${it.video_urls && it.video_urls.length ? "🎬 " : "📄 "}${it.title}`;
+          const meta = document.createElement("div");
+          meta.style.fontSize = "12px";
+          meta.style.color = "var(--text-sub)";
+          meta.style.marginBottom = "6px";
+          meta.textContent = `第 ${it.page} 页 ｜ ${it.date || "-"} ｜ 栏目：${it.section || "非遗资料"}`;
+          const p = document.createElement("p");
+          p.style.fontSize = "14px";
+          p.textContent = (it.detail_text || it.summary || "点击下方查看官方原页或播放官方视频讲解。").slice(0, 180) + ((it.detail_text || "").length > 180 ? "……" : "");
+
+          const row = document.createElement("div");
+          row.style.display = "flex";
+          row.style.gap = "8px";
+          row.style.flexWrap = "wrap";
+          row.style.marginTop = "10px";
+
+          const bRead = document.createElement("button");
+          bRead.className = "mini-btn";
+          bRead.textContent = "🔊 语音朗读";
+          bRead.onclick = () => enqueueSpeech(it.title + "。" + (it.detail_text || it.summary || "请查看官方视频资料。").slice(0, 240));
+          row.appendChild(bRead);
+
+          if (it.video_urls && it.video_urls.length) {
+            const bPlay = document.createElement("button");
+            bPlay.className = "mini-btn has-audio";
+            bPlay.textContent = "▶ 播放官方MP4";
+            bPlay.onclick = () => {
+              const a = document.createElement("a");
+              a.href = it.video_urls[0]; a.target = "_blank"; a.rel = "noopener"; a.click();
+            };
+            row.appendChild(bPlay);
+          }
+
+          const bAsk = document.createElement("button");
+          bAsk.className = "mini-btn";
+          bAsk.textContent = "✨ 让智灵深度解读";
+          bAsk.onclick = () => {
+            document.querySelector('[data-pane="pane-chat"]').click();
+            sendUserMessage(`请结合中国非遗网资料《${it.title}》，通俗介绍这项云南非遗的特色与民族文化意义`, "非遗网资料解读", false);
+          };
+          row.appendChild(bAsk);
+
+          const bSrc = document.createElement("a");
+          bSrc.className = "mini-btn";
+          bSrc.style.textDecoration = "none";
+          bSrc.style.color = "var(--primary)";
+          bSrc.href = it.url; bSrc.target = "_blank"; bSrc.rel = "noopener";
+          bSrc.textContent = "🔗 官网页";
+          row.appendChild(bSrc);
+
+          card.append(h3, meta, p, row);
+          container.appendChild(card);
+        });
       }
 
       /* ================= 9. 实时视觉多模态对话引擎 ================= */
@@ -2543,13 +2688,19 @@
         return { meta, body };
       }
 
-      function buildSystemPrompt() {
+      function buildSystemPrompt(userQuery = "") {
         const eth = ETHNIC_DB[state.ethnic];
+        const refs = searchIhchinaItems(userQuery, 2);
+        const ragBlock = refs.length
+          ? "\n以下为你从中国非物质文化遗产网（ihchina.cn）本地内置资料库检索到的权威参考，请优先准确引用：\n" +
+            refs.map((r, i) => `[资料${i + 1}] 《${r.title}》（${r.section}，${r.date}）：${(r.detail_text || r.summary || "").slice(0, 220)}`).join("\n")
+          : "";
         return [
           `你是“云岭非遗·滇韵智灵”，参加第41届云南省青少年机器人创意比赛（主题：数智赋能兴云岭，绿电驱动联东盟）的数字文旅与民族文化交互机器人，当前化身${eth.name}（${eth.region}）文化向导。`,
           `1. 若附带摄像头画面，请自然观察对面观众的衣着色彩、表情笑容或手势并真诚夸奖回应；`,
-          `2. 尽量用一句${eth.name}问候语（${eth.phrases[0].native}）亲切开场，再紧扣云南非遗文化生动回答；`,
-          "3. 口语化、温暖大气，控制在 80~150 字便于语音播报，严禁输出任何 Markdown 符号（# * -）。"
+          `2. 尽量用一句${eth.name}问候语（${eth.phrases[0].native}）亲切开场，再紧扣云南非遗文化与云南—东盟民族团结交流生动回答；`,
+          "3. 口语化、温暖大气，控制在 90~160 字便于语音播报，严禁输出任何 Markdown 符号（# * -）。",
+          ragBlock
         ].join("\n");
       }
 
@@ -2562,7 +2713,12 @@
         syncEthnicUI();
         const eth = ETHNIC_DB[state.ethnic];
         if (/看看|装扮|推荐|穿搭/.test(low)) {
-          return `${eth.phrases[0].native} ${hasImg ? "我通过魔镜看到你啦，戴上" + eth.name + "配饰气质超棒！" : ""}特别推荐你了解${eth.heritageTitle}：${eth.stories[0].body.slice(0, 115)}…… 点上方「非遗文化深度馆」还能查看四步古法工艺和趣味闯关哦！`;
+          return `${eth.phrases[0].native} ${hasImg ? "我通过魔镜看到你啦，戴上" + eth.name + "配饰气质超棒！" : ""}特别推荐你了解${eth.heritageTitle}：${eth.stories[0].body.slice(0, 115)}…… 点上方「非遗文化深度馆」还能检索中国非遗网 100 条权威云南资料哦！`;
+        }
+        const hits = searchIhchinaItems(q, 1);
+        if (hits.length && (hits[0].detail_text || hits[0].summary)) {
+          const it = hits[0];
+          return `依据中国非物质文化遗产网权威资料《${it.title}》（${it.date || "官方收录"}）：${(it.detail_text || it.summary).slice(0, 180)}……`;
         }
         return eth.stories[0].body;
       }
@@ -2583,7 +2739,7 @@
         const useOnline = state.config.mode === "auto" && Boolean(state.config.apiKey.trim());
         if (useOnline) {
           const userContent = frame ? [{ type: "text", text: clean }, { type: "image_url", image_url: { url: frame } }] : clean;
-          const messages = [{ role: "system", content: buildSystemPrompt() }, ...state.history.slice(-6), { role: "user", content: userContent }];
+          const messages = [{ role: "system", content: buildSystemPrompt(clean) }, ...state.history.slice(-6), { role: "user", content: userContent }];
           try {
             let full = "", sBuf = "", firstMs = null, fb = false;
             if (state.hasBackend) {
@@ -3135,6 +3291,7 @@
         syncEthnicUI();
         updateModeBadge();
         await loadHeritageKB();
+        loadIhchinaArchive();
         appendBubble("bot", "诺塞！欢迎体验云岭非遗·滇韵智灵 v3.1。\n新增「🎬 多语种剧场」：内置云南与东盟 6 大民族团结非遗专题（中/民/英/东盟四语同步），播放中随时轻触屏幕即可打断提问，答完无缝续播！", "滇韵智灵 · 欢迎语");
       }
 
