@@ -143,7 +143,7 @@
   <div class="wrap">
     <header class="header">
       <div>
-        <h1>🎛️ 小滇灵 · 独立后台总控台（v5.0）</h1>
+        <h1>🎛️ 小滇灵 · 独立后台总控台（v5.1 呆萌童声版）</h1>
         <div class="header-sub">专控模特胸前 14 英寸展屏：实时遥控切换画面、触发卖萌打招呼、隔空代说话、配大模型与导出评委数据</div>
       </div>
       <a class="open-front" href="./" target="_blank" rel="noopener">🖥️ 打开前台 14 寸展屏</a>
@@ -200,9 +200,9 @@
           <button class="btn primary" id="btn-say-now">📢 立刻播报</button>
         </div>
         <div class="btn-grid">
-          <button class="btn" data-say="诺塞！欢迎各位评委老师来到云岭非遗展台！我是小滇灵，您可以直接跟我说话，也能点下面民族变装试穿云南盛装哦！">👏 欢迎评委老师</button>
-          <button class="btn" data-say="哎呀，站在屏幕前的朋友笑得真好看！快来点一下民族变装，看看穿上大理白族和纳西族盛装有多惊艳吧！">💖 吸引路人互动</button>
-          <button class="btn" data-say="水、水、水！云南和东盟一衣带水，现在为您播放中英泰越缅多语种非遗剧场，您随时戳屏幕就能打断提问哦！">🌏 介绍东盟交流</button>
+          <button class="btn" data-say="诺塞！评委老师好呀！我是软萌的云南小滇灵，快跟我说说话嘛，还可以点下面民族变装试穿云南盛装哦！">👏 奶萌欢迎评委</button>
+          <button class="btn" data-say="呀！站在屏幕前的大朋友笑得真好看！快来点一下民族变装，小滇灵帮你换上大理白族和纳西族漂亮衣裳呀！">💖 呆萌吸引路人</button>
+          <button class="btn" data-say="水、水、水！云南和东盟好邻居手拉手，现在小滇灵放一段中英泰越缅多语非遗剧场，您随时戳屏幕就能打断问我哦！">🌏 介绍东盟交流</button>
         </div>
 
         <h2 style="margin-top:6px;">🎙️ 少数民族原声采集工坊（后台管理）</h2>
@@ -227,12 +227,18 @@
           </select>
         </div>
         <div class="field">
-          <label>真人神经声音性格</label>
-          <select id="cfg-voice">
-            <option value="zh-xiaoyi">晓伊 · 灵动活泼文旅少女（推荐）</option>
-            <option value="zh-xiaoxiao">晓晓 · 温暖甜美知性</option>
-            <option value="zh-yunxi">云希 · 阳光清朗少年</option>
-          </select>
+          <label>真人神经声音性格（支持呆萌童声）</label>
+          <div class="row" style="flex-wrap:nowrap;">
+            <select id="cfg-voice" style="flex:1;min-width:0;">
+              <option value="zh-yunxia">🐣 呆萌奶童 · 云夏（默认推荐·软糯娃音）</option>
+              <option value="zh-kid-girl">🍬 软萌小女娃 · 糖果童声（可爱女童）</option>
+              <option value="zh-yunxia-raw">🧒 清脆小正太 · 云夏原声（自然童声）</option>
+              <option value="zh-xiaoyi">🌸 活泼文旅少女 · 晓伊</option>
+              <option value="zh-xiaoxiao">✨ 温柔知性姐姐 · 晓晓</option>
+              <option value="zh-yunxi">☀️ 阳光清朗少年 · 云希</option>
+            </select>
+            <button class="btn ok" id="btn-preview-voice" type="button" style="min-height:40px;padding:6px 12px;white-space:nowrap;">🔊 本机试听</button>
+          </div>
         </div>
         <div class="field">
           <label>摄像头感应到人自动卖萌打招呼</label>
@@ -334,6 +340,34 @@
         showToast("已填入 " + p.model);
       });
 
+      let previewAudio = null, previewUrl = null;
+      $("btn-preview-voice").onclick = async () => {
+        const v = $("cfg-voice").value;
+        const btn = $("btn-preview-voice");
+        btn.textContent = "⏳ 合成中...";
+        try {
+          if (previewAudio) { previewAudio.pause(); previewAudio = null; }
+          const r = await fetch("api/tts", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              text: "诺塞！呀，抓到一个超好看的大朋友来啦！我是小滇灵，快跟我说说话嘛！",
+              lang: "zh-CN", voice: v, mood: "happy"
+            })
+          });
+          if (!r.ok) throw new Error("TTS不可用");
+          const blob = await r.blob();
+          if (previewUrl) URL.revokeObjectURL(previewUrl);
+          previewUrl = URL.createObjectURL(blob);
+          previewAudio = new Audio(previewUrl);
+          await previewAudio.play();
+          showToast("正在本机播放试听，满意请点「保存并热同步」");
+        } catch (e) {
+          showToast("试听失败，请检查音量或服务状态");
+        } finally {
+          btn.textContent = "🔊 本机试听";
+        }
+      };
+
       $("btn-save-cfg").onclick = async () => {
         const cfg = {
           mode: $("cfg-mode").value,
@@ -344,7 +378,7 @@
           baseUrl: $("cfg-url").value.trim(),
           model: $("cfg-model").value.trim() || "glm-4v-flash",
           apiKey: $("cfg-key").value.trim(),
-          rate: 1.05, pitch: 1.05
+          rate: 0.98, pitch: 1.42
         };
         const r = await fetch("api/config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cfg) });
         if (r.ok) showToast("配置已保存并热同步到前台 14 寸展屏！");

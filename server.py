@@ -96,10 +96,46 @@ LOG_CSV_PATH = os.path.join(BASE_DIR, "experiment_logs.csv")
 
 SAFE_ID_RE = re.compile(r"^[a-zA-Z0-9_-]{1,64}$")
 
-VOICE_MAP = {
-    "zh-xiaoyi": "zh-CN-XiaoyiNeural",
-    "zh-xiaoxiao": "zh-CN-XiaoxiaoNeural",
-    "zh-yunxi": "zh-CN-YunxiNeural",
+VOICE_PROFILES = {
+    "zh-yunxia": {
+        "voice": "zh-CN-YunxiaNeural",
+        "chat": ("-4%", "+8Hz"),
+        "happy": ("+1%", "+12Hz"),
+        "story": ("-5%", "+6Hz"),
+    },
+    "zh-yunxia-raw": {
+        "voice": "zh-CN-YunxiaNeural",
+        "chat": ("+0%", "+0Hz"),
+        "happy": ("+3%", "+4Hz"),
+        "story": ("-2%", "+0Hz"),
+    },
+    "zh-kid-girl": {
+        "voice": "zh-CN-XiaoyiNeural",
+        "chat": ("-2%", "+18Hz"),
+        "happy": ("+2%", "+22Hz"),
+        "story": ("-3%", "+15Hz"),
+    },
+    "zh-xiaoyi": {
+        "voice": "zh-CN-XiaoyiNeural",
+        "chat": ("+3%", "+2Hz"),
+        "happy": ("+7%", "+4Hz"),
+        "story": ("+0%", "+0Hz"),
+    },
+    "zh-xiaoxiao": {
+        "voice": "zh-CN-XiaoxiaoNeural",
+        "chat": ("+0%", "+0Hz"),
+        "happy": ("+4%", "+2Hz"),
+        "story": ("-2%", "+0Hz"),
+    },
+    "zh-yunxi": {
+        "voice": "zh-CN-YunxiNeural",
+        "chat": ("+2%", "+0Hz"),
+        "happy": ("+5%", "+2Hz"),
+        "story": ("+0%", "+0Hz"),
+    },
+}
+
+LANG_VOICE_MAP = {
     "en": "en-US-AriaNeural",
     "th": "th-TH-PremwadeeNeural",
     "vi": "vi-VN-HoaiMyNeural",
@@ -113,8 +149,8 @@ def ensure_dirs():
     os.makedirs(TTS_CACHE_DIR, exist_ok=True)
 
 
-def synth_neural_tts_mp3(text, lang="zh-CN", voice_pref="zh-xiaoyi", mood="chat"):
-    """调用微软 Edge Neural TTS 生成真人级自然语调 MP3，并做磁盘 MD5 缓存。"""
+def synth_neural_tts_mp3(text, lang="zh-CN", voice_pref="zh-yunxia", mood="chat"):
+    """调用微软 Edge Neural TTS 生成真人级呆萌童声/多语自然 MP3，并做磁盘 MD5 缓存。"""
     if not HAS_EDGE_TTS:
         return None, "edge_tts 未安装"
     clean = re.sub(r"[\r\n]+", "，", str(text or "")).strip()
@@ -124,25 +160,18 @@ def synth_neural_tts_mp3(text, lang="zh-CN", voice_pref="zh-xiaoyi", mood="chat"
 
     lang_l = str(lang or "zh-CN").lower()
     if lang_l.startswith("th"):
-        voice = VOICE_MAP["th"]
+        voice, rate, pitch = LANG_VOICE_MAP["th"], "+0%", "+0Hz"
     elif lang_l.startswith("vi"):
-        voice = VOICE_MAP["vi"]
+        voice, rate, pitch = LANG_VOICE_MAP["vi"], "+0%", "+0Hz"
     elif lang_l.startswith("my"):
-        voice = VOICE_MAP["my"]
+        voice, rate, pitch = LANG_VOICE_MAP["my"], "+0%", "+0Hz"
     elif lang_l.startswith("en"):
-        voice = VOICE_MAP["en"]
+        voice, rate, pitch = LANG_VOICE_MAP["en"], "+0%", "+0Hz"
     else:
-        voice = VOICE_MAP.get(voice_pref, VOICE_MAP["zh-xiaoyi"])
-
-    rate, pitch = "+3%", "+2Hz"
-    if mood == "happy":
-        rate, pitch = "+7%", "+4Hz"
-    elif mood == "story":
-        rate, pitch = "+0%", "+0Hz"
-
-    # 非中文母语语音保持官方原生默认韵律，最自然且 100% 兼容
-    if not lang_l.startswith("zh"):
-        rate, pitch = "+0%", "+0Hz"
+        prof = VOICE_PROFILES.get(voice_pref) or VOICE_PROFILES["zh-yunxia"]
+        voice = prof["voice"]
+        mood_key = mood if mood in ("chat", "happy", "story") else "chat"
+        rate, pitch = prof[mood_key]
 
     key = hashlib.md5(f"{voice}|{rate}|{pitch}|{clean}".encode("utf-8")).hexdigest()
     ensure_dirs()
@@ -297,8 +326,9 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
                 online_kiosks = len(_CTRL_SUBSCRIBERS)
             self._send_json(200, {
                 "ok": True,
-                "version": "5.0",
+                "version": "5.1",
                 "neural_tts": HAS_EDGE_TTS,
+                "default_voice": "zh-yunxia",
                 "online_kiosks": online_kiosks,
                 "service": "yunnan-heritage-robot",
                 "config": load_config(),
@@ -572,7 +602,7 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
             audio_bytes, tts_err = synth_neural_tts_mp3(
                 text=data.get("text", ""),
                 lang=data.get("lang", "zh-CN"),
-                voice_pref=data.get("voice", "zh-xiaoyi"),
+                voice_pref=data.get("voice") or "zh-yunxia",
                 mood=data.get("mood", "chat"),
             )
             if not audio_bytes:
