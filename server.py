@@ -245,12 +245,16 @@ def synth_custom_openai_tts(clean_text, cfg):
             return f.read(), None
 
     endpoint = base_url if base_url.endswith("/audio/speech") else base_url + "/audio/speech"
-    payload = json.dumps({
+    payload_obj = {
         "model": model,
         "input": clean_text,
         "voice": voice,
         "response_format": "mp3",
-    }).encode("utf-8")
+    }
+    if "siliconflow" in base_url.lower():
+        payload_obj["sample_rate"] = 32000
+        payload_obj["speed"] = 1.0
+    payload = json.dumps(payload_obj).encode("utf-8")
     req = urllib.request.Request(
         endpoint,
         data=payload,
@@ -332,8 +336,8 @@ def synth_gemini_tts_wav(clean_text, lang="zh-CN", voice_pref="gemini-fairy", mo
     return None, last_err if "last_err" in locals() else "Gemini TTS 失败"
 
 
-def synth_neural_tts_mp3(text, lang="zh-CN", voice_pref="gemini-fairy", mood="chat"):
-    """四级零 AI 感语音合成引擎：预烘焙童声包 -> 自配 CosyVoice/OpenAI 大模型 TTS -> Gemini 3.8 大模型语音 -> 0Hz 纯净 Edge 兜底。"""
+def synth_neural_tts_mp3(text, lang="zh-CN", voice_pref="gemini-fairy", mood="chat", bypass_pack=False):
+    """四级零 AI 感语音合成引擎：预烘焙童声包 -> 硅基流动 CosyVoice2/自配大模型 TTS -> Gemini 3.8 大模型语音 -> 0Hz 纯净 Edge 兜底。"""
     clean = _clean_tts_text(text)
     if not clean:
         return None, "文本为空", "none"
@@ -341,9 +345,9 @@ def synth_neural_tts_mp3(text, lang="zh-CN", voice_pref="gemini-fairy", mood="ch
     lang_l = str(lang or "zh-CN").lower()
     is_zh = lang_l.startswith("zh") or not lang_l
 
-    # 1) 命中预烘焙真人级童声包（毫秒级响应，断网/WorkBuddy 同样零 AI 感）
-    if is_zh and voice_pref in ("gemini-fairy", "zh-yunxia", ""):
-        packed = lookup_voice_pack(clean, voice_pref or "gemini-fairy")
+    # 1) 命中预烘焙真人级童声包（毫秒级响应，断网/WorkBuddy 同样零 AI 感；试听时可跳过以验证实时接口）
+    if (not bypass_pack) and is_zh and voice_pref in ("custom-llm-tts", "gemini-fairy", "zh-yunxia", ""):
+        packed = lookup_voice_pack(clean, "gemini-fairy")
         if packed:
             return packed, None, "studio-voice-pack"
 
@@ -352,7 +356,8 @@ def synth_neural_tts_mp3(text, lang="zh-CN", voice_pref="gemini-fairy", mood="ch
         cfg = load_config()
         audio, err = synth_custom_openai_tts(clean, cfg)
         if audio:
-            return audio, None, "custom-llm-tts"
+            tag = "siliconflow-cosyvoice2" if "siliconflow" in str(cfg.get("ttsBaseUrl", "")).lower() else "custom-llm-tts"
+            return audio, None, tag
 
     # 3) Google Gemini 3.8 Flash 原生大模型语音（零播音腔、真呼吸笑意）
     if is_zh and (voice_pref in GEMINI_VOICE_PROFILES or voice_pref == "custom-llm-tts") and HAS_GEMINI_TTS:
@@ -540,16 +545,19 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
         if self.path == "/api/health":
             with _CTRL_LOCK:
                 online_kiosks = len(_CTRL_SUBSCRIBERS)
+            cfg = load_config()
+            has_custom_tts = bool(str(cfg.get("ttsBaseUrl", "")).strip() and str(cfg.get("ttsApiKey", "")).strip())
             self._send_json(200, {
                 "ok": True,
-                "version": "5.2",
-                "neural_tts": HAS_GEMINI_TTS or HAS_EDGE_TTS,
+                "version": "5.3",
+                "neural_tts": has_custom_tts or HAS_GEMINI_TTS or HAS_EDGE_TTS,
+                "custom_tts": has_custom_tts,
                 "gemini_tts": HAS_GEMINI_TTS,
                 "edge_tts": HAS_EDGE_TTS,
-                "default_voice": "gemini-fairy",
+                "default_voice": cfg.get("voice") or ("custom-llm-tts" if has_custom_tts else "gemini-fairy"),
                 "online_kiosks": online_kiosks,
                 "service": "yunnan-heritage-robot",
-                "config": load_config(),
+                "config": cfg,
                 "recordings": list_recordings(),
             })
             return
@@ -820,8 +828,9 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
             audio_bytes, tts_err, tts_engine = synth_neural_tts_mp3(
                 text=data.get("text", ""),
                 lang=data.get("lang", "zh-CN"),
-                voice_pref=data.get("voice") or "gemini-fairy",
+                voice_pref=data.get("voice") or "custom-llm-tts",
                 mood=data.get("mood", "chat"),
+                bypass_pack=bool(data.get("bypass_pack", False)),
             )
             if not audio_bytes:
                 self._send_json(503, {"ok": False, "error": tts_err or "TTS不可用"})

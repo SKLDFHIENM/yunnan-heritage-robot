@@ -32,7 +32,7 @@ PY
 echo "      语法校验通过！"
 
 echo "[2/5] 正在进行防 API Key 泄露扫描..."
-if grep -rnE "sk-[A-Za-z0-9]{20,}" index.html server.py README.md docs/ 2>/dev/null; then
+if grep -rnE "(sk|pk)-[A-Za-z0-9]{20,}" index.html admin.html server.py README.md docs/ 2>/dev/null; then
   echo "[拦截] 检测到疑似明文 API Key，已中止提交！"
   exit 1
 fi

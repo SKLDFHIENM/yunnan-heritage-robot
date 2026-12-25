@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>小滇灵 · 云岭非遗 14 寸多模态交互展屏 v5.2</title>
+  <title>小滇灵 · 云岭非遗 14 寸多模态交互展屏 v5.3</title>
   <style>
     :root {
       --bg-top: #f7f3e8;
@@ -1031,7 +1031,7 @@
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(clean);
         u.lang = langCode || "zh-CN";
-        const isKid = ["gemini-fairy", "gemini-puck", "gemini-zephyr", "zh-yunxia", "zh-yunxia-raw", "zh-kid-girl"].includes(state.config.voice || "gemini-fairy");
+        const isKid = ["custom-llm-tts", "gemini-fairy", "gemini-puck", "gemini-zephyr", "zh-yunxia", "zh-yunxia-raw", "zh-kid-girl"].includes(state.config.voice || "custom-llm-tts");
         u.rate = isKid ? 1.0 : (Number(state.config.rate) || 1.02);
         u.pitch = isKid ? 1.15 : (Number(state.config.pitch) || 1.04);
         u.onend = () => onDone && onDone();

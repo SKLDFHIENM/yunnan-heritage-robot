@@ -214,7 +214,8 @@
     <section class="panel">
       <h2>⚙️ AI 视觉大模型、真人神经语音与迎宾配置（保存即热同步至前台，无需刷新）</h2>
       <div class="row">
-        <button class="btn" style="min-height:36px;padding:6px 12px;" data-preset="glm4v">⭐ 智谱 GLM-4V-Flash（免费看图）</button>
+        <button class="btn" style="min-height:36px;padding:6px 12px;" data-preset="siliconflow">🚀 硅基流动 Qwen3-VL-8B（大陆直连看图）</button>
+        <button class="btn" style="min-height:36px;padding:6px 12px;" data-preset="glm4v">⭐ 智谱 GLM-4V-Flash（看图）</button>
         <button class="btn" style="min-height:36px;padding:6px 12px;" data-preset="qwenvl">⭐ 通义 Qwen-VL-Plus（看图）</button>
         <button class="btn" style="min-height:36px;padding:6px 12px;" data-preset="deepseek">DeepSeek（纯文本）</button>
       </div>
@@ -230,11 +231,11 @@
           <label>真人级零 AI 感声音（支持大模型原生童声）</label>
           <div class="row" style="flex-wrap:nowrap;">
             <select id="cfg-voice" style="flex:1;min-width:0;">
-              <option value="gemini-fairy">🐣 软萌小滇灵 · 奶萌娃音（推荐·零AI感大模型声线）</option>
-              <option value="gemini-puck">👦 调皮小灵童 · 呆萌男孩（零AI感自然笑意）</option>
-              <option value="gemini-zephyr">🍬 软糯萌团子 · 温柔软声（零AI感自然呼吸）</option>
-              <option value="gemini-natural">🌸 自然邻家姐姐 · 原生中文（零播音腔）</option>
-              <option value="custom-llm-tts">🚀 自定义大模型语音 API（CosyVoice2 / 百炼龙童）</option>
+              <option value="custom-llm-tts">🚀 硅基流动 CosyVoice2 · 专属克隆小滇灵（大陆直连·零AI感首选）</option>
+              <option value="gemini-fairy">🐣 软萌小滇灵 · Gemini 3.8 定制娃音（预览站零AI感）</option>
+              <option value="gemini-puck">👦 调皮小灵童 · Gemini 3.8 呆萌男孩（预览站零AI感）</option>
+              <option value="gemini-zephyr">🍬 软糯萌团子 · Gemini 3.8 温柔软声（预览站零AI感）</option>
+              <option value="gemini-natural">🌸 自然邻家姐姐 · Gemini 3.8 原生中文（零播音腔）</option>
               <option value="zh-tw-hsiaochen">☁️ 台湾软甜女声 · 晓臻（免费免Key低AI感兜底）</option>
               <option value="zh-yunxia-raw">🧒 云夏原声 0Hz（免费免Key童声兜底）</option>
               <option value="zh-xiaoyi">✨ 晓伊原声 0Hz（免费免Key活泼兜底）</option>
@@ -338,6 +339,7 @@
       document.querySelectorAll("[data-say]").forEach((b) => b.onclick = () => sendCmd({ cmd: "say", text: b.dataset.say, mood: "happy" }));
 
       const PRESETS = {
+        siliconflow: { baseUrl: "https://api.siliconflow.cn/v1", model: "Qwen/Qwen3-VL-8B-Instruct" },
         glm4v: { baseUrl: "https://open.bigmodel.cn/api/paas/v4", model: "glm-4v-flash" },
         qwenvl: { baseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1", model: "qwen-vl-plus" },
         deepseek: { baseUrl: "https://api.deepseek.com/v1", model: "deepseek-chat" }
@@ -359,7 +361,7 @@
             method: "POST", headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               text: "你好呀大朋友！我是云南小滇灵，快过来跟我一起玩嘛！",
-              lang: "zh-CN", voice: v, mood: "happy"
+              lang: "zh-CN", voice: v, mood: "happy", bypass_pack: true
             })
           });
           if (!r.ok) throw new Error("TTS不可用");
@@ -487,7 +489,7 @@
           const r = await fetch("api/health");
           if (r.ok) {
             const j = await r.json();
-            $("st-tts").textContent = j.gemini_tts ? "Gemini 3.8 零AI大模型语音✅" : (j.neural_tts ? "神经语音✅" : "本地降级");
+            $("st-tts").textContent = j.custom_tts ? "硅基流动 CosyVoice2 零AI童声✅" : (j.gemini_tts ? "Gemini 3.8 零AI大模型语音✅" : (j.neural_tts ? "神经语音✅" : "本地降级"));
             const c = j.config || {};
             if (c.mode) $("cfg-mode").value = c.mode;
             if (c.voice) $("cfg-voice").value = c.voice;
