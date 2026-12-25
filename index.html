@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>小滇灵 · 云岭非遗 14 寸多模态交互展屏 v5.3</title>
+  <title>小滇灵 · 云岭非遗 14 寸多模态交互展屏 v5.4</title>
   <style>
     :root {
       --bg-top: #f7f3e8;
@@ -857,8 +857,46 @@
         smilePct: 0,
         faceHoldMs: 0,
         lastGreetTs: 0,
-        greetIdx: 0
+        greetIdx: 0,
+        planBMode: false,
+        planBUntil: 0,
+        planBManual: false
       };
+
+      const PLAN_B_TIMEOUT_MS = 5000;
+      const PLAN_B_COOLDOWN_MS = 45000;
+
+      function isPlanBActive() {
+        if (state.planBManual || state.config.mode === "offline" || navigator.onLine === false) return true;
+        if (state.planBMode && Date.now() < state.planBUntil) return true;
+        if (state.planBMode && Date.now() >= state.planBUntil) {
+          state.planBMode = false;
+          updateBadgeText();
+        }
+        return false;
+      }
+
+      function enterPlanB(reason = "网络卡顿>5秒", manual = false) {
+        state.planBMode = true;
+        state.planBManual = Boolean(manual);
+        state.planBUntil = manual ? Number.MAX_SAFE_INTEGER : (Date.now() + PLAN_B_COOLDOWN_MS);
+        updateBadgeText();
+        showToast(`🛡️ ${reason}，已自动切换方案B离线真童声`);
+        logEvent("A/B容灾切换", reason, 5000, "方案B离线童声兜底");
+        reportKioskState();
+      }
+
+      function exitPlanB(silent = false) {
+        state.planBMode = false;
+        state.planBManual = false;
+        state.planBUntil = 0;
+        updateBadgeText();
+        if (!silent) showToast("🟢 网络已恢复，已切回方案A实时大模型模式");
+        reportKioskState();
+      }
+
+      window.addEventListener("offline", () => enterPlanB("检测到断网", false));
+      window.addEventListener("online", () => { if (!state.planBManual && state.planBMode) exitPlanB(false); });
 
       const $ = (id) => document.getElementById(id);
       const els = {
@@ -919,7 +957,7 @@
             view: state.view, ethnic: state.ethnic, baiStyle: state.baiStyle,
             camActive: state.camActive, liveChat: state.liveChat, speaking: state.speaking,
             fps: state.fps, faceDetected: state.faceDetected, smilePct: state.smilePct,
-            showMesh: state.showMesh, arScale: state.arScale
+            showMesh: state.showMesh, arScale: state.arScale, planBMode: isPlanBActive()
           })
         }).catch(() => {});
       }
@@ -1001,27 +1039,53 @@
       async function playOneUtterance(text, langCode = "zh-CN", mood = "chat", onDone) {
         const clean = String(text || "").replace(/[*#`_<>【】\[\]]+/g, "").trim();
         if (!clean) { if (onDone) onDone(); return; }
-        if (state.hasBackend && state.hasNeuralTts) {
+        const tryFetchTts = async (offlineOnly, timeoutMs) => {
+          if (ttsAbort) { try { ttsAbort.abort(); } catch (e) {} }
+          ttsAbort = new AbortController();
+          let timedOut = false;
+          const timer = setTimeout(() => { timedOut = true; try { ttsAbort.abort(); } catch (e) {} }, timeoutMs);
           try {
-            if (ttsAbort) { try { ttsAbort.abort(); } catch (e) {} }
-            ttsAbort = new AbortController();
             const r = await fetch("api/tts", {
               method: "POST", headers: { "Content-Type": "application/json" }, signal: ttsAbort.signal,
-              body: JSON.stringify({ text: clean, lang: langCode, voice: state.config.voice || "gemini-fairy", mood })
+              body: JSON.stringify({
+                text: clean, lang: langCode, voice: state.config.voice || "custom-llm-tts",
+                mood, offline_only: offlineOnly
+              })
             });
-            if (r.ok) {
-              const blob = await r.blob();
-              if (blob.size > 400) {
-                if (activeAudioUrl) URL.revokeObjectURL(activeAudioUrl);
-                activeAudioUrl = URL.createObjectURL(blob);
-                activeAudio = new Audio(activeAudioUrl);
-                activeAudio.onended = () => { activeAudio = null; onDone && onDone(); };
-                activeAudio.onerror = () => { activeAudio = null; fallbackTTS(clean, langCode, onDone); };
-                await activeAudio.play();
-                return;
-              }
-            }
-          } catch (e) { if (e && e.name === "AbortError") return; }
+            clearTimeout(timer);
+            if (!r.ok) return { ok: false, timedOut: false };
+            const eng = r.headers.get("X-TTS-Engine") || "";
+            if (eng.includes("plan-b-auto-5s") && !state.planBMode) enterPlanB("云端语音>5秒", false);
+            const blob = await r.blob();
+            return { ok: blob.size > 400, blob, timedOut: false };
+          } catch (e) {
+            clearTimeout(timer);
+            if (timedOut) return { ok: false, timedOut: true };
+            if (e && e.name === "AbortError") return { ok: false, userAborted: true };
+            return { ok: false, timedOut: false, netErr: true };
+          }
+        };
+
+        if (state.hasBackend && state.hasNeuralTts) {
+          const usePlanB = isPlanBActive();
+          let res = await tryFetchTts(usePlanB, usePlanB ? 3000 : PLAN_B_TIMEOUT_MS);
+          if (res.userAborted) return;
+          if (!res.ok && !usePlanB) {
+            enterPlanB(res.timedOut ? "语音等待超5秒" : "语音网络不可用", false);
+            res = await tryFetchTts(true, 3000);
+            if (res.userAborted) return;
+          }
+          if (res.ok && res.blob) {
+            try {
+              if (activeAudioUrl) URL.revokeObjectURL(activeAudioUrl);
+              activeAudioUrl = URL.createObjectURL(res.blob);
+              activeAudio = new Audio(activeAudioUrl);
+              activeAudio.onended = () => { activeAudio = null; onDone && onDone(); };
+              activeAudio.onerror = () => { activeAudio = null; fallbackTTS(clean, langCode, onDone); };
+              await activeAudio.play();
+              return;
+            } catch (e) {}
+          }
         }
         fallbackTTS(clean, langCode, onDone);
       }
@@ -1224,15 +1288,18 @@
         const frame = (state.config.vision !== "off" && state.camActive) ? captureFrameJpeg() : null;
         const eth = ETHNIC_DB[state.ethnic];
         const refs = searchArchive(q);
-        const useOnline = state.config.mode === "auto" && Boolean(state.config.apiKey.trim());
+        const useOnline = !isPlanBActive() && state.config.mode === "auto" && Boolean(state.config.apiKey.trim());
 
         if (useOnline && state.hasBackend) {
           const rag = refs.length ? "\n参考中国非遗网资料（口语转述勿念编号）：" + refs.map((r) => `${r.title}：${(r.detail_text || r.summary || "").slice(0, 180)}`).join("；") : "";
           const sys = `你是“小滇灵”，7岁呆萌奶气又好奇心爆棚的云南${eth.name}非遗文创小精灵。禁用公文官话、说明书口吻和Markdown符号，像可爱小朋友一样用奶萌短句和人聊天（偶尔带“呀、嘛、嘿嘿、哇塞”但别油腻），先用${eth.phrase.native}乖巧打招呼，若有画面可以夸夸对方穿搭或笑容，并自然讲出真实非遗小知识和云南与东盟民族团结故事，控制在65~120字。${rag}`;
           const content = frame ? [{ type: "text", text: q }, { type: "image_url", image_url: { url: frame } }] : q;
+          const chatCtrl = new AbortController();
+          let chatTimedOut = false;
+          const chatWatchdog = setTimeout(() => { chatTimedOut = true; try { chatCtrl.abort(); } catch (e) {} }, PLAN_B_TIMEOUT_MS);
           try {
             const resp = await fetch("api/chat_stream", {
-              method: "POST", headers: { "Content-Type": "application/json" },
+              method: "POST", headers: { "Content-Type": "application/json" }, signal: chatCtrl.signal,
               body: JSON.stringify({
                 baseUrl: state.config.baseUrl, apiKey: state.config.apiKey, model: state.config.model,
                 messages: [{ role: "system", content: sys }, ...state.history.slice(-6), { role: "user", content }]
@@ -1256,7 +1323,11 @@
                   try {
                     const d = JSON.parse(p)?.choices?.[0]?.delta?.content || "";
                     if (d) {
-                      if (firstMs === null) { firstMs = Math.round(performance.now() - t0); els.cloudSub.textContent = `✨ 小滇灵实时回答 · ${firstMs}ms`; }
+                      if (firstMs === null) {
+                        clearTimeout(chatWatchdog);
+                        firstMs = Math.round(performance.now() - t0);
+                        els.cloudSub.textContent = `✨ 小滇灵实时回答 · ${firstMs}ms`;
+                      }
                       full += d; sBuf += d;
                       els.cloudMain.textContent = full;
                       if (/[。！？!?\n]/.test(d) && sBuf.trim().length >= 8) { enqueueSpeech(sBuf, "chat"); sBuf = ""; }
@@ -1264,6 +1335,7 @@
                   } catch (e) {}
                 }
               }
+              clearTimeout(chatWatchdog);
               if (sBuf.trim()) enqueueSpeech(sBuf, "chat");
               if (full.trim()) {
                 state.history.push({ role: "user", content: q }, { role: "assistant", content: full.trim() });
@@ -1272,21 +1344,34 @@
                 state.thinking = false;
                 return;
               }
+            } else {
+              clearTimeout(chatWatchdog);
+              enterPlanB("大模型接口异常", false);
             }
-          } catch (e) {}
+          } catch (e) {
+            clearTimeout(chatWatchdog);
+            enterPlanB(chatTimedOut ? "大模型等待超5秒" : "网络连接中断", false);
+          }
         }
 
-        // 离线灵动知识库兜底
-        let ans = `${eth.phrase.native} 跟你说个超好玩的云南非遗吧！`;
-        if (refs.length) {
+        // 方案 B 离线灵动知识库 + 预烘焙零 AI 感真童声兜底（优先匹配已烘焙的 6 大非遗主题与问答）
+        let ans = eth.cuteGreets[0];
+        if (state.kb && state.kb.topics.length) {
+          const matchedTopic = state.kb.topics.find((t) =>
+            (q.includes("扎染") || q.includes("白族") || q.includes("大理")) && t.ethnicKey === "bai" ||
+            (q.includes("彝") || q.includes("火把") || q.includes("刺绣") || q.includes("楚雄")) && t.ethnicKey === "yi" ||
+            (q.includes("泼水") || q.includes("傣") || q.includes("版纳") || q.includes("东盟")) && t.ethnicName === "傣族" ||
+            (q.includes("景颇") || q.includes("目瑙")) && t.ethnicName === "景颇族" ||
+            (q.includes("哈尼") || q.includes("梯田") || q.includes("红河")) && t.ethnicName === "哈尼族" ||
+            (q.includes("纳西") || q.includes("东巴") || q.includes("丽江")) && t.ethnicName === "纳西族"
+          ) || state.kb.topics.find((t) => t.ethnicKey === state.ethnic) || state.kb.topics[0];
+          ans = matchedTopic.segments[0].zh;
+        } else if (refs.length) {
           ans = `${eth.phrase.native} 咱们非遗库里正好有《${refs[0].title}》：${(refs[0].detail_text || refs[0].summary || "").slice(0, 120)}……要不要点下面「非遗剧场」听听多语种版本呀？`;
-        } else if (state.kb && state.kb.topics.length) {
-          const tp = state.kb.topics.find((t) => t.ethnicKey === state.ethnic) || state.kb.topics[0];
-          ans = tp.segments[0].zh;
         }
         els.cloudMain.textContent = ans;
-        els.cloudSub.textContent = "✨ 小滇灵非遗知识库即时回应";
-        logEvent("语音互动", q, Math.max(3, Math.round(performance.now() - t0)), "离线非遗库");
+        els.cloudSub.textContent = isPlanBActive() ? "🛡️ 方案B离线真童声即时兜底 · 0延迟" : "✨ 小滇灵非遗知识库即时回应";
+        logEvent("语音互动", q, Math.max(3, Math.round(performance.now() - t0)), isPlanBActive() ? "方案B离线童声兜底" : "离线非遗库");
         state.thinking = false;
         enqueueSpeech(ans, "chat");
       }
@@ -1557,7 +1642,8 @@
       function updateBadgeText() {
         const eth = ETHNIC_DB[state.ethnic];
         const sense = state.camActive ? (mp.ready ? "468点3D感应中" : "摄像头感应中") : "待唤醒";
-        els.badgeText.textContent = `小滇灵 · ${eth.name}（${sense}）`;
+        const modeTag = (state.planBMode || state.planBManual || navigator.onLine === false) ? " · 方案B离线兜底" : "";
+        els.badgeText.textContent = `小滇灵 · ${eth.name}（${sense}${modeTag}）`;
       }
 
       function syncEthnic(key, style = null) {
@@ -1652,6 +1738,9 @@
                 state.arScale = 1.0; state.manualAnchor = null;
               } else if (msg.cmd === "stop") {
                 pauseTheater(false); stopAllAudio(false);
+              } else if (msg.cmd === "plan_b") {
+                if (msg.value) enterPlanB("后台手动切方案B", true);
+                else exitPlanB(false);
               } else if (msg.cmd === "config_updated" && msg.config) {
                 Object.assign(state.config, msg.config);
                 showToast("后台配置已热同步生效");

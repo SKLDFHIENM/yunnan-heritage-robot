@@ -143,8 +143,8 @@
   <div class="wrap">
     <header class="header">
       <div>
-        <h1>🎛️ 小滇灵 · 独立后台总控台（v5.1 呆萌童声版）</h1>
-        <div class="header-sub">专控模特胸前 14 英寸展屏：实时遥控切换画面、触发卖萌打招呼、隔空代说话、配大模型与导出评委数据</div>
+        <h1>🎛️ 小滇灵 · 独立后台总控台（v5.4 A+B 双保险版）</h1>
+        <div class="header-sub">专控 14 寸展屏：硅基流动方案 A 实时克隆童声 + 5 秒无网/卡顿自动秒切方案 B 全量离线真童声兜底</div>
       </div>
       <a class="open-front" href="./" target="_blank" rel="noopener">🖥️ 打开前台 14 寸展屏</a>
     </header>
@@ -184,6 +184,7 @@
         <div style="font-size:12px;font-weight:700;color:var(--sub);">卖萌动作 & 评委工程模式（AR 调试）：</div>
         <div class="btn-grid">
           <button class="btn primary" data-cmd='{"cmd":"greet"}'>💖 触发卖萌打招呼</button>
+          <button class="btn" id="btn-toggle-planb">🛡️ 方案B离线兜底：自动(5秒切换)</button>
           <button class="btn" id="btn-toggle-mesh">🕸️ 468点3D网格：关</button>
           <button class="btn" data-cmd='{"cmd":"scale","delta":-0.08}'>➖ 缩小盛装</button>
           <button class="btn" data-cmd='{"cmd":"scale","delta":0.08}'>➕ 放大盛装</button>
@@ -329,6 +330,13 @@
         sendCmd({ cmd: "mesh", value: meshOn });
       };
 
+      let forcePlanB = false;
+      $("btn-toggle-planb").onclick = () => {
+        forcePlanB = !forcePlanB;
+        $("btn-toggle-planb").textContent = forcePlanB ? "🟠 方案B强制兜底中（点此恢复A）" : "🛡️ 方案B离线兜底：自动(5秒切换)";
+        sendCmd({ cmd: "plan_b", value: forcePlanB });
+      };
+
       $("btn-say-now").onclick = () => {
         const txt = $("say-input").value.trim();
         if (!txt) return;
@@ -464,7 +472,7 @@
             $("st-view").textContent = VIEW_MAP[s.view] || s.view || "--";
             $("st-ethnic").textContent = (ETH_MAP[s.ethnic] || s.ethnic || "--") + (s.ethnic === "bai" ? (s.baiStyle === "female" ? "(女)" : "(男)") : "");
             $("st-fps").textContent = (s.fps || 0) + " FPS";
-            $("st-face").textContent = s.faceDetected ? `已锁定 · 微笑${s.smilePct || 0}%` : "未入镜";
+            $("st-face").textContent = (s.faceDetected ? `已锁定 · 微笑${s.smilePct || 0}%` : "未入镜") + (s.planBMode ? " | 🟠方案B中" : "");
           }
         } catch (e) {}
       }
@@ -489,7 +497,8 @@
           const r = await fetch("api/health");
           if (r.ok) {
             const j = await r.json();
-            $("st-tts").textContent = j.custom_tts ? "硅基流动 CosyVoice2 零AI童声✅" : (j.gemini_tts ? "Gemini 3.8 零AI大模型语音✅" : (j.neural_tts ? "神经语音✅" : "本地降级"));
+            const pCnt = j.voice_pack_count || 0;
+            $("st-tts").textContent = (j.custom_tts ? "方案A硅基克隆✅" : (j.gemini_tts ? "Gemini 3.8✅" : "兜底")) + ` + 方案B(${pCnt}条)`;
             const c = j.config || {};
             if (c.mode) $("cfg-mode").value = c.mode;
             if (c.voice) $("cfg-voice").value = c.voice;

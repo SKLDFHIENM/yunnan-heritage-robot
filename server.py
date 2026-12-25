@@ -44,8 +44,11 @@ _KIOSK_STATE = {
     "smilePct": 0,
     "showMesh": False,
     "arScale": 1.0,
+    "planBMode": False,
     "updatedAt": 0,
 }
+_CLOUD_TTS_COOLDOWN_UNTIL = 0.0
+_VOICE_PACK_MTIME = 0.0
 
 
 def broadcast_control(payload):
@@ -202,34 +205,55 @@ def _clean_tts_text(text):
     return re.sub(r"[*#`_<>【】\[\]]+", "", clean)[:600]
 
 
-def lookup_voice_pack(clean_text, voice_pref="gemini-fairy"):
-    """优先命中离线预烘焙的电影级零 AI 感童声包（0.01s 零延迟，离线/WorkBuddy 零 Key 同样生效）。"""
-    global _VOICE_PACK_CACHE
-    if _VOICE_PACK_CACHE is None:
+def _load_voice_pack_manifest():
+    global _VOICE_PACK_CACHE, _VOICE_PACK_MTIME
+    if not os.path.isfile(VOICE_PACK_MANIFEST):
         _VOICE_PACK_CACHE = {}
-        if os.path.isfile(VOICE_PACK_MANIFEST):
-            try:
-                with open(VOICE_PACK_MANIFEST, "r", encoding="utf-8") as f:
-                    data = json.load(f)
-                    if isinstance(data, dict):
-                        _VOICE_PACK_CACHE = data
-            except Exception:
-                _VOICE_PACK_CACHE = {}
-    if not _VOICE_PACK_CACHE:
+        return _VOICE_PACK_CACHE
+    try:
+        mtime = os.path.getmtime(VOICE_PACK_MANIFEST)
+        if _VOICE_PACK_CACHE is None or mtime != _VOICE_PACK_MTIME:
+            with open(VOICE_PACK_MANIFEST, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                _VOICE_PACK_CACHE = data if isinstance(data, dict) else {}
+                _VOICE_PACK_MTIME = mtime
+    except Exception:
+        _VOICE_PACK_CACHE = _VOICE_PACK_CACHE or {}
+    return _VOICE_PACK_CACHE
+
+
+def lookup_voice_pack(clean_text, voice_pref="gemini-fairy", allow_fuzzy=False):
+    """优先命中离线预烘焙的电影级零 AI 感童声包（0.01s 零延迟；离线/5秒熔断兜底时支持关键词语义匹配）。"""
+    pack = _load_voice_pack_manifest()
+    if not pack:
         return None
-    # 精确匹配（同声线优先，若请求默认声线也兼容匹配）
-    for key in (f"{voice_pref}|{clean_text}", f"gemini-fairy|{clean_text}" if voice_pref in ("gemini-fairy", "zh-yunxia") else ""):
-        rel = _VOICE_PACK_CACHE.get(key) if key else None
-        if rel:
+    for key in (clean_text, f"{voice_pref}|{clean_text}", f"gemini-fairy|{clean_text}"):
+        rel = pack.get(key) if key else None
+        if isinstance(rel, str):
             fpath = os.path.join(VOICE_PACK_DIR, os.path.basename(rel))
             if os.path.isfile(fpath) and os.path.getsize(fpath) > 512:
                 with open(fpath, "rb") as f:
                     return f.read()
+    if allow_fuzzy:
+        kw_map = pack.get("_keywords", {})
+        if isinstance(kw_map, dict):
+            chosen = None
+            for kw, rel in kw_map.items():
+                if kw != "_default" and kw in clean_text:
+                    chosen = rel
+                    break
+            if not chosen:
+                chosen = kw_map.get("_default")
+            if isinstance(chosen, str):
+                fpath = os.path.join(VOICE_PACK_DIR, os.path.basename(chosen))
+                if os.path.isfile(fpath) and os.path.getsize(fpath) > 512:
+                    with open(fpath, "rb") as f:
+                        return f.read()
     return None
 
 
-def synth_custom_openai_tts(clean_text, cfg):
-    """调用用户自配的 OpenAI 兼容零 AI 感大模型语音（硅基流动 CosyVoice2 / 百炼 / FishAudio / OpenAI）。"""
+def synth_custom_openai_tts(clean_text, cfg, timeout=5.0):
+    """调用用户自配的 OpenAI 兼容零 AI 感大模型语音（硅基流动 CosyVoice2 / 百炼 / FishAudio，严格 5 秒超时防卡死）。"""
     base_url = str(cfg.get("ttsBaseUrl", "")).strip().rstrip("/")
     api_key = str(cfg.get("ttsApiKey", "")).strip()
     model = str(cfg.get("ttsModel", "")).strip() or "FunAudioLLM/CosyVoice2-0.5B"
@@ -261,12 +285,12 @@ def synth_custom_openai_tts(clean_text, cfg):
         headers={
             "Content-Type": "application/json",
             "Authorization": f"Bearer {api_key}",
-            "User-Agent": "YunnanHeritageRobot/5.2",
+            "User-Agent": "YunnanHeritageRobot/5.4",
         },
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=22) as resp:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
             audio = resp.read()
             if len(audio) > 512:
                 with open(out_path, "wb") as f:
@@ -277,7 +301,7 @@ def synth_custom_openai_tts(clean_text, cfg):
                     pass
                 return audio, None
     except Exception as exc:
-        return None, f"自定义 TTS 失败: {exc}"
+        return None, f"自定义 TTS 超时或失败: {exc}"
     return None, "自定义 TTS 返回空音频"
 
 
@@ -336,8 +360,9 @@ def synth_gemini_tts_wav(clean_text, lang="zh-CN", voice_pref="gemini-fairy", mo
     return None, last_err if "last_err" in locals() else "Gemini TTS 失败"
 
 
-def synth_neural_tts_mp3(text, lang="zh-CN", voice_pref="gemini-fairy", mood="chat", bypass_pack=False):
-    """四级零 AI 感语音合成引擎：预烘焙童声包 -> 硅基流动 CosyVoice2/自配大模型 TTS -> Gemini 3.8 大模型语音 -> 0Hz 纯净 Edge 兜底。"""
+def synth_neural_tts_mp3(text, lang="zh-CN", voice_pref="custom-llm-tts", mood="chat", bypass_pack=False, offline_only=False):
+    """A+B 双保险 5 秒熔断语音引擎：离线方案 B 全量童声包 <-> 硅基流动 CosyVoice2 <-> Gemini 3.8 <-> 0Hz 纯净 Edge。"""
+    global _CLOUD_TTS_COOLDOWN_UNTIL
     clean = _clean_tts_text(text)
     if not clean:
         return None, "文本为空", "none"
@@ -345,26 +370,51 @@ def synth_neural_tts_mp3(text, lang="zh-CN", voice_pref="gemini-fairy", mood="ch
     lang_l = str(lang or "zh-CN").lower()
     is_zh = lang_l.startswith("zh") or not lang_l
 
-    # 1) 命中预烘焙真人级童声包（毫秒级响应，断网/WorkBuddy 同样零 AI 感；试听时可跳过以验证实时接口）
-    if (not bypass_pack) and is_zh and voice_pref in ("custom-llm-tts", "gemini-fairy", "zh-yunxia", ""):
-        packed = lookup_voice_pack(clean, "gemini-fairy")
+    # 0) 强制方案 B 离线兜底模式（前端 5 秒熔断 / 检测到无网 / 后台手动切方案 B）
+    if offline_only and is_zh:
+        packed = lookup_voice_pack(clean, "gemini-fairy", allow_fuzzy=True)
         if packed:
-            return packed, None, "studio-voice-pack"
+            return packed, None, "plan-b-offline-pack"
 
-    # 2) 用户自配第三方零 AI 感大模型 TTS（硅基流动 CosyVoice2 / 阿里云百炼 / FishAudio）
-    if voice_pref == "custom-llm-tts":
+    # 1) 精确命中预烘焙真人级童声包（0.01s 零延迟，省流量零卡顿；后台试听可传 bypass_pack 跳过）
+    if (not bypass_pack) and is_zh and voice_pref in ("custom-llm-tts", "gemini-fairy", "zh-yunxia", ""):
+        packed = lookup_voice_pack(clean, "gemini-fairy", allow_fuzzy=False)
+        if packed:
+            return packed, None, "plan-b-studio-pack"
+
+    # 2) 方案 A：用户自配国内直连大模型 TTS（硅基流动 CosyVoice2 / 百炼），严格 5 秒超时并触发 30 秒熔断切方案 B
+    if voice_pref == "custom-llm-tts" and (bypass_pack or time.time() >= _CLOUD_TTS_COOLDOWN_UNTIL):
         cfg = load_config()
-        audio, err = synth_custom_openai_tts(clean, cfg)
+        audio, err = synth_custom_openai_tts(clean, cfg, timeout=5.0)
         if audio:
+            _CLOUD_TTS_COOLDOWN_UNTIL = 0.0
             tag = "siliconflow-cosyvoice2" if "siliconflow" in str(cfg.get("ttsBaseUrl", "")).lower() else "custom-llm-tts"
             return audio, None, tag
+        if not bypass_pack:
+            _CLOUD_TTS_COOLDOWN_UNTIL = time.time() + 30.0
+            if is_zh:
+                packed = lookup_voice_pack(clean, "gemini-fairy", allow_fuzzy=True)
+                if packed:
+                    return packed, None, "plan-b-auto-5s-fallback"
+
+    # 若方案 A 处于 30 秒熔断冷却期，直接走方案 B 离线真童声包避免再次卡顿
+    if (not bypass_pack) and is_zh and voice_pref == "custom-llm-tts" and time.time() < _CLOUD_TTS_COOLDOWN_UNTIL:
+        packed = lookup_voice_pack(clean, "gemini-fairy", allow_fuzzy=True)
+        if packed:
+            return packed, None, "plan-b-cooldown-pack"
 
     # 3) Google Gemini 3.8 Flash 原生大模型语音（零播音腔、真呼吸笑意）
-    if is_zh and (voice_pref in GEMINI_VOICE_PROFILES or voice_pref == "custom-llm-tts") and HAS_GEMINI_TTS:
+    if is_zh and (voice_pref in GEMINI_VOICE_PROFILES or (voice_pref == "custom-llm-tts" and bypass_pack)) and HAS_GEMINI_TTS:
         gv = voice_pref if voice_pref in GEMINI_VOICE_PROFILES else "gemini-fairy"
         audio, err = synth_gemini_tts_wav(clean, lang=lang or "zh-CN", voice_pref=gv, mood=mood)
         if audio:
             return audio, None, f"gemini-3.8-flash-tts:{gv}"
+
+    # 4) 若所有云端失败，优先回落方案 B 预烘焙真童声包，其次才是 0Hz Edge TTS
+    if is_zh and not bypass_pack:
+        packed = lookup_voice_pack(clean, "gemini-fairy", allow_fuzzy=True)
+        if packed:
+            return packed, None, "plan-b-offline-pack"
 
     # 4) 0Hz 纯净 Edge Neural TTS 兜底（彻底去掉毁音色变调）
     if not HAS_EDGE_TTS:
@@ -547,13 +597,15 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
                 online_kiosks = len(_CTRL_SUBSCRIBERS)
             cfg = load_config()
             has_custom_tts = bool(str(cfg.get("ttsBaseUrl", "")).strip() and str(cfg.get("ttsApiKey", "")).strip())
+            pack_files = len([f for f in os.listdir(VOICE_PACK_DIR) if f.endswith((".wav", ".mp3"))]) if os.path.isdir(VOICE_PACK_DIR) else 0
             self._send_json(200, {
                 "ok": True,
-                "version": "5.3",
-                "neural_tts": has_custom_tts or HAS_GEMINI_TTS or HAS_EDGE_TTS,
+                "version": "5.4",
+                "neural_tts": has_custom_tts or HAS_GEMINI_TTS or HAS_EDGE_TTS or pack_files > 0,
                 "custom_tts": has_custom_tts,
                 "gemini_tts": HAS_GEMINI_TTS,
                 "edge_tts": HAS_EDGE_TTS,
+                "voice_pack_count": pack_files,
                 "default_voice": cfg.get("voice") or ("custom-llm-tts" if has_custom_tts else "gemini-fairy"),
                 "online_kiosks": online_kiosks,
                 "service": "yunnan-heritage-robot",
@@ -633,14 +685,14 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
         resp = None
         vision_fallback = False
         try:
-            resp = urllib.request.urlopen(req, timeout=18)
+            resp = urllib.request.urlopen(req, timeout=5.0)
         except urllib.error.HTTPError as he:
             # 若视觉模型参数被纯文本模型拒绝，自动去掉图像重试一次
             cleaned, had_img = strip_images_from_messages(messages)
             if had_img and he.code in (400, 404, 422):
                 try:
                     req2 = build_llm_request(base_url, api_key, model, cleaned, stream=True)
-                    resp = urllib.request.urlopen(req2, timeout=18)
+                    resp = urllib.request.urlopen(req2, timeout=5.0)
                     vision_fallback = True
                 except Exception as exc2:
                     self._send_json(502, {"ok": False, "error": f"上游降级重试失败: {exc2}"})
@@ -831,6 +883,7 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
                 voice_pref=data.get("voice") or "custom-llm-tts",
                 mood=data.get("mood", "chat"),
                 bypass_pack=bool(data.get("bypass_pack", False)),
+                offline_only=bool(data.get("offline_only", False)),
             )
             if not audio_bytes:
                 self._send_json(503, {"ok": False, "error": tts_err or "TTS不可用"})
