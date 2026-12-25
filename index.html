@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>小滇灵 · 云岭非遗 14 寸多模态交互展屏 v5.4</title>
+  <title>小滇灵 · 云岭非遗 14 寸多模态交互展屏 v5.5</title>
   <style>
     :root {
       --bg-top: #f7f3e8;
@@ -844,6 +844,7 @@
         },
         hasBackend: false,
         hasNeuralTts: false,
+        hasLlmKey: false,
         camActive: false,
         liveChat: false,
         speaking: false,
@@ -1288,7 +1289,7 @@
         const frame = (state.config.vision !== "off" && state.camActive) ? captureFrameJpeg() : null;
         const eth = ETHNIC_DB[state.ethnic];
         const refs = searchArchive(q);
-        const useOnline = !isPlanBActive() && state.config.mode === "auto" && Boolean(state.config.apiKey.trim());
+        const useOnline = !isPlanBActive() && state.config.mode === "auto" && Boolean(state.hasLlmKey || (state.config.apiKey && state.config.apiKey.trim()));
 
         if (useOnline && state.hasBackend) {
           const rag = refs.length ? "\n参考中国非遗网资料（口语转述勿念编号）：" + refs.map((r) => `${r.title}：${(r.detail_text || r.summary || "").slice(0, 180)}`).join("；") : "";
@@ -1743,6 +1744,7 @@
                 else exitPlanB(false);
               } else if (msg.cmd === "config_updated" && msg.config) {
                 Object.assign(state.config, msg.config);
+                if (typeof msg.has_llm_key === "boolean") state.hasLlmKey = msg.has_llm_key;
                 showToast("后台配置已热同步生效");
               }
               reportKioskState();
@@ -1824,6 +1826,7 @@
             const j = await r.json();
             state.hasBackend = true;
             state.hasNeuralTts = Boolean(j.neural_tts);
+            state.hasLlmKey = Boolean(j.has_llm_key || (j.config && j.config.apiKey));
             if (j.config) Object.assign(state.config, j.config);
             if (j.recordings) Object.assign(state.recordings, j.recordings);
           }

@@ -16,10 +16,13 @@ import base64
 import csv
 import datetime
 import hashlib
+import hmac
+import http.cookies
 import json
 import os
 import queue
 import re
+import secrets
 import shutil
 import subprocess
 import sys
@@ -28,6 +31,41 @@ import time
 import urllib.error
 import urllib.request
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+# ================= v5.5 后台管理员会话鉴权（仅存加盐 SHA-256 哈希，零明文泄露） =================
+_ADMIN_PWD_SALT = "yn_heritage_admin_v55:"
+DEFAULT_ADMIN_PWD_HASH = "a093966b7dbb5b7ac7bddb9605eb8912632f038cee2d8150f0f6bf3e93caadaf"
+_AUTH_LOCK = threading.Lock()
+_ADMIN_SESSIONS = {}  # token -> expire_ts
+_LOGIN_FAILS = {}     # ip -> (fail_count, lock_until)
+_ADMIN_SESSION_TTL = 86400
+
+
+def hash_admin_pwd(pwd):
+    return hashlib.sha256((_ADMIN_PWD_SALT + str(pwd or "")).encode("utf-8")).hexdigest()
+
+
+def verify_admin_pwd(pwd):
+    cand = str(pwd or "").strip()
+    if not cand:
+        return False
+    env_pwd = os.environ.get("ADMIN_PASSWORD", "").strip()
+    if env_pwd:
+        return hmac.compare_digest(cand, env_pwd)
+    cfg = load_config()
+    stored_hash = str(cfg.get("adminPasswordHash", "")).strip() or DEFAULT_ADMIN_PWD_HASH
+    return hmac.compare_digest(hash_admin_pwd(cand), stored_hash)
+
+
+def sanitize_public_config(cfg):
+    """剥离所有敏感密钥与密码哈希，供未登录的前台 14 寸展屏安全读取。"""
+    if not isinstance(cfg, dict):
+        return {}
+    safe = dict(cfg)
+    for k in ("apiKey", "ttsApiKey", "adminPasswordHash", "newAdminPassword"):
+        if k in safe:
+            safe[k] = ""
+    return safe
 
 # ================= v5.0 前后台实时遥控总线（极轻量 SSE 广播） =================
 _CTRL_LOCK = threading.Lock()
@@ -591,16 +629,58 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
         except Exception:
             return None, "JSON 解析失败"
 
+    def _extract_admin_token(self):
+        tok = str(self.headers.get("X-Admin-Token", "")).strip()
+        if tok:
+            return tok
+        cookie_hdr = self.headers.get("Cookie", "")
+        if cookie_hdr:
+            c = http.cookies.SimpleCookie()
+            try:
+                c.load(cookie_hdr)
+                if "yn_admin_token" in c:
+                    return str(c["yn_admin_token"].value).strip()
+            except Exception:
+                pass
+        return ""
+
+    def _is_admin_authed(self):
+        tok = self._extract_admin_token()
+        if not tok:
+            return False
+        now = time.time()
+        with _AUTH_LOCK:
+            exp = _ADMIN_SESSIONS.get(tok, 0)
+            if exp > now:
+                return True
+            if tok in _ADMIN_SESSIONS:
+                _ADMIN_SESSIONS.pop(tok, None)
+        return False
+
+    def _require_admin(self):
+        if self._is_admin_authed():
+            return True
+        self._send_json(401, {"ok": False, "auth_required": True, "error": "需要输入后台管理员密码"})
+        return False
+
     def do_GET(self):
+        if self.path == "/api/admin/check":
+            self._send_json(200, {"ok": True, "authenticated": self._is_admin_authed()})
+            return
         if self.path == "/api/health":
             with _CTRL_LOCK:
                 online_kiosks = len(_CTRL_SUBSCRIBERS)
             cfg = load_config()
+            is_admin = self._is_admin_authed()
             has_custom_tts = bool(str(cfg.get("ttsBaseUrl", "")).strip() and str(cfg.get("ttsApiKey", "")).strip())
+            has_llm_key = bool(str(cfg.get("apiKey", "")).strip())
             pack_files = len([f for f in os.listdir(VOICE_PACK_DIR) if f.endswith((".wav", ".mp3"))]) if os.path.isdir(VOICE_PACK_DIR) else 0
+            out_cfg = {k: v for k, v in cfg.items() if k != "adminPasswordHash"} if is_admin else sanitize_public_config(cfg)
             self._send_json(200, {
                 "ok": True,
-                "version": "5.4",
+                "version": "5.5",
+                "authenticated": is_admin,
+                "has_llm_key": has_llm_key,
                 "neural_tts": has_custom_tts or HAS_GEMINI_TTS or HAS_EDGE_TTS or pack_files > 0,
                 "custom_tts": has_custom_tts,
                 "gemini_tts": HAS_GEMINI_TTS,
@@ -609,20 +689,26 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
                 "default_voice": cfg.get("voice") or ("custom-llm-tts" if has_custom_tts else "gemini-fairy"),
                 "online_kiosks": online_kiosks,
                 "service": "yunnan-heritage-robot",
-                "config": cfg,
+                "config": out_cfg,
                 "recordings": list_recordings(),
             })
             return
         if self.path == "/api/kiosk/state":
+            if not self._require_admin():
+                return
             with _CTRL_LOCK:
                 st = dict(_KIOSK_STATE)
                 st["online_clients"] = len(_CTRL_SUBSCRIBERS)
             self._send_json(200, {"ok": True, "state": st})
             return
         if self.path == "/api/logs":
+            if not self._require_admin():
+                return
             self._send_json(200, {"ok": True, "logs": read_recent_logs(60)})
             return
         if self.path == "/api/logs/csv":
+            if not self._require_admin():
+                return
             if os.path.isfile(LOG_CSV_PATH):
                 with open(LOG_CSV_PATH, "rb") as f:
                     data = f.read()
@@ -673,9 +759,10 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
         super().do_GET()
 
     def _handle_chat_stream(self, data):
-        base_url = str(data.get("baseUrl", "")).strip().rstrip("/")
-        api_key = str(data.get("apiKey", "")).strip()
-        model = str(data.get("model", "glm-4v-flash")).strip()
+        saved_cfg = load_config()
+        base_url = (str(data.get("baseUrl", "")).strip() or str(saved_cfg.get("baseUrl", "")).strip()).rstrip("/")
+        api_key = str(data.get("apiKey", "")).strip() or str(saved_cfg.get("apiKey", "")).strip()
+        model = str(data.get("model", "")).strip() or str(saved_cfg.get("model", "glm-4v-flash")).strip()
         messages = data.get("messages", [])
         if not (base_url.startswith("http://") or base_url.startswith("https://")) or not api_key:
             self._send_json(400, {"ok": False, "error": "缺少有效的 API Base URL 或 API Key"})
@@ -738,9 +825,10 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
                 pass
 
     def _handle_chat_sync(self, data):
-        base_url = str(data.get("baseUrl", "")).strip().rstrip("/")
-        api_key = str(data.get("apiKey", "")).strip()
-        model = str(data.get("model", "glm-4v-flash")).strip()
+        saved_cfg = load_config()
+        base_url = (str(data.get("baseUrl", "")).strip() or str(saved_cfg.get("baseUrl", "")).strip()).rstrip("/")
+        api_key = str(data.get("apiKey", "")).strip() or str(saved_cfg.get("apiKey", "")).strip()
+        model = str(data.get("model", "")).strip() or str(saved_cfg.get("model", "glm-4v-flash")).strip()
         messages = data.get("messages", [])
         if not (base_url.startswith("http://") or base_url.startswith("https://")) or not api_key:
             self._send_json(400, {"ok": False, "error": "缺少有效的 API Base URL 或 API Key"})
@@ -774,18 +862,85 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
             self._send_json(502, {"ok": False, "error": f"上游连接失败: {exc}"})
 
     def do_POST(self):
+        if self.path == "/api/admin/login":
+            data, err = self._read_json_body(max_bytes=8 * 1024)
+            if err or not isinstance(data, dict):
+                self._send_json(400, {"ok": False, "error": "请求格式错误"})
+                return
+            ip = (self.headers.get("X-Forwarded-For") or self.client_address[0] or "local").split(",")[0].strip()
+            now = time.time()
+            with _AUTH_LOCK:
+                fails, lock_until = _LOGIN_FAILS.get(ip, (0, 0.0))
+                if lock_until > now:
+                    wait_s = int(lock_until - now) + 1
+                    self._send_json(429, {"ok": False, "error": f"密码尝试次数过多，请 {wait_s} 秒后再试"})
+                    return
+            pwd = str(data.get("password", ""))
+            if not verify_admin_pwd(pwd):
+                with _AUTH_LOCK:
+                    fails, _ = _LOGIN_FAILS.get(ip, (0, 0.0))
+                    fails += 1
+                    _LOGIN_FAILS[ip] = (fails, now + 15.0) if fails >= 5 else (fails, 0.0)
+                self._send_json(401, {"ok": False, "error": "管理员密码不正确"})
+                return
+            tok = secrets.token_urlsafe(32)
+            with _AUTH_LOCK:
+                _LOGIN_FAILS.pop(ip, None)
+                if len(_ADMIN_SESSIONS) >= 64:
+                    oldest = min(_ADMIN_SESSIONS, key=_ADMIN_SESSIONS.get)
+                    _ADMIN_SESSIONS.pop(oldest, None)
+                _ADMIN_SESSIONS[tok] = now + _ADMIN_SESSION_TTL
+            body = json.dumps({"ok": True, "token": tok}, ensure_ascii=False).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Set-Cookie", f"yn_admin_token={tok}; Path=/; HttpOnly; SameSite=Lax; Max-Age={_ADMIN_SESSION_TTL}")
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        if self.path == "/api/admin/logout":
+            tok = self._extract_admin_token()
+            if tok:
+                with _AUTH_LOCK:
+                    _ADMIN_SESSIONS.pop(tok, None)
+            body = json.dumps({"ok": True}, ensure_ascii=False).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Set-Cookie", "yn_admin_token=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0")
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
         if self.path == "/api/config":
+            if not self._require_admin():
+                return
             data, err = self._read_json_body(max_bytes=64 * 1024)
             if err or not isinstance(data, dict):
                 self._send_json(400, {"ok": False, "error": err or "配置格式错误"})
                 return
+            old_cfg = load_config()
+            new_pwd = str(data.pop("newAdminPassword", "") or "").strip()
+            if new_pwd:
+                data["adminPasswordHash"] = hash_admin_pwd(new_pwd)
+            elif old_cfg.get("adminPasswordHash"):
+                data["adminPasswordHash"] = old_cfg["adminPasswordHash"]
             with open(CONFIG_PATH, "w", encoding="utf-8") as f:
                 json.dump(data, f, ensure_ascii=False, indent=2)
-            broadcast_control({"cmd": "config_updated", "config": data, "ts": time.time()})
+            try:
+                os.chmod(CONFIG_PATH, 0o600)
+            except OSError:
+                pass
+            broadcast_control({"cmd": "config_updated", "config": sanitize_public_config(data), "has_llm_key": bool(str(data.get("apiKey", "")).strip()), "ts": time.time()})
             self._send_json(200, {"ok": True})
             return
 
         if self.path == "/api/control/cmd":
+            if not self._require_admin():
+                return
             data, err = self._read_json_body(max_bytes=64 * 1024)
             if err or not isinstance(data, dict) or not data.get("cmd"):
                 self._send_json(400, {"ok": False, "error": err or "缺少 cmd 参数"})
@@ -819,6 +974,8 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
             return
 
         if self.path == "/api/recording":
+            if not self._require_admin():
+                return
             data, err = self._read_json_body()
             if err or not isinstance(data, dict):
                 self._send_json(400, {"ok": False, "error": err or "音频数据错误"})

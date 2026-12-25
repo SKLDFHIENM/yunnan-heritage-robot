@@ -135,18 +135,49 @@
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(16px);
       background: #172330; color: #fff; padding: 10px 18px; border-radius: 999px;
       font-size: 14px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.22s;
+      z-index: 9999;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .auth-gate {
+      position: fixed; inset: 0; z-index: 900;
+      background: linear-gradient(135deg, #102a43 0%, #1b4973 55%, #1d6473 100%);
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+    }
+    .auth-gate.hidden { display: none; }
+    .auth-card {
+      width: 100%; max-width: 390px; background: #fff; border-radius: 22px;
+      padding: 26px 24px; box-shadow: 0 22px 60px rgba(8, 22, 38, 0.35);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .auth-card h2 { margin: 0; font-size: 20px; color: var(--primary); }
+    .auth-card p { margin: 0; font-size: 13px; color: var(--sub); line-height: 1.5; }
+    .auth-err { color: var(--danger); font-size: 13px; font-weight: 700; min-height: 18px; }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <!-- 管理员密码锁屏 -->
+  <div class="auth-gate" id="auth-gate">
+    <form class="auth-card" id="auth-form">
+      <h2>🔐 小滇灵 · 后台总控台验证</h2>
+      <p>仅限管理员进入遥控前台 14 寸展屏、修改大模型密钥与导出评委数据（前台观众屏免密正常开放）。</p>
+      <input id="auth-pwd" type="password" inputmode="numeric" autocomplete="current-password" placeholder="请输入后台管理员密码..." required style="font-size:16px;padding:12px 14px;">
+      <div class="auth-err" id="auth-err"></div>
+      <button class="btn primary" id="btn-auth-submit" type="submit" style="min-height:48px;font-size:15px;">🔓 验证并进入后台</button>
+      <a href="./" style="text-align:center;font-size:13px;color:var(--sub);text-decoration:none;">← 返回前台 14 寸展屏</a>
+    </form>
+  </div>
+
+  <div class="wrap" id="admin-main" style="display:none;">
     <header class="header">
       <div>
-        <h1>🎛️ 小滇灵 · 独立后台总控台（v5.4 A+B 双保险版）</h1>
+        <h1>🎛️ 小滇灵 · 独立后台总控台（v5.5 密码保护 · A+B 双保险版）</h1>
         <div class="header-sub">专控 14 寸展屏：硅基流动方案 A 实时克隆童声 + 5 秒无网/卡顿自动秒切方案 B 全量离线真童声兜底</div>
       </div>
-      <a class="open-front" href="./" target="_blank" rel="noopener">🖥️ 打开前台 14 寸展屏</a>
+      <div class="row">
+        <a class="open-front" href="./" target="_blank" rel="noopener">🖥️ 打开前台 14 寸展屏</a>
+        <button class="btn" id="btn-logout" type="button" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.32);min-height:40px;padding:8px 14px;">🔒 锁定退出</button>
+      </div>
     </header>
 
     <!-- 实时遥测状态条 -->
@@ -270,7 +301,8 @@
         <div class="field"><label>音色 ID（如 FunAudioLLM/CosyVoice2-0.5B:anna）</label><input id="cfg-tts-voice" type="text" placeholder="FunAudioLLM/CosyVoice2-0.5B:anna"></div>
         <div class="field"><label>语音 API Key（可选）</label><input id="cfg-tts-key" type="password" placeholder="选「自定义大模型语音API」时填"></div>
       </div>
-      <div class="row" style="justify-content:flex-end;">
+      <div class="row" style="justify-content:space-between;align-items:flex-end;">
+        <div class="field" style="max-width:300px;"><label>修改后台管理密码（可选，留空不修改）</label><input id="cfg-new-pwd" type="password" autocomplete="new-password" placeholder="如需更换密码请在此输入..."></div>
         <button class="btn primary" id="btn-save-cfg">💾 保存并热同步到前台 14 寸屏</button>
       </div>
     </section>
@@ -301,6 +333,8 @@
       const $ = (id) => document.getElementById(id);
       let meshOn = false;
       let toastT = null;
+      let pollTimer = null;
+      let adminToken = sessionStorage.getItem("yn_admin_token") || "";
 
       function showToast(m) {
         $("toast").textContent = m;
@@ -309,15 +343,79 @@
         toastT = setTimeout(() => $("toast").classList.remove("show"), 2200);
       }
 
+      function lockAdmin(msg = "") {
+        adminToken = "";
+        sessionStorage.removeItem("yn_admin_token");
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+        $("admin-main").style.display = "none";
+        $("auth-gate").classList.remove("hidden");
+        $("auth-err").textContent = msg;
+        setTimeout(() => $("auth-pwd").focus(), 60);
+      }
+
+      function unlockAdmin() {
+        $("auth-gate").classList.add("hidden");
+        $("admin-main").style.display = "flex";
+        $("auth-err").textContent = "";
+        $("auth-pwd").value = "";
+        loadAll();
+        if (!pollTimer) pollTimer = setInterval(pollState, 2000);
+      }
+
+      async function adminFetch(url, opts = {}) {
+        const headers = Object.assign({}, opts.headers || {});
+        if (adminToken) headers["X-Admin-Token"] = adminToken;
+        const r = await fetch(url, Object.assign({}, opts, { headers }));
+        if (r.status === 401) {
+          lockAdmin("会话已过期，请重新输入管理员密码");
+          throw new Error("未登录");
+        }
+        return r;
+      }
+
+      $("auth-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const pwd = $("auth-pwd").value.trim();
+        if (!pwd) return;
+        const btn = $("btn-auth-submit");
+        btn.disabled = true; btn.textContent = "⏳ 验证中...";
+        $("auth-err").textContent = "";
+        try {
+          const r = await fetch("api/admin/login", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ password: pwd })
+          });
+          const j = await r.json();
+          if (r.ok && j.ok) {
+            adminToken = j.token || "";
+            if (adminToken) sessionStorage.setItem("yn_admin_token", adminToken);
+            unlockAdmin();
+            showToast("🔓 后台验证通过");
+          } else {
+            $("auth-err").textContent = j.error || "密码错误，请重试";
+            $("auth-pwd").select();
+          }
+        } catch (err) {
+          $("auth-err").textContent = "无法连接服务端，请检查服务是否运行";
+        } finally {
+          btn.disabled = false; btn.textContent = "🔓 验证并进入后台";
+        }
+      };
+
+      $("btn-logout").onclick = async () => {
+        try { await adminFetch("api/admin/logout", { method: "POST" }); } catch (e) {}
+        lockAdmin("已安全锁定后台");
+      };
+
       async function sendCmd(payload) {
         try {
-          const r = await fetch("api/control/cmd", {
+          const r = await adminFetch("api/control/cmd", {
             method: "POST", headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)
           });
           const j = await r.json();
           if (j.ok) showToast(`指令已下发（在线前台屏：${j.delivered} 台）`);
-        } catch (e) { showToast("指令发送失败，请检查服务是否在线"); }
+        } catch (e) { if (e.message !== "未登录") showToast("指令发送失败，请检查服务是否在线"); }
       }
 
       document.querySelectorAll("[data-cmd]").forEach((b) => {
@@ -401,10 +499,14 @@
           ttsModel: $("cfg-tts-model").value.trim(),
           ttsVoice: $("cfg-tts-voice").value.trim(),
           ttsApiKey: $("cfg-tts-key").value.trim(),
+          newAdminPassword: $("cfg-new-pwd").value.trim(),
           rate: 1.0, pitch: 1.12
         };
-        const r = await fetch("api/config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cfg) });
-        if (r.ok) showToast("配置已保存并热同步到前台 14 寸展屏！");
+        const r = await adminFetch("api/config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cfg) });
+        if (r.ok) {
+          $("cfg-new-pwd").value = "";
+          showToast(cfg.newAdminPassword ? "配置与新后台密码已保存并热同步！" : "配置已保存并热同步到前台 14 寸屏！");
+        }
       };
 
       // 原声工坊
@@ -444,7 +546,7 @@
                 s.getTracks().forEach((t) => t.stop());
                 const rd = new FileReader();
                 rd.onloadend = async () => {
-                  await fetch("api/recording", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: curRecId, dataUrl: rd.result }) });
+                  await adminFetch("api/recording", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: curRecId, dataUrl: rd.result }) });
                   showToast("真人原声已存盘！"); loadAll();
                 };
                 rd.readAsDataURL(new Blob(chunks, { type: "audio/webm" }));
@@ -464,7 +566,7 @@
 
       async function pollState() {
         try {
-          const r = await fetch("api/kiosk/state");
+          const r = await adminFetch("api/kiosk/state");
           if (r.ok) {
             const j = await r.json();
             const s = j.state || {};
@@ -479,7 +581,7 @@
 
       async function loadLogs() {
         try {
-          const r = await fetch("api/logs");
+          const r = await adminFetch("api/logs");
           if (r.ok) {
             const j = await r.json();
             const tb = $("log-body"); tb.textContent = "";
@@ -494,7 +596,7 @@
 
       async function loadAll() {
         try {
-          const r = await fetch("api/health");
+          const r = await adminFetch("api/health");
           if (r.ok) {
             const j = await r.json();
             const pCnt = j.voice_pack_count || 0;
@@ -519,8 +621,16 @@
       }
 
       $("btn-refresh-logs").onclick = loadLogs;
-      loadAll();
-      setInterval(pollState, 2000);
+
+      (async () => {
+        try {
+          const headers = adminToken ? { "X-Admin-Token": adminToken } : {};
+          const r = await fetch("api/admin/check", { headers });
+          const j = await r.json();
+          if (r.ok && j.authenticated) unlockAdmin();
+          else lockAdmin("");
+        } catch (e) { lockAdmin(""); }
+      })();
     })();
   </script>
 </body>
