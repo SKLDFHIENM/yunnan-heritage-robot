@@ -227,15 +227,17 @@
           </select>
         </div>
         <div class="field">
-          <label>真人神经声音性格（支持呆萌童声）</label>
+          <label>真人级零 AI 感声音（支持大模型原生童声）</label>
           <div class="row" style="flex-wrap:nowrap;">
             <select id="cfg-voice" style="flex:1;min-width:0;">
-              <option value="zh-yunxia">🐣 呆萌奶童 · 云夏（默认推荐·软糯娃音）</option>
-              <option value="zh-kid-girl">🍬 软萌小女娃 · 糖果童声（可爱女童）</option>
-              <option value="zh-yunxia-raw">🧒 清脆小正太 · 云夏原声（自然童声）</option>
-              <option value="zh-xiaoyi">🌸 活泼文旅少女 · 晓伊</option>
-              <option value="zh-xiaoxiao">✨ 温柔知性姐姐 · 晓晓</option>
-              <option value="zh-yunxi">☀️ 阳光清朗少年 · 云希</option>
+              <option value="gemini-fairy">🐣 软萌小滇灵 · 奶萌娃音（推荐·零AI感大模型声线）</option>
+              <option value="gemini-puck">👦 调皮小灵童 · 呆萌男孩（零AI感自然笑意）</option>
+              <option value="gemini-zephyr">🍬 软糯萌团子 · 温柔软声（零AI感自然呼吸）</option>
+              <option value="gemini-natural">🌸 自然邻家姐姐 · 原生中文（零播音腔）</option>
+              <option value="custom-llm-tts">🚀 自定义大模型语音 API（CosyVoice2 / 百炼龙童）</option>
+              <option value="zh-tw-hsiaochen">☁️ 台湾软甜女声 · 晓臻（免费免Key低AI感兜底）</option>
+              <option value="zh-yunxia-raw">🧒 云夏原声 0Hz（免费免Key童声兜底）</option>
+              <option value="zh-xiaoyi">✨ 晓伊原声 0Hz（免费免Key活泼兜底）</option>
             </select>
             <button class="btn ok" id="btn-preview-voice" type="button" style="min-height:40px;padding:6px 12px;white-space:nowrap;">🔊 本机试听</button>
           </div>
@@ -256,9 +258,15 @@
         </div>
       </div>
       <div class="row">
-        <div class="field"><label>API Base URL</label><input id="cfg-url" type="url" placeholder="https://open.bigmodel.cn/api/paas/v4"></div>
+        <div class="field"><label>API Base URL（对话大模型）</label><input id="cfg-url" type="url" placeholder="https://open.bigmodel.cn/api/paas/v4"></div>
         <div class="field"><label>模型名称</label><input id="cfg-model" type="text" placeholder="glm-4v-flash"></div>
         <div class="field"><label>API Key（仅存本机 config.json）</label><input id="cfg-key" type="password" placeholder="粘贴 API Key..."></div>
+      </div>
+      <div class="row" style="margin-top:4px;padding-top:10px;border-top:1px dashed var(--border);">
+        <div class="field"><label>可选：第三方零AI感语音 Base URL（如硅基流动 CosyVoice2）</label><input id="cfg-tts-url" type="url" placeholder="https://api.siliconflow.cn/v1"></div>
+        <div class="field"><label>语音模型 / 音色（如 FunAudioLLM/CosyVoice2-0.5B）</label><input id="cfg-tts-model" type="text" placeholder="FunAudioLLM/CosyVoice2-0.5B"></div>
+        <div class="field"><label>音色 ID（如 FunAudioLLM/CosyVoice2-0.5B:anna）</label><input id="cfg-tts-voice" type="text" placeholder="FunAudioLLM/CosyVoice2-0.5B:anna"></div>
+        <div class="field"><label>语音 API Key（可选）</label><input id="cfg-tts-key" type="password" placeholder="选「自定义大模型语音API」时填"></div>
       </div>
       <div class="row" style="justify-content:flex-end;">
         <button class="btn primary" id="btn-save-cfg">💾 保存并热同步到前台 14 寸屏</button>
@@ -350,17 +358,18 @@
           const r = await fetch("api/tts", {
             method: "POST", headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              text: "诺塞！呀，抓到一个超好看的大朋友来啦！我是小滇灵，快跟我说说话嘛！",
+              text: "你好呀大朋友！我是云南小滇灵，快过来跟我一起玩嘛！",
               lang: "zh-CN", voice: v, mood: "happy"
             })
           });
           if (!r.ok) throw new Error("TTS不可用");
+          const engine = r.headers.get("X-TTS-Engine") || "neural";
           const blob = await r.blob();
           if (previewUrl) URL.revokeObjectURL(previewUrl);
           previewUrl = URL.createObjectURL(blob);
           previewAudio = new Audio(previewUrl);
           await previewAudio.play();
-          showToast("正在本机播放试听，满意请点「保存并热同步」");
+          showToast("正在播放试听（引擎：" + engine + "），满意请点「保存并热同步」");
         } catch (e) {
           showToast("试听失败，请检查音量或服务状态");
         } finally {
@@ -378,7 +387,11 @@
           baseUrl: $("cfg-url").value.trim(),
           model: $("cfg-model").value.trim() || "glm-4v-flash",
           apiKey: $("cfg-key").value.trim(),
-          rate: 0.98, pitch: 1.42
+          ttsBaseUrl: $("cfg-tts-url").value.trim(),
+          ttsModel: $("cfg-tts-model").value.trim(),
+          ttsVoice: $("cfg-tts-voice").value.trim(),
+          ttsApiKey: $("cfg-tts-key").value.trim(),
+          rate: 1.0, pitch: 1.12
         };
         const r = await fetch("api/config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cfg) });
         if (r.ok) showToast("配置已保存并热同步到前台 14 寸展屏！");
@@ -474,7 +487,7 @@
           const r = await fetch("api/health");
           if (r.ok) {
             const j = await r.json();
-            $("st-tts").textContent = j.neural_tts ? "Edge神经语音✅" : "本地降级";
+            $("st-tts").textContent = j.gemini_tts ? "Gemini 3.8 零AI大模型语音✅" : (j.neural_tts ? "神经语音✅" : "本地降级");
             const c = j.config || {};
             if (c.mode) $("cfg-mode").value = c.mode;
             if (c.voice) $("cfg-voice").value = c.voice;
@@ -483,6 +496,10 @@
             if (c.baseUrl) $("cfg-url").value = c.baseUrl;
             if (c.model) $("cfg-model").value = c.model;
             if (c.apiKey) $("cfg-key").value = c.apiKey;
+            if (c.ttsBaseUrl) $("cfg-tts-url").value = c.ttsBaseUrl;
+            if (c.ttsModel) $("cfg-tts-model").value = c.ttsModel;
+            if (c.ttsVoice) $("cfg-tts-voice").value = c.ttsVoice;
+            if (c.ttsApiKey) $("cfg-tts-key").value = c.ttsApiKey;
             renderStudio(j.recordings || {});
           }
         } catch (e) {}

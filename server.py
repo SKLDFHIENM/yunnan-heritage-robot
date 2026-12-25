@@ -20,6 +20,8 @@ import json
 import os
 import queue
 import re
+import shutil
+import subprocess
 import sys
 import threading
 import time
@@ -92,46 +94,92 @@ CONFIG_PATH = os.path.join(BASE_DIR, "config.json")
 RECORDINGS_DIR = os.path.join(BASE_DIR, "recordings")
 POSTCARDS_DIR = os.path.join(BASE_DIR, "postcards")
 TTS_CACHE_DIR = os.path.join(BASE_DIR, "tts_cache")
+VOICE_PACK_DIR = os.path.join(BASE_DIR, "assets", "voice_pack")
+VOICE_PACK_MANIFEST = os.path.join(VOICE_PACK_DIR, "manifest.json")
 LOG_CSV_PATH = os.path.join(BASE_DIR, "experiment_logs.csv")
 
 SAFE_ID_RE = re.compile(r"^[a-zA-Z0-9_-]{1,64}$")
 
+GEMINI_CLI_BIN = shutil.which("cm-gemini-api") or shutil.which("gemini-api")
+HAS_GEMINI_TTS = bool(GEMINI_CLI_BIN)
+_GEMINI_TTS_LOCK = threading.Lock()
+_VOICE_PACK_CACHE = None
+
+# v5.2 电影级零 AI 味大模型语音（Google Gemini 3.8 Flash Native TTS，真呼吸真笑意、零播音腔）
+GEMINI_VOICE_PROFILES = {
+    "gemini-fairy": {
+        "voice": "voice_kdhkd7libb22",
+        "fallback_voice": "Puck",
+        "chat": "普通话吐字清晰标准。用天真软萌、像动画片里可爱小精灵跟好朋友面对面聊天一样的自然语气，有真实轻快呼吸和淡淡笑意，完全口语化，不要播音腔或AI机械感。",
+        "happy": "普通话吐字清晰标准。用特别开心、软萌俏皮、像可爱动画小精灵发现好朋友时的兴奋聊天语气，带轻快笑意和自然呼吸停顿，完全口语化，不要播音腔。",
+        "story": "普通话吐字清晰标准。用温柔好奇、娓娓道来、像可爱小精灵给朋友讲奇妙故事的自然口吻，有真实呼吸停顿和亲切感，绝不要播音腔或朗诵腔。",
+    },
+    "gemini-puck": {
+        "voice": "Puck",
+        "fallback_voice": "Leda",
+        "chat": "普通话吐字清晰标准。用调皮活泼、软萌真诚、像动画小灵童跟朋友面对面说话一样的自然语气，有轻快呼吸和笑意，完全口语化，不要播音腔。",
+        "happy": "普通话吐字清晰标准。用开朗俏皮、充满好奇心和笑意的小灵童打招呼语气，自然停顿，像真人现场聊天，毫无AI机械感。",
+        "story": "普通话吐字清晰标准。用生动有趣、绘声绘色的自然少年小灵童讲故事语气，像朋友聊天一样娓娓道来，不要播音腔。",
+    },
+    "gemini-zephyr": {
+        "voice": "Zephyr",
+        "fallback_voice": "Leda",
+        "chat": "普通话吐字清晰标准。用呆萌软糯、温柔好奇、像毛绒萌宠小精灵悄悄跟朋友说话一样的自然语气，有真实轻柔呼吸停顿，完全不像AI。",
+        "happy": "普通话吐字清晰标准。用软糯甜美、开心又有点害羞的小精灵打招呼语气，轻声带笑，自然亲切，完全不要播音腔。",
+        "story": "普通话吐字清晰标准。用轻柔温暖、慢悠悠带点好奇的自然讲故事语气，有真实呼吸感，零机械感。",
+    },
+    "gemini-natural": {
+        "voice": "zh-cn-techagent-1",
+        "fallback_voice": "Aoede",
+        "chat": "普通话吐字清晰标准。用轻松亲切、像邻家大姐姐跟朋友面对面闲聊的自然日常语气，带淡淡微笑和真实呼吸停顿，绝对不要客服腔或播音腔。",
+        "happy": "普通话吐字清晰标准。用热情开朗、真实自然的日常朋友打招呼语气，轻快带笑，毫无播音腔或AI味。",
+        "story": "普通话吐字清晰标准。用温暖松弛、像朋友在云南旅行路上随口分享趣事的自然口语讲述，零朗诵腔。",
+    },
+}
+
+# v5.2 Edge Neural 兜底声线（彻底取消 +8Hz/+18Hz 毁音色变调，全部 0Hz 原声降低 AI 机械感）
 VOICE_PROFILES = {
+    "zh-tw-hsiaochen": {
+        "voice": "zh-TW-HsiaoChenNeural",
+        "chat": ("+0%", "+0Hz"),
+        "happy": ("+2%", "+0Hz"),
+        "story": ("-2%", "+0Hz"),
+    },
     "zh-yunxia": {
         "voice": "zh-CN-YunxiaNeural",
-        "chat": ("-4%", "+8Hz"),
-        "happy": ("+1%", "+12Hz"),
-        "story": ("-5%", "+6Hz"),
+        "chat": ("+0%", "+0Hz"),
+        "happy": ("+2%", "+0Hz"),
+        "story": ("-2%", "+0Hz"),
     },
     "zh-yunxia-raw": {
         "voice": "zh-CN-YunxiaNeural",
         "chat": ("+0%", "+0Hz"),
-        "happy": ("+3%", "+4Hz"),
+        "happy": ("+2%", "+0Hz"),
         "story": ("-2%", "+0Hz"),
     },
     "zh-kid-girl": {
         "voice": "zh-CN-XiaoyiNeural",
-        "chat": ("-2%", "+18Hz"),
-        "happy": ("+2%", "+22Hz"),
-        "story": ("-3%", "+15Hz"),
+        "chat": ("+0%", "+0Hz"),
+        "happy": ("+3%", "+0Hz"),
+        "story": ("-2%", "+0Hz"),
     },
     "zh-xiaoyi": {
         "voice": "zh-CN-XiaoyiNeural",
-        "chat": ("+3%", "+2Hz"),
-        "happy": ("+7%", "+4Hz"),
-        "story": ("+0%", "+0Hz"),
+        "chat": ("+0%", "+0Hz"),
+        "happy": ("+3%", "+0Hz"),
+        "story": ("-2%", "+0Hz"),
     },
     "zh-xiaoxiao": {
         "voice": "zh-CN-XiaoxiaoNeural",
         "chat": ("+0%", "+0Hz"),
-        "happy": ("+4%", "+2Hz"),
+        "happy": ("+2%", "+0Hz"),
         "story": ("-2%", "+0Hz"),
     },
     "zh-yunxi": {
         "voice": "zh-CN-YunxiNeural",
-        "chat": ("+2%", "+0Hz"),
-        "happy": ("+5%", "+2Hz"),
-        "story": ("+0%", "+0Hz"),
+        "chat": ("+0%", "+0Hz"),
+        "happy": ("+2%", "+0Hz"),
+        "story": ("-2%", "+0Hz"),
     },
 }
 
@@ -149,16 +197,174 @@ def ensure_dirs():
     os.makedirs(TTS_CACHE_DIR, exist_ok=True)
 
 
-def synth_neural_tts_mp3(text, lang="zh-CN", voice_pref="zh-yunxia", mood="chat"):
-    """调用微软 Edge Neural TTS 生成真人级呆萌童声/多语自然 MP3，并做磁盘 MD5 缓存。"""
-    if not HAS_EDGE_TTS:
-        return None, "edge_tts 未安装"
+def _clean_tts_text(text):
     clean = re.sub(r"[\r\n]+", "，", str(text or "")).strip()
-    clean = re.sub(r"[*#`_<>【】\[\]]+", "", clean)[:600]
+    return re.sub(r"[*#`_<>【】\[\]]+", "", clean)[:600]
+
+
+def lookup_voice_pack(clean_text, voice_pref="gemini-fairy"):
+    """优先命中离线预烘焙的电影级零 AI 感童声包（0.01s 零延迟，离线/WorkBuddy 零 Key 同样生效）。"""
+    global _VOICE_PACK_CACHE
+    if _VOICE_PACK_CACHE is None:
+        _VOICE_PACK_CACHE = {}
+        if os.path.isfile(VOICE_PACK_MANIFEST):
+            try:
+                with open(VOICE_PACK_MANIFEST, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                    if isinstance(data, dict):
+                        _VOICE_PACK_CACHE = data
+            except Exception:
+                _VOICE_PACK_CACHE = {}
+    if not _VOICE_PACK_CACHE:
+        return None
+    # 精确匹配（同声线优先，若请求默认声线也兼容匹配）
+    for key in (f"{voice_pref}|{clean_text}", f"gemini-fairy|{clean_text}" if voice_pref in ("gemini-fairy", "zh-yunxia") else ""):
+        rel = _VOICE_PACK_CACHE.get(key) if key else None
+        if rel:
+            fpath = os.path.join(VOICE_PACK_DIR, os.path.basename(rel))
+            if os.path.isfile(fpath) and os.path.getsize(fpath) > 512:
+                with open(fpath, "rb") as f:
+                    return f.read()
+    return None
+
+
+def synth_custom_openai_tts(clean_text, cfg):
+    """调用用户自配的 OpenAI 兼容零 AI 感大模型语音（硅基流动 CosyVoice2 / 百炼 / FishAudio / OpenAI）。"""
+    base_url = str(cfg.get("ttsBaseUrl", "")).strip().rstrip("/")
+    api_key = str(cfg.get("ttsApiKey", "")).strip()
+    model = str(cfg.get("ttsModel", "")).strip() or "FunAudioLLM/CosyVoice2-0.5B"
+    voice = str(cfg.get("ttsVoice", "")).strip() or "FunAudioLLM/CosyVoice2-0.5B:anna"
+    if not (base_url.startswith("http://") or base_url.startswith("https://")) or not api_key:
+        return None, "未配置自定义大模型 TTS 参数"
+
+    key = hashlib.md5(f"custom|{base_url}|{model}|{voice}|{clean_text}".encode("utf-8")).hexdigest()
+    ensure_dirs()
+    out_path = os.path.join(TTS_CACHE_DIR, f"custom_{key}.mp3")
+    if os.path.isfile(out_path) and os.path.getsize(out_path) > 512:
+        with open(out_path, "rb") as f:
+            return f.read(), None
+
+    endpoint = base_url if base_url.endswith("/audio/speech") else base_url + "/audio/speech"
+    payload = json.dumps({
+        "model": model,
+        "input": clean_text,
+        "voice": voice,
+        "response_format": "mp3",
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        endpoint,
+        data=payload,
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {api_key}",
+            "User-Agent": "YunnanHeritageRobot/5.2",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=22) as resp:
+            audio = resp.read()
+            if len(audio) > 512:
+                with open(out_path, "wb") as f:
+                    f.write(audio)
+                try:
+                    os.chmod(out_path, 0o644)
+                except OSError:
+                    pass
+                return audio, None
+    except Exception as exc:
+        return None, f"自定义 TTS 失败: {exc}"
+    return None, "自定义 TTS 返回空音频"
+
+
+def synth_gemini_tts_wav(clean_text, lang="zh-CN", voice_pref="gemini-fairy", mood="chat"):
+    """调用 Google Gemini 3.8 Flash Native TTS 生成零 AI 味、带自然呼吸与笑意的真人级童声（单并发锁防小内存抖动）。"""
+    if not HAS_GEMINI_TTS:
+        return None, "本机未安装 cm-gemini-api"
+    prof = GEMINI_VOICE_PROFILES.get(voice_pref) or GEMINI_VOICE_PROFILES["gemini-fairy"]
+    mood_key = mood if mood in ("chat", "happy", "story") else "chat"
+    style = prof[mood_key]
+    lang_code = str(lang or "zh-CN")
+    if lang_code.lower().startswith("en"):
+        style = "Natural, warm, cheerful young companion speaking conversational English with light authentic pauses."
+
+    candidates = [prof["voice"]]
+    if prof.get("fallback_voice") and prof["fallback_voice"] not in candidates:
+        candidates.append(prof["fallback_voice"])
+
+    ensure_dirs()
+    for v_id in candidates:
+        key = hashlib.md5(f"gemini38|{v_id}|{lang_code}|{mood_key}|{clean_text}".encode("utf-8")).hexdigest()
+        out_path = os.path.join(TTS_CACHE_DIR, f"gm_{key}.wav")
+        if os.path.isfile(out_path) and os.path.getsize(out_path) > 1024:
+            with open(out_path, "rb") as f:
+                return f.read(), None
+
+        tmp_path = os.path.join(TTS_CACHE_DIR, f"gm_{key}.{os.getpid()}.tmp.wav")
+        cmd = [
+            GEMINI_CLI_BIN, "tts", clean_text,
+            "--language", lang_code,
+            "--voice", v_id,
+            "--style", style,
+            "--out", tmp_path,
+            "--output-format", "json",
+        ]
+        try:
+            with _GEMINI_TTS_LOCK:
+                res = subprocess.run(cmd, capture_output=True, text=True, timeout=22)
+            if res.returncode == 0 and os.path.isfile(tmp_path) and os.path.getsize(tmp_path) > 1024:
+                os.replace(tmp_path, out_path)
+                try:
+                    os.chmod(out_path, 0o644)
+                except OSError:
+                    pass
+                with open(out_path, "rb") as f:
+                    return f.read(), None
+            last_err = (res.stderr or res.stdout or "gemini tts 返回失败")[:180]
+        except Exception as exc:
+            last_err = str(exc)
+        finally:
+            if os.path.exists(tmp_path):
+                try:
+                    os.remove(tmp_path)
+                except OSError:
+                    pass
+    return None, last_err if "last_err" in locals() else "Gemini TTS 失败"
+
+
+def synth_neural_tts_mp3(text, lang="zh-CN", voice_pref="gemini-fairy", mood="chat"):
+    """四级零 AI 感语音合成引擎：预烘焙童声包 -> 自配 CosyVoice/OpenAI 大模型 TTS -> Gemini 3.8 大模型语音 -> 0Hz 纯净 Edge 兜底。"""
+    clean = _clean_tts_text(text)
     if not clean:
-        return None, "文本为空"
+        return None, "文本为空", "none"
 
     lang_l = str(lang or "zh-CN").lower()
+    is_zh = lang_l.startswith("zh") or not lang_l
+
+    # 1) 命中预烘焙真人级童声包（毫秒级响应，断网/WorkBuddy 同样零 AI 感）
+    if is_zh and voice_pref in ("gemini-fairy", "zh-yunxia", ""):
+        packed = lookup_voice_pack(clean, voice_pref or "gemini-fairy")
+        if packed:
+            return packed, None, "studio-voice-pack"
+
+    # 2) 用户自配第三方零 AI 感大模型 TTS（硅基流动 CosyVoice2 / 阿里云百炼 / FishAudio）
+    if voice_pref == "custom-llm-tts":
+        cfg = load_config()
+        audio, err = synth_custom_openai_tts(clean, cfg)
+        if audio:
+            return audio, None, "custom-llm-tts"
+
+    # 3) Google Gemini 3.8 Flash 原生大模型语音（零播音腔、真呼吸笑意）
+    if is_zh and (voice_pref in GEMINI_VOICE_PROFILES or voice_pref == "custom-llm-tts") and HAS_GEMINI_TTS:
+        gv = voice_pref if voice_pref in GEMINI_VOICE_PROFILES else "gemini-fairy"
+        audio, err = synth_gemini_tts_wav(clean, lang=lang or "zh-CN", voice_pref=gv, mood=mood)
+        if audio:
+            return audio, None, f"gemini-3.8-flash-tts:{gv}"
+
+    # 4) 0Hz 纯净 Edge Neural TTS 兜底（彻底去掉毁音色变调）
+    if not HAS_EDGE_TTS:
+        return None, "无可用云端或本地神经语音引擎", "none"
+
     if lang_l.startswith("th"):
         voice, rate, pitch = LANG_VOICE_MAP["th"], "+0%", "+0Hz"
     elif lang_l.startswith("vi"):
@@ -168,7 +374,7 @@ def synth_neural_tts_mp3(text, lang="zh-CN", voice_pref="zh-yunxia", mood="chat"
     elif lang_l.startswith("en"):
         voice, rate, pitch = LANG_VOICE_MAP["en"], "+0%", "+0Hz"
     else:
-        prof = VOICE_PROFILES.get(voice_pref) or VOICE_PROFILES["zh-yunxia"]
+        prof = VOICE_PROFILES.get(voice_pref) or VOICE_PROFILES["zh-tw-hsiaochen"]
         voice = prof["voice"]
         mood_key = mood if mood in ("chat", "happy", "story") else "chat"
         rate, pitch = prof[mood_key]
@@ -178,7 +384,7 @@ def synth_neural_tts_mp3(text, lang="zh-CN", voice_pref="zh-yunxia", mood="chat"
     out_path = os.path.join(TTS_CACHE_DIR, f"{key}.mp3")
     if os.path.isfile(out_path) and os.path.getsize(out_path) > 512:
         with open(out_path, "rb") as f:
-            return f.read(), None
+            return f.read(), None, f"edge-tts:{voice}"
 
     tmp_path = out_path + f".{os.getpid()}.tmp"
     async def _run(r_arg, p_arg):
@@ -190,8 +396,12 @@ def synth_neural_tts_mp3(text, lang="zh-CN", voice_pref="zh-yunxia", mood="chat"
             asyncio.run(_run(r_arg, p_arg))
             if os.path.isfile(tmp_path) and os.path.getsize(tmp_path) > 512:
                 os.replace(tmp_path, out_path)
+                try:
+                    os.chmod(out_path, 0o644)
+                except OSError:
+                    pass
                 with open(out_path, "rb") as f:
-                    return f.read(), None
+                    return f.read(), None, f"edge-tts:{voice}"
         except Exception as exc:
             last_err = str(exc)
             if os.path.exists(tmp_path):
@@ -199,7 +409,7 @@ def synth_neural_tts_mp3(text, lang="zh-CN", voice_pref="zh-yunxia", mood="chat"
                     os.remove(tmp_path)
                 except OSError:
                     pass
-    return None, last_err if "last_err" in locals() else "合成失败"
+    return None, last_err if "last_err" in locals() else "合成失败", "none"
 
 
 def load_config():
@@ -294,8 +504,14 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=BASE_DIR, **kwargs)
 
+    def end_headers(self):
+        path_only = self.path.split("?", 1)[0]
+        if path_only in ("/", "", "/index.html", "/admin.html", "/admin", "/admin/"):
+            self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
+        super().end_headers()
+
     def log_message(self, fmt, *args):
-        sys.stdout.write("[滇韵智灵 v2.0] " + (fmt % args) + "\n")
+        sys.stdout.write("[滇韵智灵 v5.2] " + (fmt % args) + "\n")
         sys.stdout.flush()
 
     def _send_json(self, code, payload):
@@ -326,9 +542,11 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
                 online_kiosks = len(_CTRL_SUBSCRIBERS)
             self._send_json(200, {
                 "ok": True,
-                "version": "5.1",
-                "neural_tts": HAS_EDGE_TTS,
-                "default_voice": "zh-yunxia",
+                "version": "5.2",
+                "neural_tts": HAS_GEMINI_TTS or HAS_EDGE_TTS,
+                "gemini_tts": HAS_GEMINI_TTS,
+                "edge_tts": HAS_EDGE_TTS,
+                "default_voice": "gemini-fairy",
                 "online_kiosks": online_kiosks,
                 "service": "yunnan-heritage-robot",
                 "config": load_config(),
@@ -599,18 +817,20 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
             if err or not isinstance(data, dict):
                 self._send_json(400, {"ok": False, "error": err or "参数错误"})
                 return
-            audio_bytes, tts_err = synth_neural_tts_mp3(
+            audio_bytes, tts_err, tts_engine = synth_neural_tts_mp3(
                 text=data.get("text", ""),
                 lang=data.get("lang", "zh-CN"),
-                voice_pref=data.get("voice") or "zh-yunxia",
+                voice_pref=data.get("voice") or "gemini-fairy",
                 mood=data.get("mood", "chat"),
             )
             if not audio_bytes:
                 self._send_json(503, {"ok": False, "error": tts_err or "TTS不可用"})
                 return
+            mime = "audio/wav" if audio_bytes[:4] == b"RIFF" else "audio/mpeg"
             self.send_response(200)
-            self.send_header("Content-Type", "audio/mpeg")
+            self.send_header("Content-Type", mime)
             self.send_header("Content-Length", str(len(audio_bytes)))
+            self.send_header("X-TTS-Engine", tts_engine)
             self.send_header("Cache-Control", "public, max-age=86400")
             self.end_headers()
             self.wfile.write(audio_bytes)

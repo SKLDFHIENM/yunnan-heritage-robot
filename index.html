@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>小滇灵 · 云岭非遗 14 寸多模态交互展屏 v5.0</title>
+  <title>小滇灵 · 云岭非遗 14 寸多模态交互展屏 v5.2</title>
   <style>
     :root {
       --bg-top: #f7f3e8;
@@ -744,8 +744,8 @@
     <div class="wake-veil" id="wake-veil">
       <div class="wake-card">
         <h1>✨ 小滇灵 · 云南非遗互动展屏</h1>
-        <p>轻触屏幕唤醒呆萌小滇灵，开启摄像头主动卖萌迎宾与奶萌童声语音互动</p>
-        <button class="wake-cta" id="btn-wake-now">🐣 唤醒小滇灵（试听呆萌童声）</button>
+        <p>轻触屏幕唤醒小滇灵，开启摄像头卖萌迎宾与零 AI 感真人级童声语音互动</p>
+        <button class="wake-cta" id="btn-wake-now">🐣 唤醒小滇灵（零AI感真人级童声）</button>
       </div>
     </div>
   </div>
@@ -772,9 +772,9 @@
           goldColor: "#d29329", primaryColor: "#1b4973",
           phrase: { id: "bai_hello", native: "诺塞！（你好）", speak: "诺塞！" },
           cuteGreets: [
-            "诺塞！呀，抓到一个超好看的大朋友来啦！我是小滇灵，快点下面跟我说说话嘛，人家憋了好多白族扎染小秘密呢！",
-            "诺塞！嘿嘿，小滇灵等你好久啦！要不要穿穿大理白族漂亮衣裳，咱们一起拍张超酷的非遗明信片呀？",
-            "呀呼，我看见你啦！我是爱听故事的云南小滇灵，点一下「语音互动」，不管问啥非遗我都会奶呼呼讲给你听哦！"
+            "你好呀大朋友！白族话叫诺塞！我是云南小滇灵，快点下面跟我说说话嘛，人家藏了好多白族扎染小秘密呢！",
+            "嘿嘿，小滇灵等你好久啦！要不要穿穿大理白族漂亮衣裳，咱们一起拍张超酷的非遗明信片呀？",
+            "呀呼，我看见你啦！我是爱讲故事的云南小滇灵，点一下「语音互动」，不管问啥非遗我都会讲给你听哦！"
           ],
           postcardTag: "大理白族 · 风花雪月蓝白扎染",
           poemFallback: "苍山云影染靛青，风花雪月迎远客"
@@ -839,8 +839,8 @@
         manualAnchor: null,
         config: {
           mode: "auto", vision: "on", autoGreet: "on", facing: "user",
-          voice: "zh-yunxia", baseUrl: "https://open.bigmodel.cn/api/paas/v4",
-          model: "glm-4v-flash", apiKey: "", rate: 0.98, pitch: 1.42
+          voice: "gemini-fairy", baseUrl: "https://open.bigmodel.cn/api/paas/v4",
+          model: "glm-4v-flash", apiKey: "", rate: 1.0, pitch: 1.12
         },
         hasBackend: false,
         hasNeuralTts: false,
@@ -1007,7 +1007,7 @@
             ttsAbort = new AbortController();
             const r = await fetch("api/tts", {
               method: "POST", headers: { "Content-Type": "application/json" }, signal: ttsAbort.signal,
-              body: JSON.stringify({ text: clean, lang: langCode, voice: state.config.voice || "zh-yunxia", mood })
+              body: JSON.stringify({ text: clean, lang: langCode, voice: state.config.voice || "gemini-fairy", mood })
             });
             if (r.ok) {
               const blob = await r.blob();
@@ -1031,9 +1031,9 @@
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(clean);
         u.lang = langCode || "zh-CN";
-        const isKid = ["zh-yunxia", "zh-yunxia-raw", "zh-kid-girl"].includes(state.config.voice || "zh-yunxia");
-        u.rate = isKid ? 0.98 : (Number(state.config.rate) || 1.04);
-        u.pitch = isKid ? 1.42 : (Number(state.config.pitch) || 1.08);
+        const isKid = ["gemini-fairy", "gemini-puck", "gemini-zephyr", "zh-yunxia", "zh-yunxia-raw", "zh-kid-girl"].includes(state.config.voice || "gemini-fairy");
+        u.rate = isKid ? 1.0 : (Number(state.config.rate) || 1.02);
+        u.pitch = isKid ? 1.15 : (Number(state.config.pitch) || 1.04);
         u.onend = () => onDone && onDone();
         u.onerror = () => onDone && onDone();
         window.speechSynthesis.speak(u);
