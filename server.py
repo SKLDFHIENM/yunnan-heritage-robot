@@ -18,11 +18,67 @@ import datetime
 import hashlib
 import json
 import os
+import queue
 import re
 import sys
+import threading
+import time
 import urllib.error
 import urllib.request
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+# ================= v5.0 前后台实时遥控总线（极轻量 SSE 广播） =================
+_CTRL_LOCK = threading.Lock()
+_CTRL_SUBSCRIBERS = []
+_KIOSK_STATE = {
+    "view": "ip",
+    "ethnic": "bai",
+    "baiStyle": "male",
+    "camActive": False,
+    "liveChat": False,
+    "speaking": False,
+    "fps": 0,
+    "faceDetected": False,
+    "smilePct": 0,
+    "showMesh": False,
+    "arScale": 1.0,
+    "updatedAt": 0,
+}
+
+
+def broadcast_control(payload):
+    with _CTRL_LOCK:
+        dead = []
+        delivered = 0
+        for q in _CTRL_SUBSCRIBERS:
+            try:
+                q.put_nowait(payload)
+                delivered += 1
+            except queue.Full:
+                dead.append(q)
+        for q in dead:
+            if q in _CTRL_SUBSCRIBERS:
+                _CTRL_SUBSCRIBERS.remove(q)
+        return delivered
+
+
+def read_recent_logs(limit=60):
+    if not os.path.isfile(LOG_CSV_PATH):
+        return []
+    rows = []
+    try:
+        with open(LOG_CSV_PATH, "r", encoding="utf-8-sig", newline="") as f:
+            reader = csv.reader(f)
+            header = next(reader, None)
+            for r in reader:
+                if len(r) >= 6:
+                    rows.append({
+                        "time": r[0], "modality": r[1], "ethnic": r[2],
+                        "input": r[3], "latency": r[4], "engine": r[5],
+                    })
+    except Exception:
+        return []
+    return list(reversed(rows[-limit:]))
 
 try:
     import edge_tts
@@ -237,17 +293,75 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/api/health":
+            with _CTRL_LOCK:
+                online_kiosks = len(_CTRL_SUBSCRIBERS)
             self._send_json(200, {
                 "ok": True,
-                "version": "3.5",
+                "version": "5.0",
                 "neural_tts": HAS_EDGE_TTS,
+                "online_kiosks": online_kiosks,
                 "service": "yunnan-heritage-robot",
                 "config": load_config(),
                 "recordings": list_recordings(),
             })
             return
+        if self.path == "/api/kiosk/state":
+            with _CTRL_LOCK:
+                st = dict(_KIOSK_STATE)
+                st["online_clients"] = len(_CTRL_SUBSCRIBERS)
+            self._send_json(200, {"ok": True, "state": st})
+            return
+        if self.path == "/api/logs":
+            self._send_json(200, {"ok": True, "logs": read_recent_logs(60)})
+            return
+        if self.path == "/api/logs/csv":
+            if os.path.isfile(LOG_CSV_PATH):
+                with open(LOG_CSV_PATH, "rb") as f:
+                    data = f.read()
+            else:
+                data = "\ufeff时间,交互模态,民族,触发内容,响应耗时(ms),决策引擎\n".encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/csv; charset=utf-8")
+            self.send_header("Content-Disposition", "attachment; filename=experiment_logs.csv")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
+        if self.path == "/api/control/stream":
+            q = queue.Queue(maxsize=32)
+            with _CTRL_LOCK:
+                if len(_CTRL_SUBSCRIBERS) >= 12:
+                    _CTRL_SUBSCRIBERS.pop(0)
+                _CTRL_SUBSCRIBERS.append(q)
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("X-Accel-Buffering", "no")
+            self.end_headers()
+            try:
+                init_evt = "data: " + json.dumps({"cmd": "connected", "ts": time.time()}, ensure_ascii=False) + "\n\n"
+                self.wfile.write(init_evt.encode("utf-8"))
+                self.wfile.flush()
+                while True:
+                    try:
+                        evt = q.get(timeout=15)
+                        msg = "data: " + json.dumps(evt, ensure_ascii=False) + "\n\n"
+                        self.wfile.write(msg.encode("utf-8"))
+                        self.wfile.flush()
+                    except queue.Empty:
+                        self.wfile.write(b": ping\n\n")
+                        self.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError, OSError):
+                pass
+            finally:
+                with _CTRL_LOCK:
+                    if q in _CTRL_SUBSCRIBERS:
+                        _CTRL_SUBSCRIBERS.remove(q)
+            return
         if self.path in ("/", ""):
             self.path = "/index.html"
+        elif self.path in ("/admin", "/admin/"):
+            self.path = "/admin.html"
         super().do_GET()
 
     def _handle_chat_stream(self, data):
@@ -359,6 +473,28 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
                 return
             with open(CONFIG_PATH, "w", encoding="utf-8") as f:
                 json.dump(data, f, ensure_ascii=False, indent=2)
+            broadcast_control({"cmd": "config_updated", "config": data, "ts": time.time()})
+            self._send_json(200, {"ok": True})
+            return
+
+        if self.path == "/api/control/cmd":
+            data, err = self._read_json_body(max_bytes=64 * 1024)
+            if err or not isinstance(data, dict) or not data.get("cmd"):
+                self._send_json(400, {"ok": False, "error": err or "缺少 cmd 参数"})
+                return
+            data["ts"] = time.time()
+            n = broadcast_control(data)
+            self._send_json(200, {"ok": True, "delivered": n})
+            return
+
+        if self.path == "/api/kiosk/state":
+            data, err = self._read_json_body(max_bytes=32 * 1024)
+            if err or not isinstance(data, dict):
+                self._send_json(400, {"ok": False, "error": err or "状态格式错误"})
+                return
+            with _CTRL_LOCK:
+                _KIOSK_STATE.update(data)
+                _KIOSK_STATE["updatedAt"] = time.time()
             self._send_json(200, {"ok": True})
             return
 

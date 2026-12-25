@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>小滇灵 · 独立后台总控台（遥控 14 寸前台展屏）</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --soft: #eef2f7;
+      --primary: #1b4973;
+      --accent: #257a88;
+      --gold: #c98a26;
+      --ok: #197a52;
+      --danger: #b83333;
+      --text: #1c2430;
+      --sub: #5a6776;
+      --border: #dce3ec;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+    }
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .header {
+      background: var(--primary);
+      color: #fff;
+      border-radius: 18px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .header h1 { margin: 0; font-size: 20px; }
+    .header-sub { font-size: 13px; opacity: 0.88; margin-top: 4px; }
+    .open-front {
+      background: var(--gold);
+      color: #1c1505;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 10px 16px;
+      border-radius: 12px;
+    }
+
+    .status-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .stat-v { font-size: 20px; font-weight: 800; color: var(--primary); }
+    .stat-k { font-size: 12px; color: var(--sub); margin-top: 2px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .panel h2 {
+      margin: 0;
+      font-size: 16px;
+      color: var(--primary);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+      gap: 8px;
+    }
+    .btn {
+      border: 1.5px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .btn.danger { background: #fdecec; border-color: var(--danger); color: var(--danger); }
+    .btn:active { transform: scale(0.98); }
+
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    input, select {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 180px; }
+    .field label { font-size: 12px; font-weight: 700; color: var(--sub); }
+
+    .table-wrap { max-height: 240px; overflow-y: auto; border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 7px 8px; text-align: left; }
+    th { background: var(--soft); position: sticky; top: 0; }
+
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(16px);
+      background: #172330; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 14px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.22s;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <div>
+        <h1>🎛️ 小滇灵 · 独立后台总控台（v5.0）</h1>
+        <div class="header-sub">专控模特胸前 14 英寸展屏：实时遥控切换画面、触发卖萌打招呼、隔空代说话、配大模型与导出评委数据</div>
+      </div>
+      <a class="open-front" href="./" target="_blank" rel="noopener">🖥️ 打开前台 14 寸展屏</a>
+    </header>
+
+    <!-- 实时遥测状态条 -->
+    <section class="status-strip">
+      <div class="stat-card"><div class="stat-v" id="st-clients">0</div><div class="stat-k">在线前台 14 寸屏</div></div>
+      <div class="stat-card"><div class="stat-v" id="st-view">--</div><div class="stat-k">前台当前画面</div></div>
+      <div class="stat-card"><div class="stat-v" id="st-ethnic">--</div><div class="stat-k">当前民族</div></div>
+      <div class="stat-card"><div class="stat-v" id="st-fps">0 FPS</div><div class="stat-k">视觉追踪帧率</div></div>
+      <div class="stat-card"><div class="stat-v" id="st-face">未入镜</div><div class="stat-k">468点人脸/微笑</div></div>
+      <div class="stat-card"><div class="stat-v" id="st-tts">检测中</div><div class="stat-k">真人神经语音</div></div>
+    </section>
+
+    <div class="grid-2">
+      <!-- 1. 前台画面与卖萌动作遥控 -->
+      <section class="panel">
+        <h2>🎭 现场导演遥控台（0.1 秒同步至 14 寸展屏）</h2>
+        <div style="font-size:12px;font-weight:700;color:var(--sub);">一键切换前台大屏界面：</div>
+        <div class="btn-grid">
+          <button class="btn primary" data-cmd='{"cmd":"view","value":"ip"}'>🐾 文创IP主屏</button>
+          <button class="btn ok" data-cmd='{"cmd":"view","value":"voice"}'>🎙️ 开启语音互动</button>
+          <button class="btn" data-cmd='{"cmd":"view","value":"dress"}'>👘 民族盛装变装</button>
+          <button class="btn" data-cmd='{"cmd":"view","value":"theater","autoplay":true}'>🎬 播多语非遗剧场</button>
+          <button class="btn danger" data-cmd='{"cmd":"stop"}'>⏹ 立即静音停止</button>
+        </div>
+
+        <div style="font-size:12px;font-weight:700;color:var(--sub);">一键切换前台民族与盛装款式：</div>
+        <div class="btn-grid">
+          <button class="btn" data-cmd='{"cmd":"ethnic","value":"bai","style":"male"}'>🌿 白族·男装阿鹏</button>
+          <button class="btn" data-cmd='{"cmd":"ethnic","value":"bai","style":"female"}'>🌸 白族·女装金花</button>
+          <button class="btn" data-cmd='{"cmd":"ethnic","value":"yi"}'>🔥 彝族盛装</button>
+          <button class="btn" data-cmd='{"cmd":"ethnic","value":"dai"}'>🦚 傣族盛装</button>
+          <button class="btn" data-cmd='{"cmd":"ethnic","value":"naxi"}'>🏔️ 纳西族盛装</button>
+        </div>
+
+        <div style="font-size:12px;font-weight:700;color:var(--sub);">卖萌动作 & 评委工程模式（AR 调试）：</div>
+        <div class="btn-grid">
+          <button class="btn primary" data-cmd='{"cmd":"greet"}'>💖 触发卖萌打招呼</button>
+          <button class="btn" id="btn-toggle-mesh">🕸️ 468点3D网格：关</button>
+          <button class="btn" data-cmd='{"cmd":"scale","delta":-0.08}'>➖ 缩小盛装</button>
+          <button class="btn" data-cmd='{"cmd":"scale","delta":0.08}'>➕ 放大盛装</button>
+          <button class="btn" data-cmd='{"cmd":"reset_ar"}'>🎯 复位AR对齐</button>
+        </div>
+      </section>
+
+      <!-- 2. 后台隔空代说话（现场救场/导览神器） -->
+      <section class="panel">
+        <h2>📢 隔空代小滇灵说话（现场控场 / 评委迎宾神器）</h2>
+        <div style="font-size:13px;color:var(--sub);">输入任意台词点发送，前台 14 寸屏的小滇灵会立刻弹跳张嘴，用真人级神经语音讲给观众和评委听：</div>
+        <div class="row">
+          <input id="say-input" style="flex:1;" type="text" placeholder="输入想让小滇灵立刻说出的话...">
+          <button class="btn primary" id="btn-say-now">📢 立刻播报</button>
+        </div>
+        <div class="btn-grid">
+          <button class="btn" data-say="诺塞！欢迎各位评委老师来到云岭非遗展台！我是小滇灵，您可以直接跟我说话，也能点下面民族变装试穿云南盛装哦！">👏 欢迎评委老师</button>
+          <button class="btn" data-say="哎呀，站在屏幕前的朋友笑得真好看！快来点一下民族变装，看看穿上大理白族和纳西族盛装有多惊艳吧！">💖 吸引路人互动</button>
+          <button class="btn" data-say="水、水、水！云南和东盟一衣带水，现在为您播放中英泰越缅多语种非遗剧场，您随时戳屏幕就能打断提问哦！">🌏 介绍东盟交流</button>
+        </div>
+
+        <h2 style="margin-top:6px;">🎙️ 少数民族原声采集工坊（后台管理）</h2>
+        <div id="studio-box" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </section>
+    </div>
+
+    <!-- 3. 大模型与声音热配置中心 -->
+    <section class="panel">
+      <h2>⚙️ AI 视觉大模型、真人神经语音与迎宾配置（保存即热同步至前台，无需刷新）</h2>
+      <div class="row">
+        <button class="btn" style="min-height:36px;padding:6px 12px;" data-preset="glm4v">⭐ 智谱 GLM-4V-Flash（免费看图）</button>
+        <button class="btn" style="min-height:36px;padding:6px 12px;" data-preset="qwenvl">⭐ 通义 Qwen-VL-Plus（看图）</button>
+        <button class="btn" style="min-height:36px;padding:6px 12px;" data-preset="deepseek">DeepSeek（纯文本）</button>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>运行模式</label>
+          <select id="cfg-mode">
+            <option value="auto">智能双模（联网视觉大模型 + 离线容灾）</option>
+            <option value="offline">纯离线赛场保底模式</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>真人神经声音性格</label>
+          <select id="cfg-voice">
+            <option value="zh-xiaoyi">晓伊 · 灵动活泼文旅少女（推荐）</option>
+            <option value="zh-xiaoxiao">晓晓 · 温暖甜美知性</option>
+            <option value="zh-yunxi">云希 · 阳光清朗少年</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>摄像头感应到人自动卖萌打招呼</label>
+          <select id="cfg-greet">
+            <option value="on">开启（感应入镜自动卖萌迎宾）</option>
+            <option value="off">关闭（仅手动或后台触发）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>摄像头镜头</label>
+          <select id="cfg-facing">
+            <option value="user">前置自拍镜头</option>
+            <option value="environment">后置镜头</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field"><label>API Base URL</label><input id="cfg-url" type="url" placeholder="https://open.bigmodel.cn/api/paas/v4"></div>
+        <div class="field"><label>模型名称</label><input id="cfg-model" type="text" placeholder="glm-4v-flash"></div>
+        <div class="field"><label>API Key（仅存本机 config.json）</label><input id="cfg-key" type="password" placeholder="粘贴 API Key..."></div>
+      </div>
+      <div class="row" style="justify-content:flex-end;">
+        <button class="btn primary" id="btn-save-cfg">💾 保存并热同步到前台 14 寸屏</button>
+      </div>
+    </section>
+
+    <!-- 4. 实时交互日志与评委 CSV 导出 -->
+    <section class="panel">
+      <div class="row" style="justify-content:space-between;">
+        <h2 style="border:none;padding:0;">🔬 评委实验数据监测与日志导出</h2>
+        <div class="row">
+          <button class="btn" style="min-height:38px;padding:6px 14px;" id="btn-refresh-logs">🔄 刷新日志</button>
+          <a class="btn primary" style="text-decoration:none;display:inline-flex;align-items:center;min-height:38px;padding:6px 14px;" href="api/logs/csv" download>📥 下载实验数据 CSV</a>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>时间</th><th>交互模态</th><th>民族</th><th>内容</th><th>耗时(ms)</th><th>引擎</th></tr></thead>
+          <tbody id="log-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (() => {
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      let meshOn = false;
+      let toastT = null;
+
+      function showToast(m) {
+        $("toast").textContent = m;
+        $("toast").classList.add("show");
+        clearTimeout(toastT);
+        toastT = setTimeout(() => $("toast").classList.remove("show"), 2200);
+      }
+
+      async function sendCmd(payload) {
+        try {
+          const r = await fetch("api/control/cmd", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const j = await r.json();
+          if (j.ok) showToast(`指令已下发（在线前台屏：${j.delivered} 台）`);
+        } catch (e) { showToast("指令发送失败，请检查服务是否在线"); }
+      }
+
+      document.querySelectorAll("[data-cmd]").forEach((b) => {
+        b.onclick = () => sendCmd(JSON.parse(b.dataset.cmd));
+      });
+
+      $("btn-toggle-mesh").onclick = () => {
+        meshOn = !meshOn;
+        $("btn-toggle-mesh").textContent = meshOn ? "🕸️ 468点3D网格：开" : "🕸️ 468点3D网格：关";
+        sendCmd({ cmd: "mesh", value: meshOn });
+      };
+
+      $("btn-say-now").onclick = () => {
+        const txt = $("say-input").value.trim();
+        if (!txt) return;
+        sendCmd({ cmd: "say", text: txt, mood: "happy" });
+        $("say-input").value = "";
+      };
+      $("say-input").addEventListener("keydown", (e) => { if (e.key === "Enter") $("btn-say-now").click(); });
+      document.querySelectorAll("[data-say]").forEach((b) => b.onclick = () => sendCmd({ cmd: "say", text: b.dataset.say, mood: "happy" }));
+
+      const PRESETS = {
+        glm4v: { baseUrl: "https://open.bigmodel.cn/api/paas/v4", model: "glm-4v-flash" },
+        qwenvl: { baseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1", model: "qwen-vl-plus" },
+        deepseek: { baseUrl: "https://api.deepseek.com/v1", model: "deepseek-chat" }
+      };
+      document.querySelectorAll("[data-preset]").forEach((b) => b.onclick = () => {
+        const p = PRESETS[b.dataset.preset];
+        $("cfg-url").value = p.baseUrl; $("cfg-model").value = p.model;
+        showToast("已填入 " + p.model);
+      });
+
+      $("btn-save-cfg").onclick = async () => {
+        const cfg = {
+          mode: $("cfg-mode").value,
+          voice: $("cfg-voice").value,
+          autoGreet: $("cfg-greet").value,
+          facing: $("cfg-facing").value,
+          vision: "on",
+          baseUrl: $("cfg-url").value.trim(),
+          model: $("cfg-model").value.trim() || "glm-4v-flash",
+          apiKey: $("cfg-key").value.trim(),
+          rate: 1.05, pitch: 1.05
+        };
+        const r = await fetch("api/config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cfg) });
+        if (r.ok) showToast("配置已保存并热同步到前台 14 寸展屏！");
+      };
+
+      // 原声工坊
+      const PHRASES = [
+        { id: "bai_hello", label: "白族问候：诺塞！（你好）" },
+        { id: "yi_hello", label: "彝族祝福：孜莫格尼！（吉祥如意）" },
+        { id: "dai_hello", label: "傣族祝福：糯闷！水！水！水！" },
+        { id: "naxi_hello", label: "纳西问候：阿勒！（你好）" }
+      ];
+      let mediaRec = null, chunks = [], curRecId = null;
+
+      function renderStudio(recs = {}) {
+        const box = $("studio-box"); box.textContent = "";
+        PHRASES.forEach((p) => {
+          const row = document.createElement("div");
+          row.className = "row";
+          row.style.justifyContent = "space-between";
+          row.style.border = "1px solid var(--border)";
+          row.style.borderRadius = "10px";
+          row.style.padding = "8px 10px";
+          const lb = document.createElement("span");
+          lb.style.fontSize = "13px"; lb.style.fontWeight = "700";
+          lb.textContent = p.label + (recs[p.id] ? " ✅已录" : "");
+          const acts = document.createElement("div");
+          acts.className = "row";
+
+          const bRec = document.createElement("button");
+          bRec.className = "btn danger"; bRec.style.minHeight = "34px"; bRec.style.padding = "4px 10px"; bRec.style.fontSize = "12px";
+          bRec.textContent = "🔴 录5秒";
+          bRec.onclick = async () => {
+            if (mediaRec && mediaRec.state === "recording") { mediaRec.stop(); return; }
+            try {
+              const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+              chunks = []; curRecId = p.id; mediaRec = new MediaRecorder(s);
+              mediaRec.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+              mediaRec.onstop = () => {
+                s.getTracks().forEach((t) => t.stop());
+                const rd = new FileReader();
+                rd.onloadend = async () => {
+                  await fetch("api/recording", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: curRecId, dataUrl: rd.result }) });
+                  showToast("真人原声已存盘！"); loadAll();
+                };
+                rd.readAsDataURL(new Blob(chunks, { type: "audio/webm" }));
+              };
+              mediaRec.start(); bRec.textContent = "⏹ 录制中...";
+              setTimeout(() => { if (mediaRec && mediaRec.state === "recording") mediaRec.stop(); }, 5000);
+            } catch (e) { showToast("无法开启麦克风"); }
+          };
+          acts.appendChild(bRec);
+          row.append(lb, acts);
+          box.appendChild(row);
+        });
+      }
+
+      const VIEW_MAP = { ip: "文创IP主屏", dress: "民族变装魔镜", theater: "多语非遗剧场" };
+      const ETH_MAP = { bai: "白族", yi: "彝族", dai: "傣族", naxi: "纳西族" };
+
+      async function pollState() {
+        try {
+          const r = await fetch("api/kiosk/state");
+          if (r.ok) {
+            const j = await r.json();
+            const s = j.state || {};
+            $("st-clients").textContent = String(s.online_clients || 0);
+            $("st-view").textContent = VIEW_MAP[s.view] || s.view || "--";
+            $("st-ethnic").textContent = (ETH_MAP[s.ethnic] || s.ethnic || "--") + (s.ethnic === "bai" ? (s.baiStyle === "female" ? "(女)" : "(男)") : "");
+            $("st-fps").textContent = (s.fps || 0) + " FPS";
+            $("st-face").textContent = s.faceDetected ? `已锁定 · 微笑${s.smilePct || 0}%` : "未入镜";
+          }
+        } catch (e) {}
+      }
+
+      async function loadLogs() {
+        try {
+          const r = await fetch("api/logs");
+          if (r.ok) {
+            const j = await r.json();
+            const tb = $("log-body"); tb.textContent = "";
+            (j.logs || []).forEach((l) => {
+              const tr = document.createElement("tr");
+              [l.time, l.modality, l.ethnic, l.input, l.latency, l.engine].forEach((v) => { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
+              tb.appendChild(tr);
+            });
+          }
+        } catch (e) {}
+      }
+
+      async function loadAll() {
+        try {
+          const r = await fetch("api/health");
+          if (r.ok) {
+            const j = await r.json();
+            $("st-tts").textContent = j.neural_tts ? "Edge神经语音✅" : "本地降级";
+            const c = j.config || {};
+            if (c.mode) $("cfg-mode").value = c.mode;
+            if (c.voice) $("cfg-voice").value = c.voice;
+            if (c.autoGreet) $("cfg-greet").value = c.autoGreet;
+            if (c.facing) $("cfg-facing").value = c.facing;
+            if (c.baseUrl) $("cfg-url").value = c.baseUrl;
+            if (c.model) $("cfg-model").value = c.model;
+            if (c.apiKey) $("cfg-key").value = c.apiKey;
+            renderStudio(j.recordings || {});
+          }
+        } catch (e) {}
+        pollState();
+        loadLogs();
+      }
+
+      $("btn-refresh-logs").onclick = loadLogs;
+      loadAll();
+      setInterval(pollState, 2000);
+    })();
+  </script>
+</body>
+</html>
