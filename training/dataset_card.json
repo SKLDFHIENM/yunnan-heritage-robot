@@ -1,0 +1,35 @@
+{
+  "ihchina_cleaning_stats": {
+    "raw": 100,
+    "noise_removed": 64,
+    "dups_removed": 3,
+    "clean_kept": 33
+  },
+  "core_heritage_count": 24,
+  "kg_stats": {
+    "node_count": 127,
+    "edge_count": 186,
+    "heritage_count": 24
+  },
+  "sft_train_count": 490,
+  "sft_val_count": 54,
+  "sft_total_count": 544,
+  "category_distribution": {
+    "少数民族语": 24,
+    "工艺对比": 24,
+    "问答考校": 24,
+    "权威文献": 66,
+    "门类汇总": 16,
+    "东盟同源": 72,
+    "非遗工艺": 48,
+    "反幻觉纠偏": 60,
+    "非遗故事": 24,
+    "绿电文旅": 24,
+    "多轮导览": 24,
+    "绿电与系统创新": 18,
+    "非遗百科": 72,
+    "数字文旅": 24,
+    "多语介绍": 24
+  },
+  "sqlite_path": "data/yunnan_tourism_db.sqlite"
+}

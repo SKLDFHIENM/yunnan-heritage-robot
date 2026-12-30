@@ -32,6 +32,12 @@ import urllib.error
 import urllib.request
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
+try:
+    import rag_engine
+    HERITAGE_RAG = rag_engine.YunnanHeritageRAG()
+except Exception:
+    HERITAGE_RAG = None
+
 # ================= v5.5 后台管理员会话鉴权（仅存加盐 SHA-256 哈希，零明文泄露） =================
 _ADMIN_PWD_SALT = "yn_heritage_admin_v55:"
 DEFAULT_ADMIN_PWD_HASH = "a093966b7dbb5b7ac7bddb9605eb8912632f038cee2d8150f0f6bf3e93caadaf"
@@ -667,6 +673,34 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
         if self.path == "/api/admin/check":
             self._send_json(200, {"ok": True, "authenticated": self._is_admin_authed()})
             return
+        if self.path == "/api/kg":
+            kg_file = os.path.join(BASE_DIR, "data", "yunnan_asean_kg.json")
+            ds_file = os.path.join(BASE_DIR, "training", "dataset_card.json")
+            kg_data = {}
+            ds_data = {}
+            if os.path.isfile(kg_file):
+                with open(kg_file, "r", encoding="utf-8") as f:
+                    kg_data = json.load(f)
+            if os.path.isfile(ds_file):
+                with open(ds_file, "r", encoding="utf-8") as f:
+                    ds_data = json.load(f)
+            self._send_json(200, {"ok": True, "kg": kg_data, "dataset_card": ds_data})
+            return
+        if self.path == "/api/eval/summary":
+            ev_file = os.path.join(BASE_DIR, "training", "eval_results_v6.json")
+            if os.path.isfile(ev_file):
+                with open(ev_file, "r", encoding="utf-8") as f:
+                    ev = json.load(f)
+                self._send_json(200, {
+                    "ok": True,
+                    "benchmark": ev.get("benchmark"),
+                    "timestamp": ev.get("timestamp"),
+                    "question_counts": ev.get("question_counts"),
+                    "summary": ev.get("summary", []),
+                })
+            else:
+                self._send_json(200, {"ok": True, "summary": []})
+            return
         if self.path == "/api/health":
             with _CTRL_LOCK:
                 online_kiosks = len(_CTRL_SUBSCRIBERS)
@@ -678,9 +712,11 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
             out_cfg = {k: v for k, v in cfg.items() if k != "adminPasswordHash"} if is_admin else sanitize_public_config(cfg)
             self._send_json(200, {
                 "ok": True,
-                "version": "5.5",
+                "version": "6.0",
                 "authenticated": is_admin,
                 "has_llm_key": has_llm_key,
+                "kg_ready": bool(HERITAGE_RAG and HERITAGE_RAG.ready),
+                "kg_stats": HERITAGE_RAG.kg_stats if (HERITAGE_RAG and HERITAGE_RAG.ready) else {},
                 "neural_tts": has_custom_tts or HAS_GEMINI_TTS or HAS_EDGE_TTS or pack_files > 0,
                 "custom_tts": has_custom_tts,
                 "gemini_tts": HAS_GEMINI_TTS,
@@ -758,12 +794,41 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
             self.path = "/admin.html"
         super().do_GET()
 
+    def _augment_messages_with_kg(self, messages):
+        """自动用本地 SQLite BM25 + 知识图谱 1-Hop 三元组增强最后一条用户提问，压低幻觉率。"""
+        if not (HERITAGE_RAG and HERITAGE_RAG.ready and isinstance(messages, list) and messages):
+            return messages
+        last_q = ""
+        for m in reversed(messages):
+            if m.get("role") == "user":
+                c = m.get("content", "")
+                if isinstance(c, list):
+                    last_q = " ".join(str(p.get("text", "")) for p in c if isinstance(p, dict) and p.get("type") == "text")
+                else:
+                    last_q = str(c)
+                break
+        if not last_q.strip():
+            return messages
+        r = HERITAGE_RAG.query(last_q, top_k=2)
+        if not r.get("context"):
+            return messages
+        enriched = [dict(m) for m in messages]
+        kg_note = (
+            "\n\n【后端 SQLite+知识图谱实时检索权威依据（严禁编造虚构非遗；若用户前提错误须先礼貌纠偏）】\n"
+            + r["context"]
+        )
+        if enriched[0].get("role") == "system":
+            enriched[0]["content"] = str(enriched[0].get("content", "")) + kg_note
+        else:
+            enriched.insert(0, {"role": "system", "content": kg_note.strip()})
+        return enriched
+
     def _handle_chat_stream(self, data):
         saved_cfg = load_config()
         base_url = (str(data.get("baseUrl", "")).strip() or str(saved_cfg.get("baseUrl", "")).strip()).rstrip("/")
         api_key = str(data.get("apiKey", "")).strip() or str(saved_cfg.get("apiKey", "")).strip()
         model = str(data.get("model", "")).strip() or str(saved_cfg.get("model", "glm-4v-flash")).strip()
-        messages = data.get("messages", [])
+        messages = self._augment_messages_with_kg(data.get("messages", []))
         if not (base_url.startswith("http://") or base_url.startswith("https://")) or not api_key:
             self._send_json(400, {"ok": False, "error": "缺少有效的 API Base URL 或 API Key"})
             return
@@ -1053,6 +1118,22 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
             self.send_header("Cache-Control", "public, max-age=86400")
             self.end_headers()
             self.wfile.write(audio_bytes)
+            return
+
+        if self.path == "/api/rag/query":
+            data, err = self._read_json_body(max_bytes=32 * 1024)
+            if err or not isinstance(data, dict):
+                self._send_json(400, {"ok": False, "error": err or "参数错误"})
+                return
+            if not (HERITAGE_RAG and HERITAGE_RAG.ready):
+                self._send_json(503, {"ok": False, "error": "非遗知识图谱库未就绪"})
+                return
+            q = str(data.get("query", "")).strip()
+            top_k = max(1, min(6, int(data.get("top_k", 3))))
+            res = HERITAGE_RAG.query(q, top_k=top_k)
+            offline_ans, _ = HERITAGE_RAG.offline_answer(q)
+            res["offline_answer"] = offline_ans
+            self._send_json(200, res)
             return
 
         if self.path == "/api/chat_stream":

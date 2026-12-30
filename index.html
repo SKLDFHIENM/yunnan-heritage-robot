@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>小滇灵 · 云岭非遗 14 寸多模态交互展屏 v5.5</title>
+  <title>滇韵绿智 · 云南—东盟数字文旅非遗交互机器人 v6.0</title>
   <style>
     :root {
       --bg-top: #f7f3e8;
@@ -1355,9 +1355,25 @@
           }
         }
 
-        // 方案 B 离线灵动知识库 + 预烘焙零 AI 感真童声兜底（优先匹配已烘焙的 6 大非遗主题与问答）
+        // 方案 B 离线知识图谱 + SQLite BM25 + 预烘焙零 AI 感真童声兜底
         let ans = eth.cuteGreets[0];
-        if (state.kb && state.kb.topics.length) {
+        let kgBadge = "";
+        if (state.hasBackend) {
+          try {
+            const rr = await fetch("api/rag/query", {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ query: q, top_k: 2 })
+            });
+            if (rr.ok) {
+              const rj = await rr.json();
+              if (rj.ok && rj.offline_answer && rj.top_score >= 12) {
+                ans = rj.offline_answer;
+                kgBadge = ` · SQLite+图谱 ${rj.latency_ms}ms (${(rj.triples || []).length}条三元组)`;
+              }
+            }
+          } catch (e) {}
+        }
+        if (!kgBadge && state.kb && state.kb.topics.length) {
           const matchedTopic = state.kb.topics.find((t) =>
             (q.includes("扎染") || q.includes("白族") || q.includes("大理")) && t.ethnicKey === "bai" ||
             (q.includes("彝") || q.includes("火把") || q.includes("刺绣") || q.includes("楚雄")) && t.ethnicKey === "yi" ||
@@ -1367,12 +1383,10 @@
             (q.includes("纳西") || q.includes("东巴") || q.includes("丽江")) && t.ethnicName === "纳西族"
           ) || state.kb.topics.find((t) => t.ethnicKey === state.ethnic) || state.kb.topics[0];
           ans = matchedTopic.segments[0].zh;
-        } else if (refs.length) {
-          ans = `${eth.phrase.native} 咱们非遗库里正好有《${refs[0].title}》：${(refs[0].detail_text || refs[0].summary || "").slice(0, 120)}……要不要点下面「非遗剧场」听听多语种版本呀？`;
         }
         els.cloudMain.textContent = ans;
-        els.cloudSub.textContent = isPlanBActive() ? "🛡️ 方案B离线真童声即时兜底 · 0延迟" : "✨ 小滇灵非遗知识库即时回应";
-        logEvent("语音互动", q, Math.max(3, Math.round(performance.now() - t0)), isPlanBActive() ? "方案B离线童声兜底" : "离线非遗库");
+        els.cloudSub.textContent = (isPlanBActive() ? "🛡️ 方案B零碳端侧图谱即时兜底" : "✨ 滇韵绿智知识图谱即时回应") + kgBadge;
+        logEvent("语音互动", q, Math.max(2, Math.round(performance.now() - t0)), kgBadge ? "SQLite+知识图谱" : "方案B离线童声兜底");
         state.thinking = false;
         enqueueSpeech(ans, "chat");
       }

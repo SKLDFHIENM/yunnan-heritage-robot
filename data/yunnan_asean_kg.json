@@ -1,0 +1,1872 @@
+{
+  "name": "云南非遗—东盟同源数字文旅知识图谱（滇韵绿智 v6.0）",
+  "stats": {
+    "node_count": 127,
+    "edge_count": 186,
+    "heritage_count": 24
+  },
+  "nodes": [
+    {
+      "id": "ich:jin_heqing_silver",
+      "label": "白族银器锻制技艺（鹤庆新华村）",
+      "type": "非遗项目",
+      "meta": {
+        "craft_type": "金",
+        "ihchina_code": "国家级非遗名录·传统技艺（Ⅷ-133）",
+        "region": "大理州鹤庆县新华村",
+        "scenic_spot": "鹤庆新华银都水乡"
+      }
+    },
+    {
+      "id": "craft:金",
+      "label": "传统工艺·金",
+      "type": "工艺门类",
+      "meta": {}
+    },
+    {
+      "id": "ethnic:白族",
+      "label": "白族",
+      "type": "世居民族",
+      "meta": {}
+    },
+    {
+      "id": "spot:鹤庆新华银都水乡",
+      "label": "鹤庆新华银都水乡",
+      "type": "云南文旅地标",
+      "meta": {
+        "region": "大理州鹤庆县新华村"
+      }
+    },
+    {
+      "id": "asean:缅甸",
+      "label": "东盟·缅甸",
+      "type": "东盟联结",
+      "meta": {}
+    },
+    {
+      "id": "asean:泰国",
+      "label": "东盟·泰国",
+      "type": "东盟联结",
+      "meta": {}
+    },
+    {
+      "id": "asean:老挝",
+      "label": "东盟·老挝",
+      "type": "东盟联结",
+      "meta": {}
+    },
+    {
+      "id": "step:jin_heqing_silver_445755",
+      "label": "选料熔银铸锭",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "step:jin_heqing_silver_9e1efe",
+      "label": "千锤手工锻打延展",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "ich:jin_husa_blade",
+      "label": "阿昌族户撒刀锻制技艺",
+      "type": "非遗项目",
+      "meta": {
+        "craft_type": "金",
+        "ihchina_code": "国家级非遗名录·传统技艺（Ⅷ-47）",
+        "region": "德宏州陇川县户撒乡",
+        "scenic_spot": "德宏陇川户撒阿昌族乡"
+      }
+    },
+    {
+      "id": "ethnic:阿昌族",
+      "label": "阿昌族",
+      "type": "世居民族",
+      "meta": {}
+    },
+    {
+      "id": "spot:德宏陇川户撒阿昌族乡",
+      "label": "德宏陇川户撒阿昌族乡",
+      "type": "云南文旅地标",
+      "meta": {
+        "region": "德宏州陇川县户撒乡"
+      }
+    },
+    {
+      "id": "step:jin_husa_blade_72c9c1",
+      "label": "精选铁钢夹钢合打",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "step:jin_husa_blade_8905ae",
+      "label": "炭火反复折叠锻压",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "ich:jin_wutong_silver",
+      "label": "乌铜走银制作技艺",
+      "type": "非遗项目",
+      "meta": {
+        "craft_type": "金",
+        "ihchina_code": "国家级非遗名录·传统技艺（Ⅷ-155）",
+        "region": "昆明市/红河州石屏县",
+        "scenic_spot": "昆明官渡古镇非遗街区"
+      }
+    },
+    {
+      "id": "ethnic:汉族",
+      "label": "汉族",
+      "type": "世居民族",
+      "meta": {}
+    },
+    {
+      "id": "spot:昆明官渡古镇非遗街区",
+      "label": "昆明官渡古镇非遗街区",
+      "type": "云南文旅地标",
+      "meta": {
+        "region": "昆明市/红河州石屏县"
+      }
+    },
+    {
+      "id": "asean:越南",
+      "label": "东盟·越南",
+      "type": "东盟联结",
+      "meta": {}
+    },
+    {
+      "id": "step:jin_wutong_silver_1d522b",
+      "label": "紫铜配金银熔炼乌铜胎",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "step:jin_wutong_silver_09c9e1",
+      "label": "胎体锻打成型与精修",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "ich:mu_jianchuan_wood",
+      "label": "剑川木雕",
+      "type": "非遗项目",
+      "meta": {
+        "craft_type": "木",
+        "ihchina_code": "国家级非遗名录·传统美术（Ⅶ-77）",
+        "region": "大理州剑川县",
+        "scenic_spot": "剑川沙溪古镇与木雕艺术小镇"
+      }
+    },
+    {
+      "id": "craft:木",
+      "label": "传统工艺·木",
+      "type": "工艺门类",
+      "meta": {}
+    },
+    {
+      "id": "spot:剑川沙溪古镇与木雕艺术小镇",
+      "label": "剑川沙溪古镇与木雕艺术小镇",
+      "type": "云南文旅地标",
+      "meta": {
+        "region": "大理州剑川县"
+      }
+    },
+    {
+      "id": "step:mu_jianchuan_wood_87759c",
+      "label": "选材阴干防裂",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "step:mu_jianchuan_wood_dc10b9",
+      "label": "粉本画稿定构图",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "ich:mu_naxi_dongba_paper",
+      "label": "纳西族东巴手工造纸技艺",
+      "type": "非遗项目",
+      "meta": {
+        "craft_type": "木",
+        "ihchina_code": "国家级非遗名录·传统技艺（Ⅷ-69）",
+        "region": "丽江市玉龙纳西族自治县/迪庆香格里拉",
+        "scenic_spot": "丽江古城与白沙古镇"
+      }
+    },
+    {
+      "id": "ethnic:纳西族",
+      "label": "纳西族",
+      "type": "世居民族",
+      "meta": {}
+    },
+    {
+      "id": "spot:丽江古城与白沙古镇",
+      "label": "丽江古城与白沙古镇",
+      "type": "云南文旅地标",
+      "meta": {
+        "region": "丽江市玉龙纳西族自治县/迪庆香格里拉"
+      }
+    },
+    {
+      "id": "step:mu_naxi_dongba_paper_081e6e",
+      "label": "采集高山荛花剥取内皮",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "step:mu_naxi_dongba_paper_50d9b8",
+      "label": "浸泡蒸煮去杂软化",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "ich:mu_dai_paper",
+      "label": "傣族手工造纸技艺",
+      "type": "非遗项目",
+      "meta": {
+        "craft_type": "木",
+        "ihchina_code": "国家级非遗名录·传统技艺（Ⅷ-69）",
+        "region": "西双版纳州勐海县曼召村/临沧耿马",
+        "scenic_spot": "西双版纳曼召傣纸非遗村"
+      }
+    },
+    {
+      "id": "ethnic:傣族",
+      "label": "傣族",
+      "type": "世居民族",
+      "meta": {}
+    },
+    {
+      "id": "spot:西双版纳曼召傣纸非遗村",
+      "label": "西双版纳曼召傣纸非遗村",
+      "type": "云南文旅地标",
+      "meta": {
+        "region": "西双版纳州勐海县曼召村/临沧耿马"
+      }
+    },
+    {
+      "id": "step:mu_dai_paper_50a7a8",
+      "label": "采集构树嫩皮浸泡软化",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "step:mu_dai_paper_91346f",
+      "label": "草木灰蒸煮脱胶",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "ich:mu_dai_palmleaf",
+      "label": "傣族贝叶经制作技艺",
+      "type": "非遗项目",
+      "meta": {
+        "craft_type": "木",
+        "ihchina_code": "国家级非遗名录·传统技艺（Ⅷ-138）",
+        "region": "西双版纳傣族自治州",
+        "scenic_spot": "西双版纳曼听公园与总佛寺文化区"
+      }
+    },
+    {
+      "id": "spot:西双版纳曼听公园与总佛寺文化区",
+      "label": "西双版纳曼听公园与总佛寺文化区",
+      "type": "云南文旅地标",
+      "meta": {
+        "region": "西双版纳傣族自治州"
+      }
+    },
+    {
+      "id": "asean:柬埔寨",
+      "label": "东盟·柬埔寨",
+      "type": "东盟联结",
+      "meta": {}
+    },
+    {
+      "id": "step:mu_dai_palmleaf_5d0e59",
+      "label": "采摘贝叶棕嫩叶修剪齐整",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "step:mu_dai_palmleaf_152e97",
+      "label": "加天然酸果蒸煮防虫防裂",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "ich:tu_jianshui_pottery",
+      "label": "建水紫陶烧制技艺",
+      "type": "非遗项目",
+      "meta": {
+        "craft_type": "土",
+        "ihchina_code": "国家级非遗名录·传统技艺（Ⅷ-112）",
+        "region": "红河州建水县碗窑村",
+        "scenic_spot": "建水古城与建水紫陶里"
+      }
+    },
+    {
+      "id": "craft:土",
+      "label": "传统工艺·土",
+      "type": "工艺门类",
+      "meta": {}
+    },
+    {
+      "id": "spot:建水古城与建水紫陶里",
+      "label": "建水古城与建水紫陶里",
+      "type": "云南文旅地标",
+      "meta": {
+        "region": "红河州建水县碗窑村"
+      }
+    },
+    {
+      "id": "asean:新加坡",
+      "label": "东盟·新加坡",
+      "type": "东盟联结",
+      "meta": {}
+    },
+    {
+      "id": "asean:马来西亚",
+      "label": "东盟·马来西亚",
+      "type": "东盟联结",
+      "meta": {}
+    },
+    {
+      "id": "step:tu_jianshui_pottery_a36085",
+      "label": "五色黏土风化镇浆练泥",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "step:tu_jianshui_pottery_379c63",
+      "label": "手工拉坯与书画题铭阴刻",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "ich:tu_dai_pottery",
+      "label": "傣族慢轮制陶技艺",
+      "type": "非遗项目",
+      "meta": {
+        "craft_type": "土",
+        "ihchina_code": "国家级非遗名录·传统技艺（Ⅷ-17）",
+        "region": "西双版纳景洪曼斗村/勐罕曼春满",
+        "scenic_spot": "西双版纳傣族园非遗体验区"
+      }
+    },
+    {
+      "id": "spot:西双版纳傣族园非遗体验区",
+      "label": "西双版纳傣族园非遗体验区",
+      "type": "云南文旅地标",
+      "meta": {
+        "region": "西双版纳景洪曼斗村/勐罕曼春满"
+      }
+    },
+    {
+      "id": "step:tu_dai_pottery_47ec0b",
+      "label": "采红黏土掺细沙踩踏揉泥",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "step:tu_dai_pottery_9c600a",
+      "label": "手拨木质慢轮泥条盘筑",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "ich:tu_nixi_black_pottery",
+      "label": "藏族黑陶烧制技艺（香格里拉尼西）",
+      "type": "非遗项目",
+      "meta": {
+        "craft_type": "土",
+        "ihchina_code": "国家级非遗名录·传统技艺（Ⅷ-113）",
+        "region": "迪庆州香格里拉市尼西乡汤堆村",
+        "scenic_spot": "香格里拉独克宗古城与尼西汤堆村"
+      }
+    },
+    {
+      "id": "ethnic:藏族",
+      "label": "藏族",
+      "type": "世居民族",
+      "meta": {}
+    },
+    {
+      "id": "spot:香格里拉独克宗古城与尼西汤堆村",
+      "label": "香格里拉独克宗古城与尼西汤堆村",
+      "type": "云南文旅地标",
+      "meta": {
+        "region": "迪庆州香格里拉市尼西乡汤堆村"
+      }
+    },
+    {
+      "id": "step:tu_nixi_black_pottery_fd8da3",
+      "label": "采尼西红土配比石英风化砂",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "step:tu_nixi_black_pottery_1271a7",
+      "label": "纯手工拍打刮削成型",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "ich:shi_dali_marble",
+      "label": "大理石天然画屏与石雕工艺",
+      "type": "非遗项目",
+      "meta": {
+        "craft_type": "石",
+        "ihchina_code": "云南省级非遗名录·传统技艺（石艺代表）",
+        "region": "大理白族自治州苍山沿线",
+        "scenic_spot": "大理古城与苍山地质公园"
+      }
+    },
+    {
+      "id": "craft:石",
+      "label": "传统工艺·石",
+      "type": "工艺门类",
+      "meta": {}
+    },
+    {
+      "id": "spot:大理古城与苍山地质公园",
+      "label": "大理古城与苍山地质公园",
+      "type": "云南文旅地标",
+      "meta": {
+        "region": "大理白族自治州苍山沿线"
+      }
+    },
+    {
+      "id": "step:shi_dali_marble_3b7c8b",
+      "label": "苍山寻脉辨纹相石",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "step:shi_dali_marble_b73726",
+      "label": "精准剖切留取山水画意",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "ich:shi_tengchong_jade",
+      "label": "腾冲翡翠玉雕与琥珀雕刻技艺",
+      "type": "非遗项目",
+      "meta": {
+        "craft_type": "石",
+        "ihchina_code": "云南省级非遗名录·传统美术（石艺代表）",
+        "region": "保山市腾冲市",
+        "scenic_spot": "腾冲和顺古镇与翡翠博物馆"
+      }
+    },
+    {
+      "id": "spot:腾冲和顺古镇与翡翠博物馆",
+      "label": "腾冲和顺古镇与翡翠博物馆",
+      "type": "云南文旅地标",
+      "meta": {
+        "region": "保山市腾冲市"
+      }
+    },
+    {
+      "id": "step:shi_tengchong_jade_b9a9eb",
+      "label": "审料切石辨种水色",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "step:shi_tengchong_jade_df6076",
+      "label": "因势构图俏色设计",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "ich:bu_bai_tiedye",
+      "label": "白族扎染技艺（大理周城）",
+      "type": "非遗项目",
+      "meta": {
+        "craft_type": "布",
+        "ihchina_code": "国家级非遗名录·传统技艺（Ⅷ-29）",
+        "region": "大理州大理市喜洲镇周城村",
+        "scenic_spot": "大理喜洲古镇与周城扎染博物馆"
+      }
+    },
+    {
+      "id": "craft:布",
+      "label": "传统工艺·布",
+      "type": "工艺门类",
+      "meta": {}
+    },
+    {
+      "id": "spot:大理喜洲古镇与周城扎染博物馆",
+      "label": "大理喜洲古镇与周城扎染博物馆",
+      "type": "云南文旅地标",
+      "meta": {
+        "region": "大理州大理市喜洲镇周城村"
+      }
+    },
+    {
+      "id": "step:bu_bai_tiedye_11dcd8",
+      "label": "画稿描图印制蝴蝶/云纹",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "step:bu_bai_tiedye_a932c6",
+      "label": "手工针线扎花绞结防染",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "ich:bu_yi_embroidery",
+      "label": "彝族刺绣与永仁赛装节",
+      "type": "非遗项目",
+      "meta": {
+        "craft_type": "布",
+        "ihchina_code": "国家级非遗名录·传统美术（Ⅶ-110）",
+        "region": "楚雄彝族自治州（永仁直苴/南华/大姚）",
+        "scenic_spot": "楚雄彝人古镇与永仁直苴赛装场"
+      }
+    },
+    {
+      "id": "ethnic:彝族",
+      "label": "彝族",
+      "type": "世居民族",
+      "meta": {}
+    },
+    {
+      "id": "spot:楚雄彝人古镇与永仁直苴赛装场",
+      "label": "楚雄彝人古镇与永仁直苴赛装场",
+      "type": "云南文旅地标",
+      "meta": {
+        "region": "楚雄彝族自治州（永仁直苴/南华/大姚）"
+      }
+    },
+    {
+      "id": "step:bu_yi_embroidery_617e56",
+      "label": "自纺土布或绸缎定底色",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "step:bu_yi_embroidery_b98e15",
+      "label": "不画样稿凭心数纱挑花",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "ich:bu_dai_brocade",
+      "label": "傣族织锦技艺",
+      "type": "非遗项目",
+      "meta": {
+        "craft_type": "布",
+        "ihchina_code": "国家级非遗名录·传统技艺（Ⅷ-134）",
+        "region": "西双版纳州勐海县/德宏州芒市",
+        "scenic_spot": "西双版纳曼贺纳古寨与德宏傣族古镇"
+      }
+    },
+    {
+      "id": "spot:西双版纳曼贺纳古寨与德宏傣族古镇",
+      "label": "西双版纳曼贺纳古寨与德宏傣族古镇",
+      "type": "云南文旅地标",
+      "meta": {
+        "region": "西双版纳州勐海县/德宏州芒市"
+      }
+    },
+    {
+      "id": "step:bu_dai_brocade_5d6399",
+      "label": "棉丝天然植物染色纺线",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "step:bu_dai_brocade_601feb",
+      "label": "古老竹木腰机/斜织机牵经",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "ich:bu_dulong_blanket",
+      "label": "独龙族织毯技艺（独龙毯）",
+      "type": "非遗项目",
+      "meta": {
+        "craft_type": "布",
+        "ihchina_code": "国家级非遗名录·传统技艺（Ⅷ-230）",
+        "region": "怒江州贡山独龙族怒族自治县独龙江乡",
+        "scenic_spot": "怒江独龙江国家公园风景区"
+      }
+    },
+    {
+      "id": "ethnic:独龙族",
+      "label": "独龙族",
+      "type": "世居民族",
+      "meta": {}
+    },
+    {
+      "id": "spot:怒江独龙江国家公园风景区",
+      "label": "怒江独龙江国家公园风景区",
+      "type": "云南文旅地标",
+      "meta": {
+        "region": "怒江州贡山独龙族怒族自治县独龙江乡"
+      }
+    },
+    {
+      "id": "step:bu_dulong_blanket_db9920",
+      "label": "麻线棉线天然染成七彩丝线",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "step:bu_dulong_blanket_5082db",
+      "label": "木质腰机固定经线",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "ich:fest_dai_water",
+      "label": "傣族泼水节（新年节）",
+      "type": "非遗项目",
+      "meta": {
+        "craft_type": "节庆乐舞",
+        "ihchina_code": "国家级非遗名录·民俗（Ⅹ-27）",
+        "region": "西双版纳州/德宏州",
+        "scenic_spot": "西双版纳泼水广场与德宏芒市"
+      }
+    },
+    {
+      "id": "craft:节庆乐舞",
+      "label": "传统工艺·节庆乐舞",
+      "type": "工艺门类",
+      "meta": {}
+    },
+    {
+      "id": "spot:西双版纳泼水广场与德宏芒市",
+      "label": "西双版纳泼水广场与德宏芒市",
+      "type": "云南文旅地标",
+      "meta": {
+        "region": "西双版纳州/德宏州"
+      }
+    },
+    {
+      "id": "step:fest_dai_water_bb4aff",
+      "label": "赶摆采花制作花车与高升",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "step:fest_dai_water_53ece7",
+      "label": "澜沧江赛龙舟与跳象脚鼓舞",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "ich:fest_jingpo_munao",
+      "label": "景颇族目瑙纵歌",
+      "type": "非遗项目",
+      "meta": {
+        "craft_type": "节庆乐舞",
+        "ihchina_code": "国家级非遗名录·民俗（Ⅹ-29）",
+        "region": "德宏傣族景颇族自治州（陇川/芒市/瑞丽）",
+        "scenic_spot": "德宏陇川目瑙纵歌广场"
+      }
+    },
+    {
+      "id": "ethnic:景颇族",
+      "label": "景颇族",
+      "type": "世居民族",
+      "meta": {}
+    },
+    {
+      "id": "spot:德宏陇川目瑙纵歌广场",
+      "label": "德宏陇川目瑙纵歌广场",
+      "type": "云南文旅地标",
+      "meta": {
+        "region": "德宏傣族景颇族自治州（陇川/芒市/瑞丽）"
+      }
+    },
+    {
+      "id": "step:fest_jingpo_munao_708190",
+      "label": "竖立绘有太阳与迁徙图腾的目瑙示栋",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "step:fest_jingpo_munao_dcefe4",
+      "label": "盛装佩戴银泡衣与长刀集结",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "ich:fest_bai_raosanling",
+      "label": "白族绕三灵",
+      "type": "非遗项目",
+      "meta": {
+        "craft_type": "节庆乐舞",
+        "ihchina_code": "国家级非遗名录·民俗（Ⅹ-31）",
+        "region": "大理白族自治州苍山洱海沿岸",
+        "scenic_spot": "大理崇圣寺三塔、喜洲圣源寺、洱海河矣江"
+      }
+    },
+    {
+      "id": "spot:大理崇圣寺三塔、喜洲圣源寺、洱海河矣江",
+      "label": "大理崇圣寺三塔、喜洲圣源寺、洱海河矣江",
+      "type": "云南文旅地标",
+      "meta": {
+        "region": "大理白族自治州苍山洱海沿岸"
+      }
+    },
+    {
+      "id": "step:fest_bai_raosanling_495af3",
+      "label": "农历四月二十三从大理古城出发赴崇圣寺",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "step:fest_bai_raosanling_2039ec",
+      "label": "一路打霸王鞭跳双飞燕对唱白族调",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "ich:fest_yi_torch",
+      "label": "彝族火把节",
+      "type": "非遗项目",
+      "meta": {
+        "craft_type": "节庆乐舞",
+        "ihchina_code": "国家级非遗名录·民俗（Ⅹ-28）",
+        "region": "楚雄州/昆明石林/红河/玉溪",
+        "scenic_spot": "昆明石林风景区与楚雄彝人古镇"
+      }
+    },
+    {
+      "id": "spot:昆明石林风景区与楚雄彝人古镇",
+      "label": "昆明石林风景区与楚雄彝人古镇",
+      "type": "云南文旅地标",
+      "meta": {
+        "region": "楚雄州/昆明石林/红河/玉溪"
+      }
+    },
+    {
+      "id": "step:fest_yi_torch_68c70a",
+      "label": "毕摩钻木或击石取圣火祭火",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "step:fest_yi_torch_65959c",
+      "label": "高举松明火把绕村巡田护庄稼",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "ich:agri_hani_terrace",
+      "label": "红河哈尼梯田农耕系统与哈尼族多声部民歌",
+      "type": "非遗项目",
+      "meta": {
+        "craft_type": "农耕与乐舞",
+        "ihchina_code": "世界文化遗产 + 国家级非遗名录·传统音乐（Ⅱ-60）",
+        "region": "红河州元阳县/红河县/绿春县/金平县",
+        "scenic_spot": "元阳哈尼梯田世界文化遗产景区（多依树/坝达）"
+      }
+    },
+    {
+      "id": "craft:农耕与乐舞",
+      "label": "传统工艺·农耕与乐舞",
+      "type": "工艺门类",
+      "meta": {}
+    },
+    {
+      "id": "ethnic:哈尼族",
+      "label": "哈尼族",
+      "type": "世居民族",
+      "meta": {}
+    },
+    {
+      "id": "spot:元阳哈尼梯田世界文化遗产景区（多依树/坝达）",
+      "label": "元阳哈尼梯田世界文化遗产景区（多依树/坝达）",
+      "type": "云南文旅地标",
+      "meta": {
+        "region": "红河州元阳县/红河县/绿春县/金平县"
+      }
+    },
+    {
+      "id": "asean:菲律宾",
+      "label": "东盟·菲律宾",
+      "type": "东盟联结",
+      "meta": {}
+    },
+    {
+      "id": "asean:印度尼西亚",
+      "label": "东盟·印度尼西亚",
+      "type": "东盟联结",
+      "meta": {}
+    },
+    {
+      "id": "step:agri_hani_terrace_a421e2",
+      "label": "山顶保留神圣森林涵养水源（绿色水库）",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "step:agri_hani_terrace_6d0c2b",
+      "label": "半山建蘑菇房村寨并引木刻分水沟",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "ich:agri_puer_tea",
+      "label": "普洱茶制作技艺（大益/贡茶）与景迈山古茶林",
+      "type": "非遗项目",
+      "meta": {
+        "craft_type": "农耕与茶艺",
+        "ihchina_code": "人类非遗“中国传统制茶技艺及其相关习俗”子项（Ⅷ-139）",
+        "region": "普洱市澜沧县景迈山/西双版纳州勐海县",
+        "scenic_spot": "普洱景迈山古茶林文化景观（世界文化遗产）"
+      }
+    },
+    {
+      "id": "craft:农耕与茶艺",
+      "label": "传统工艺·农耕与茶艺",
+      "type": "工艺门类",
+      "meta": {}
+    },
+    {
+      "id": "ethnic:布朗族",
+      "label": "布朗族",
+      "type": "世居民族",
+      "meta": {}
+    },
+    {
+      "id": "ethnic:拉祜族",
+      "label": "拉祜族",
+      "type": "世居民族",
+      "meta": {}
+    },
+    {
+      "id": "ethnic:哈尼族等",
+      "label": "哈尼族等",
+      "type": "世居民族",
+      "meta": {}
+    },
+    {
+      "id": "spot:普洱景迈山古茶林文化景观（世界文化遗产）",
+      "label": "普洱景迈山古茶林文化景观（世界文化遗产）",
+      "type": "云南文旅地标",
+      "meta": {
+        "region": "普洱市澜沧县景迈山/西双版纳州勐海县"
+      }
+    },
+    {
+      "id": "step:agri_puer_tea_62f9fe",
+      "label": "古茶树一芽二叶人工采摘",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "step:agri_puer_tea_4b840b",
+      "label": "铁锅适度杀青保留活性酶",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "ich:fest_naxi_dongba",
+      "label": "纳西族东巴画与东巴象形文",
+      "type": "非遗项目",
+      "meta": {
+        "craft_type": "节庆乐舞",
+        "ihchina_code": "国家级非遗名录·传统美术（Ⅶ-54）+ 世界记忆名录",
+        "region": "丽江市古城区/玉龙县",
+        "scenic_spot": "丽江东巴文化博物馆与黑龙潭"
+      }
+    },
+    {
+      "id": "spot:丽江东巴文化博物馆与黑龙潭",
+      "label": "丽江东巴文化博物馆与黑龙潭",
+      "type": "云南文旅地标",
+      "meta": {
+        "region": "丽江市古城区/玉龙县"
+      }
+    },
+    {
+      "id": "step:fest_naxi_dongba_4d1518",
+      "label": "削制竹笔并研磨松烟与天然矿物颜料",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "step:fest_naxi_dongba_18f113",
+      "label": "在千年防虫东巴纸上勾勒象形文字",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "ich:fest_deang_spring",
+      "label": "德昂族酸茶制作技艺与春节礼俗",
+      "type": "非遗项目",
+      "meta": {
+        "craft_type": "农耕与茶艺",
+        "ihchina_code": "人类非遗“中国传统制茶技艺及其相关习俗”子项",
+        "region": "德宏州芒市三台山/临沧市镇康县",
+        "scenic_spot": "德宏芒市三台山德昂族乡"
+      }
+    },
+    {
+      "id": "ethnic:德昂族",
+      "label": "德昂族",
+      "type": "世居民族",
+      "meta": {}
+    },
+    {
+      "id": "spot:德宏芒市三台山德昂族乡",
+      "label": "德宏芒市三台山德昂族乡",
+      "type": "云南文旅地标",
+      "meta": {
+        "region": "德宏州芒市三台山/临沧市镇康县"
+      }
+    },
+    {
+      "id": "step:fest_deang_spring_04feef",
+      "label": "采摘大叶鲜茶入锅蒸煮软化",
+      "type": "核心工序",
+      "meta": {}
+    },
+    {
+      "id": "step:fest_deang_spring_951f34",
+      "label": "置阴凉处自然发酵出淡酸清香",
+      "type": "核心工序",
+      "meta": {}
+    }
+  ],
+  "edges": [
+    {
+      "source": "ich:jin_heqing_silver",
+      "relation": "属于门类",
+      "target": "craft:金"
+    },
+    {
+      "source": "ich:jin_heqing_silver",
+      "relation": "传承民族",
+      "target": "ethnic:白族"
+    },
+    {
+      "source": "ich:jin_heqing_silver",
+      "relation": "文旅打卡地",
+      "target": "spot:鹤庆新华银都水乡"
+    },
+    {
+      "source": "ich:jin_heqing_silver",
+      "relation": "跨国文化同源",
+      "target": "asean:缅甸"
+    },
+    {
+      "source": "ich:jin_heqing_silver",
+      "relation": "跨国文化同源",
+      "target": "asean:泰国"
+    },
+    {
+      "source": "ich:jin_heqing_silver",
+      "relation": "跨国文化同源",
+      "target": "asean:老挝"
+    },
+    {
+      "source": "ich:jin_heqing_silver",
+      "relation": "核心技艺",
+      "target": "step:jin_heqing_silver_445755"
+    },
+    {
+      "source": "ich:jin_heqing_silver",
+      "relation": "核心技艺",
+      "target": "step:jin_heqing_silver_9e1efe"
+    },
+    {
+      "source": "ich:jin_husa_blade",
+      "relation": "属于门类",
+      "target": "craft:金"
+    },
+    {
+      "source": "ich:jin_husa_blade",
+      "relation": "传承民族",
+      "target": "ethnic:阿昌族"
+    },
+    {
+      "source": "ich:jin_husa_blade",
+      "relation": "文旅打卡地",
+      "target": "spot:德宏陇川户撒阿昌族乡"
+    },
+    {
+      "source": "ich:jin_husa_blade",
+      "relation": "跨国文化同源",
+      "target": "asean:缅甸"
+    },
+    {
+      "source": "ich:jin_husa_blade",
+      "relation": "核心技艺",
+      "target": "step:jin_husa_blade_72c9c1"
+    },
+    {
+      "source": "ich:jin_husa_blade",
+      "relation": "核心技艺",
+      "target": "step:jin_husa_blade_8905ae"
+    },
+    {
+      "source": "ich:jin_wutong_silver",
+      "relation": "属于门类",
+      "target": "craft:金"
+    },
+    {
+      "source": "ich:jin_wutong_silver",
+      "relation": "传承民族",
+      "target": "ethnic:汉族"
+    },
+    {
+      "source": "ich:jin_wutong_silver",
+      "relation": "文旅打卡地",
+      "target": "spot:昆明官渡古镇非遗街区"
+    },
+    {
+      "source": "ich:jin_wutong_silver",
+      "relation": "跨国文化同源",
+      "target": "asean:越南"
+    },
+    {
+      "source": "ich:jin_wutong_silver",
+      "relation": "跨国文化同源",
+      "target": "asean:泰国"
+    },
+    {
+      "source": "ich:jin_wutong_silver",
+      "relation": "核心技艺",
+      "target": "step:jin_wutong_silver_1d522b"
+    },
+    {
+      "source": "ich:jin_wutong_silver",
+      "relation": "核心技艺",
+      "target": "step:jin_wutong_silver_09c9e1"
+    },
+    {
+      "source": "ich:mu_jianchuan_wood",
+      "relation": "属于门类",
+      "target": "craft:木"
+    },
+    {
+      "source": "ich:mu_jianchuan_wood",
+      "relation": "传承民族",
+      "target": "ethnic:白族"
+    },
+    {
+      "source": "ich:mu_jianchuan_wood",
+      "relation": "文旅打卡地",
+      "target": "spot:剑川沙溪古镇与木雕艺术小镇"
+    },
+    {
+      "source": "ich:mu_jianchuan_wood",
+      "relation": "跨国文化同源",
+      "target": "asean:泰国"
+    },
+    {
+      "source": "ich:mu_jianchuan_wood",
+      "relation": "跨国文化同源",
+      "target": "asean:缅甸"
+    },
+    {
+      "source": "ich:mu_jianchuan_wood",
+      "relation": "跨国文化同源",
+      "target": "asean:老挝"
+    },
+    {
+      "source": "ich:mu_jianchuan_wood",
+      "relation": "核心技艺",
+      "target": "step:mu_jianchuan_wood_87759c"
+    },
+    {
+      "source": "ich:mu_jianchuan_wood",
+      "relation": "核心技艺",
+      "target": "step:mu_jianchuan_wood_dc10b9"
+    },
+    {
+      "source": "ich:mu_naxi_dongba_paper",
+      "relation": "属于门类",
+      "target": "craft:木"
+    },
+    {
+      "source": "ich:mu_naxi_dongba_paper",
+      "relation": "传承民族",
+      "target": "ethnic:纳西族"
+    },
+    {
+      "source": "ich:mu_naxi_dongba_paper",
+      "relation": "文旅打卡地",
+      "target": "spot:丽江古城与白沙古镇"
+    },
+    {
+      "source": "ich:mu_naxi_dongba_paper",
+      "relation": "跨国文化同源",
+      "target": "asean:老挝"
+    },
+    {
+      "source": "ich:mu_naxi_dongba_paper",
+      "relation": "跨国文化同源",
+      "target": "asean:泰国"
+    },
+    {
+      "source": "ich:mu_naxi_dongba_paper",
+      "relation": "核心技艺",
+      "target": "step:mu_naxi_dongba_paper_081e6e"
+    },
+    {
+      "source": "ich:mu_naxi_dongba_paper",
+      "relation": "核心技艺",
+      "target": "step:mu_naxi_dongba_paper_50d9b8"
+    },
+    {
+      "source": "ich:mu_dai_paper",
+      "relation": "属于门类",
+      "target": "craft:木"
+    },
+    {
+      "source": "ich:mu_dai_paper",
+      "relation": "传承民族",
+      "target": "ethnic:傣族"
+    },
+    {
+      "source": "ich:mu_dai_paper",
+      "relation": "文旅打卡地",
+      "target": "spot:西双版纳曼召傣纸非遗村"
+    },
+    {
+      "source": "ich:mu_dai_paper",
+      "relation": "跨国文化同源",
+      "target": "asean:泰国"
+    },
+    {
+      "source": "ich:mu_dai_paper",
+      "relation": "跨国文化同源",
+      "target": "asean:老挝"
+    },
+    {
+      "source": "ich:mu_dai_paper",
+      "relation": "跨国文化同源",
+      "target": "asean:缅甸"
+    },
+    {
+      "source": "ich:mu_dai_paper",
+      "relation": "核心技艺",
+      "target": "step:mu_dai_paper_50a7a8"
+    },
+    {
+      "source": "ich:mu_dai_paper",
+      "relation": "核心技艺",
+      "target": "step:mu_dai_paper_91346f"
+    },
+    {
+      "source": "ich:mu_dai_palmleaf",
+      "relation": "属于门类",
+      "target": "craft:木"
+    },
+    {
+      "source": "ich:mu_dai_palmleaf",
+      "relation": "传承民族",
+      "target": "ethnic:傣族"
+    },
+    {
+      "source": "ich:mu_dai_palmleaf",
+      "relation": "文旅打卡地",
+      "target": "spot:西双版纳曼听公园与总佛寺文化区"
+    },
+    {
+      "source": "ich:mu_dai_palmleaf",
+      "relation": "跨国文化同源",
+      "target": "asean:泰国"
+    },
+    {
+      "source": "ich:mu_dai_palmleaf",
+      "relation": "跨国文化同源",
+      "target": "asean:缅甸"
+    },
+    {
+      "source": "ich:mu_dai_palmleaf",
+      "relation": "跨国文化同源",
+      "target": "asean:老挝"
+    },
+    {
+      "source": "ich:mu_dai_palmleaf",
+      "relation": "跨国文化同源",
+      "target": "asean:柬埔寨"
+    },
+    {
+      "source": "ich:mu_dai_palmleaf",
+      "relation": "核心技艺",
+      "target": "step:mu_dai_palmleaf_5d0e59"
+    },
+    {
+      "source": "ich:mu_dai_palmleaf",
+      "relation": "核心技艺",
+      "target": "step:mu_dai_palmleaf_152e97"
+    },
+    {
+      "source": "ich:tu_jianshui_pottery",
+      "relation": "属于门类",
+      "target": "craft:土"
+    },
+    {
+      "source": "ich:tu_jianshui_pottery",
+      "relation": "传承民族",
+      "target": "ethnic:汉族"
+    },
+    {
+      "source": "ich:tu_jianshui_pottery",
+      "relation": "文旅打卡地",
+      "target": "spot:建水古城与建水紫陶里"
+    },
+    {
+      "source": "ich:tu_jianshui_pottery",
+      "relation": "跨国文化同源",
+      "target": "asean:越南"
+    },
+    {
+      "source": "ich:tu_jianshui_pottery",
+      "relation": "跨国文化同源",
+      "target": "asean:新加坡"
+    },
+    {
+      "source": "ich:tu_jianshui_pottery",
+      "relation": "跨国文化同源",
+      "target": "asean:马来西亚"
+    },
+    {
+      "source": "ich:tu_jianshui_pottery",
+      "relation": "核心技艺",
+      "target": "step:tu_jianshui_pottery_a36085"
+    },
+    {
+      "source": "ich:tu_jianshui_pottery",
+      "relation": "核心技艺",
+      "target": "step:tu_jianshui_pottery_379c63"
+    },
+    {
+      "source": "ich:tu_dai_pottery",
+      "relation": "属于门类",
+      "target": "craft:土"
+    },
+    {
+      "source": "ich:tu_dai_pottery",
+      "relation": "传承民族",
+      "target": "ethnic:傣族"
+    },
+    {
+      "source": "ich:tu_dai_pottery",
+      "relation": "文旅打卡地",
+      "target": "spot:西双版纳傣族园非遗体验区"
+    },
+    {
+      "source": "ich:tu_dai_pottery",
+      "relation": "跨国文化同源",
+      "target": "asean:老挝"
+    },
+    {
+      "source": "ich:tu_dai_pottery",
+      "relation": "跨国文化同源",
+      "target": "asean:泰国"
+    },
+    {
+      "source": "ich:tu_dai_pottery",
+      "relation": "跨国文化同源",
+      "target": "asean:缅甸"
+    },
+    {
+      "source": "ich:tu_dai_pottery",
+      "relation": "核心技艺",
+      "target": "step:tu_dai_pottery_47ec0b"
+    },
+    {
+      "source": "ich:tu_dai_pottery",
+      "relation": "核心技艺",
+      "target": "step:tu_dai_pottery_9c600a"
+    },
+    {
+      "source": "ich:tu_nixi_black_pottery",
+      "relation": "属于门类",
+      "target": "craft:土"
+    },
+    {
+      "source": "ich:tu_nixi_black_pottery",
+      "relation": "传承民族",
+      "target": "ethnic:藏族"
+    },
+    {
+      "source": "ich:tu_nixi_black_pottery",
+      "relation": "文旅打卡地",
+      "target": "spot:香格里拉独克宗古城与尼西汤堆村"
+    },
+    {
+      "source": "ich:tu_nixi_black_pottery",
+      "relation": "跨国文化同源",
+      "target": "asean:缅甸"
+    },
+    {
+      "source": "ich:tu_nixi_black_pottery",
+      "relation": "跨国文化同源",
+      "target": "asean:泰国"
+    },
+    {
+      "source": "ich:tu_nixi_black_pottery",
+      "relation": "核心技艺",
+      "target": "step:tu_nixi_black_pottery_fd8da3"
+    },
+    {
+      "source": "ich:tu_nixi_black_pottery",
+      "relation": "核心技艺",
+      "target": "step:tu_nixi_black_pottery_1271a7"
+    },
+    {
+      "source": "ich:shi_dali_marble",
+      "relation": "属于门类",
+      "target": "craft:石"
+    },
+    {
+      "source": "ich:shi_dali_marble",
+      "relation": "传承民族",
+      "target": "ethnic:白族"
+    },
+    {
+      "source": "ich:shi_dali_marble",
+      "relation": "文旅打卡地",
+      "target": "spot:大理古城与苍山地质公园"
+    },
+    {
+      "source": "ich:shi_dali_marble",
+      "relation": "跨国文化同源",
+      "target": "asean:泰国"
+    },
+    {
+      "source": "ich:shi_dali_marble",
+      "relation": "跨国文化同源",
+      "target": "asean:新加坡"
+    },
+    {
+      "source": "ich:shi_dali_marble",
+      "relation": "跨国文化同源",
+      "target": "asean:马来西亚"
+    },
+    {
+      "source": "ich:shi_dali_marble",
+      "relation": "核心技艺",
+      "target": "step:shi_dali_marble_3b7c8b"
+    },
+    {
+      "source": "ich:shi_dali_marble",
+      "relation": "核心技艺",
+      "target": "step:shi_dali_marble_b73726"
+    },
+    {
+      "source": "ich:shi_tengchong_jade",
+      "relation": "属于门类",
+      "target": "craft:石"
+    },
+    {
+      "source": "ich:shi_tengchong_jade",
+      "relation": "传承民族",
+      "target": "ethnic:汉族"
+    },
+    {
+      "source": "ich:shi_tengchong_jade",
+      "relation": "文旅打卡地",
+      "target": "spot:腾冲和顺古镇与翡翠博物馆"
+    },
+    {
+      "source": "ich:shi_tengchong_jade",
+      "relation": "跨国文化同源",
+      "target": "asean:缅甸"
+    },
+    {
+      "source": "ich:shi_tengchong_jade",
+      "relation": "跨国文化同源",
+      "target": "asean:泰国"
+    },
+    {
+      "source": "ich:shi_tengchong_jade",
+      "relation": "核心技艺",
+      "target": "step:shi_tengchong_jade_b9a9eb"
+    },
+    {
+      "source": "ich:shi_tengchong_jade",
+      "relation": "核心技艺",
+      "target": "step:shi_tengchong_jade_df6076"
+    },
+    {
+      "source": "ich:bu_bai_tiedye",
+      "relation": "属于门类",
+      "target": "craft:布"
+    },
+    {
+      "source": "ich:bu_bai_tiedye",
+      "relation": "传承民族",
+      "target": "ethnic:白族"
+    },
+    {
+      "source": "ich:bu_bai_tiedye",
+      "relation": "文旅打卡地",
+      "target": "spot:大理喜洲古镇与周城扎染博物馆"
+    },
+    {
+      "source": "ich:bu_bai_tiedye",
+      "relation": "跨国文化同源",
+      "target": "asean:泰国"
+    },
+    {
+      "source": "ich:bu_bai_tiedye",
+      "relation": "跨国文化同源",
+      "target": "asean:越南"
+    },
+    {
+      "source": "ich:bu_bai_tiedye",
+      "relation": "跨国文化同源",
+      "target": "asean:老挝"
+    },
+    {
+      "source": "ich:bu_bai_tiedye",
+      "relation": "核心技艺",
+      "target": "step:bu_bai_tiedye_11dcd8"
+    },
+    {
+      "source": "ich:bu_bai_tiedye",
+      "relation": "核心技艺",
+      "target": "step:bu_bai_tiedye_a932c6"
+    },
+    {
+      "source": "ich:bu_yi_embroidery",
+      "relation": "属于门类",
+      "target": "craft:布"
+    },
+    {
+      "source": "ich:bu_yi_embroidery",
+      "relation": "传承民族",
+      "target": "ethnic:彝族"
+    },
+    {
+      "source": "ich:bu_yi_embroidery",
+      "relation": "文旅打卡地",
+      "target": "spot:楚雄彝人古镇与永仁直苴赛装场"
+    },
+    {
+      "source": "ich:bu_yi_embroidery",
+      "relation": "跨国文化同源",
+      "target": "asean:越南"
+    },
+    {
+      "source": "ich:bu_yi_embroidery",
+      "relation": "跨国文化同源",
+      "target": "asean:老挝"
+    },
+    {
+      "source": "ich:bu_yi_embroidery",
+      "relation": "跨国文化同源",
+      "target": "asean:新加坡"
+    },
+    {
+      "source": "ich:bu_yi_embroidery",
+      "relation": "核心技艺",
+      "target": "step:bu_yi_embroidery_617e56"
+    },
+    {
+      "source": "ich:bu_yi_embroidery",
+      "relation": "核心技艺",
+      "target": "step:bu_yi_embroidery_b98e15"
+    },
+    {
+      "source": "ich:bu_dai_brocade",
+      "relation": "属于门类",
+      "target": "craft:布"
+    },
+    {
+      "source": "ich:bu_dai_brocade",
+      "relation": "传承民族",
+      "target": "ethnic:傣族"
+    },
+    {
+      "source": "ich:bu_dai_brocade",
+      "relation": "文旅打卡地",
+      "target": "spot:西双版纳曼贺纳古寨与德宏傣族古镇"
+    },
+    {
+      "source": "ich:bu_dai_brocade",
+      "relation": "跨国文化同源",
+      "target": "asean:老挝"
+    },
+    {
+      "source": "ich:bu_dai_brocade",
+      "relation": "跨国文化同源",
+      "target": "asean:泰国"
+    },
+    {
+      "source": "ich:bu_dai_brocade",
+      "relation": "跨国文化同源",
+      "target": "asean:缅甸"
+    },
+    {
+      "source": "ich:bu_dai_brocade",
+      "relation": "核心技艺",
+      "target": "step:bu_dai_brocade_5d6399"
+    },
+    {
+      "source": "ich:bu_dai_brocade",
+      "relation": "核心技艺",
+      "target": "step:bu_dai_brocade_601feb"
+    },
+    {
+      "source": "ich:bu_dulong_blanket",
+      "relation": "属于门类",
+      "target": "craft:布"
+    },
+    {
+      "source": "ich:bu_dulong_blanket",
+      "relation": "传承民族",
+      "target": "ethnic:独龙族"
+    },
+    {
+      "source": "ich:bu_dulong_blanket",
+      "relation": "文旅打卡地",
+      "target": "spot:怒江独龙江国家公园风景区"
+    },
+    {
+      "source": "ich:bu_dulong_blanket",
+      "relation": "跨国文化同源",
+      "target": "asean:缅甸"
+    },
+    {
+      "source": "ich:bu_dulong_blanket",
+      "relation": "核心技艺",
+      "target": "step:bu_dulong_blanket_db9920"
+    },
+    {
+      "source": "ich:bu_dulong_blanket",
+      "relation": "核心技艺",
+      "target": "step:bu_dulong_blanket_5082db"
+    },
+    {
+      "source": "ich:fest_dai_water",
+      "relation": "属于门类",
+      "target": "craft:节庆乐舞"
+    },
+    {
+      "source": "ich:fest_dai_water",
+      "relation": "传承民族",
+      "target": "ethnic:傣族"
+    },
+    {
+      "source": "ich:fest_dai_water",
+      "relation": "文旅打卡地",
+      "target": "spot:西双版纳泼水广场与德宏芒市"
+    },
+    {
+      "source": "ich:fest_dai_water",
+      "relation": "跨国文化同源",
+      "target": "asean:泰国"
+    },
+    {
+      "source": "ich:fest_dai_water",
+      "relation": "跨国文化同源",
+      "target": "asean:老挝"
+    },
+    {
+      "source": "ich:fest_dai_water",
+      "relation": "跨国文化同源",
+      "target": "asean:缅甸"
+    },
+    {
+      "source": "ich:fest_dai_water",
+      "relation": "跨国文化同源",
+      "target": "asean:柬埔寨"
+    },
+    {
+      "source": "ich:fest_dai_water",
+      "relation": "核心技艺",
+      "target": "step:fest_dai_water_bb4aff"
+    },
+    {
+      "source": "ich:fest_dai_water",
+      "relation": "核心技艺",
+      "target": "step:fest_dai_water_53ece7"
+    },
+    {
+      "source": "ich:fest_jingpo_munao",
+      "relation": "属于门类",
+      "target": "craft:节庆乐舞"
+    },
+    {
+      "source": "ich:fest_jingpo_munao",
+      "relation": "传承民族",
+      "target": "ethnic:景颇族"
+    },
+    {
+      "source": "ich:fest_jingpo_munao",
+      "relation": "文旅打卡地",
+      "target": "spot:德宏陇川目瑙纵歌广场"
+    },
+    {
+      "source": "ich:fest_jingpo_munao",
+      "relation": "跨国文化同源",
+      "target": "asean:缅甸"
+    },
+    {
+      "source": "ich:fest_jingpo_munao",
+      "relation": "核心技艺",
+      "target": "step:fest_jingpo_munao_708190"
+    },
+    {
+      "source": "ich:fest_jingpo_munao",
+      "relation": "核心技艺",
+      "target": "step:fest_jingpo_munao_dcefe4"
+    },
+    {
+      "source": "ich:fest_bai_raosanling",
+      "relation": "属于门类",
+      "target": "craft:节庆乐舞"
+    },
+    {
+      "source": "ich:fest_bai_raosanling",
+      "relation": "传承民族",
+      "target": "ethnic:白族"
+    },
+    {
+      "source": "ich:fest_bai_raosanling",
+      "relation": "文旅打卡地",
+      "target": "spot:大理崇圣寺三塔、喜洲圣源寺、洱海河矣江"
+    },
+    {
+      "source": "ich:fest_bai_raosanling",
+      "relation": "跨国文化同源",
+      "target": "asean:泰国"
+    },
+    {
+      "source": "ich:fest_bai_raosanling",
+      "relation": "跨国文化同源",
+      "target": "asean:缅甸"
+    },
+    {
+      "source": "ich:fest_bai_raosanling",
+      "relation": "核心技艺",
+      "target": "step:fest_bai_raosanling_495af3"
+    },
+    {
+      "source": "ich:fest_bai_raosanling",
+      "relation": "核心技艺",
+      "target": "step:fest_bai_raosanling_2039ec"
+    },
+    {
+      "source": "ich:fest_yi_torch",
+      "relation": "属于门类",
+      "target": "craft:节庆乐舞"
+    },
+    {
+      "source": "ich:fest_yi_torch",
+      "relation": "传承民族",
+      "target": "ethnic:彝族"
+    },
+    {
+      "source": "ich:fest_yi_torch",
+      "relation": "文旅打卡地",
+      "target": "spot:昆明石林风景区与楚雄彝人古镇"
+    },
+    {
+      "source": "ich:fest_yi_torch",
+      "relation": "跨国文化同源",
+      "target": "asean:越南"
+    },
+    {
+      "source": "ich:fest_yi_torch",
+      "relation": "跨国文化同源",
+      "target": "asean:泰国"
+    },
+    {
+      "source": "ich:fest_yi_torch",
+      "relation": "跨国文化同源",
+      "target": "asean:新加坡"
+    },
+    {
+      "source": "ich:fest_yi_torch",
+      "relation": "核心技艺",
+      "target": "step:fest_yi_torch_68c70a"
+    },
+    {
+      "source": "ich:fest_yi_torch",
+      "relation": "核心技艺",
+      "target": "step:fest_yi_torch_65959c"
+    },
+    {
+      "source": "ich:agri_hani_terrace",
+      "relation": "属于门类",
+      "target": "craft:农耕与乐舞"
+    },
+    {
+      "source": "ich:agri_hani_terrace",
+      "relation": "传承民族",
+      "target": "ethnic:哈尼族"
+    },
+    {
+      "source": "ich:agri_hani_terrace",
+      "relation": "文旅打卡地",
+      "target": "spot:元阳哈尼梯田世界文化遗产景区（多依树/坝达）"
+    },
+    {
+      "source": "ich:agri_hani_terrace",
+      "relation": "跨国文化同源",
+      "target": "asean:越南"
+    },
+    {
+      "source": "ich:agri_hani_terrace",
+      "relation": "跨国文化同源",
+      "target": "asean:菲律宾"
+    },
+    {
+      "source": "ich:agri_hani_terrace",
+      "relation": "跨国文化同源",
+      "target": "asean:印度尼西亚"
+    },
+    {
+      "source": "ich:agri_hani_terrace",
+      "relation": "核心技艺",
+      "target": "step:agri_hani_terrace_a421e2"
+    },
+    {
+      "source": "ich:agri_hani_terrace",
+      "relation": "核心技艺",
+      "target": "step:agri_hani_terrace_6d0c2b"
+    },
+    {
+      "source": "ich:agri_puer_tea",
+      "relation": "属于门类",
+      "target": "craft:农耕与茶艺"
+    },
+    {
+      "source": "ich:agri_puer_tea",
+      "relation": "传承民族",
+      "target": "ethnic:布朗族"
+    },
+    {
+      "source": "ich:agri_puer_tea",
+      "relation": "传承民族",
+      "target": "ethnic:傣族"
+    },
+    {
+      "source": "ich:agri_puer_tea",
+      "relation": "传承民族",
+      "target": "ethnic:拉祜族"
+    },
+    {
+      "source": "ich:agri_puer_tea",
+      "relation": "传承民族",
+      "target": "ethnic:哈尼族等"
+    },
+    {
+      "source": "ich:agri_puer_tea",
+      "relation": "文旅打卡地",
+      "target": "spot:普洱景迈山古茶林文化景观（世界文化遗产）"
+    },
+    {
+      "source": "ich:agri_puer_tea",
+      "relation": "跨国文化同源",
+      "target": "asean:老挝"
+    },
+    {
+      "source": "ich:agri_puer_tea",
+      "relation": "跨国文化同源",
+      "target": "asean:泰国"
+    },
+    {
+      "source": "ich:agri_puer_tea",
+      "relation": "跨国文化同源",
+      "target": "asean:马来西亚"
+    },
+    {
+      "source": "ich:agri_puer_tea",
+      "relation": "跨国文化同源",
+      "target": "asean:新加坡"
+    },
+    {
+      "source": "ich:agri_puer_tea",
+      "relation": "核心技艺",
+      "target": "step:agri_puer_tea_62f9fe"
+    },
+    {
+      "source": "ich:agri_puer_tea",
+      "relation": "核心技艺",
+      "target": "step:agri_puer_tea_4b840b"
+    },
+    {
+      "source": "ich:fest_naxi_dongba",
+      "relation": "属于门类",
+      "target": "craft:节庆乐舞"
+    },
+    {
+      "source": "ich:fest_naxi_dongba",
+      "relation": "传承民族",
+      "target": "ethnic:纳西族"
+    },
+    {
+      "source": "ich:fest_naxi_dongba",
+      "relation": "文旅打卡地",
+      "target": "spot:丽江东巴文化博物馆与黑龙潭"
+    },
+    {
+      "source": "ich:fest_naxi_dongba",
+      "relation": "跨国文化同源",
+      "target": "asean:泰国"
+    },
+    {
+      "source": "ich:fest_naxi_dongba",
+      "relation": "跨国文化同源",
+      "target": "asean:新加坡"
+    },
+    {
+      "source": "ich:fest_naxi_dongba",
+      "relation": "跨国文化同源",
+      "target": "asean:马来西亚"
+    },
+    {
+      "source": "ich:fest_naxi_dongba",
+      "relation": "核心技艺",
+      "target": "step:fest_naxi_dongba_4d1518"
+    },
+    {
+      "source": "ich:fest_naxi_dongba",
+      "relation": "核心技艺",
+      "target": "step:fest_naxi_dongba_18f113"
+    },
+    {
+      "source": "ich:fest_deang_spring",
+      "relation": "属于门类",
+      "target": "craft:农耕与茶艺"
+    },
+    {
+      "source": "ich:fest_deang_spring",
+      "relation": "传承民族",
+      "target": "ethnic:德昂族"
+    },
+    {
+      "source": "ich:fest_deang_spring",
+      "relation": "文旅打卡地",
+      "target": "spot:德宏芒市三台山德昂族乡"
+    },
+    {
+      "source": "ich:fest_deang_spring",
+      "relation": "跨国文化同源",
+      "target": "asean:缅甸"
+    },
+    {
+      "source": "ich:fest_deang_spring",
+      "relation": "跨国文化同源",
+      "target": "asean:泰国"
+    },
+    {
+      "source": "ich:fest_deang_spring",
+      "relation": "核心技艺",
+      "target": "step:fest_deang_spring_04feef"
+    },
+    {
+      "source": "ich:fest_deang_spring",
+      "relation": "核心技艺",
+      "target": "step:fest_deang_spring_951f34"
+    }
+  ]
+}

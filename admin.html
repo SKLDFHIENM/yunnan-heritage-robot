@@ -171,8 +171,8 @@
   <div class="wrap" id="admin-main" style="display:none;">
     <header class="header">
       <div>
-        <h1>🎛️ 小滇灵 · 独立后台总控台（v5.5 密码保护 · A+B 双保险版）</h1>
-        <div class="header-sub">专控 14 寸展屏：硅基流动方案 A 实时克隆童声 + 5 秒无网/卡顿自动秒切方案 B 全量离线真童声兜底</div>
+        <h1>🎛️ 滇韵绿智 · 独立后台总控台（v6.0 非遗大模型数据库与图谱版）</h1>
+        <div class="header-sub">第 41 届省赛：云南非遗—东盟知识图谱 + 544 条微调库 + 4 组消融实测 + 方案 A/B 5 秒熔断遥控</div>
       </div>
       <div class="row">
         <a class="open-front" href="./" target="_blank" rel="noopener">🖥️ 打开前台 14 寸展屏</a>
@@ -304,6 +304,23 @@
       <div class="row" style="justify-content:space-between;align-items:flex-end;">
         <div class="field" style="max-width:300px;"><label>修改后台管理密码（可选，留空不修改）</label><input id="cfg-new-pwd" type="password" autocomplete="new-password" placeholder="如需更换密码请在此输入..."></div>
         <button class="btn primary" id="btn-save-cfg">💾 保存并热同步到前台 14 寸屏</button>
+      </div>
+    </section>
+
+    <!-- 3.5. 滇韵绿智 v6.0 云南非遗—东盟大模型数据库、知识图谱与 4 组消融实测看板 -->
+    <section class="panel">
+      <h2>🧠 滇韵绿智 · 云南非遗文旅大模型数据库 & 4 组消融实测看板</h2>
+      <div id="kg-stats-bar" style="font-size:13px;font-weight:700;color:var(--primary);background:var(--soft);padding:10px 12px;border-radius:12px;">正在加载云南非遗—东盟知识图谱与微调数据集统计...</div>
+      <div class="row">
+        <input id="rag-test-q" style="flex:1;" type="text" placeholder="向评委实时演示 SQLite BM25 + 知识图谱检索，如：建水紫陶怎么做到无釉磨光？">
+        <button class="btn primary" id="btn-rag-test" type="button">🔍 毫秒级图谱检索</button>
+      </div>
+      <div id="rag-test-out" style="display:none;font-size:13px;line-height:1.55;background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:10px 12px;"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>消融实验组</th><th>综合准确率</th><th>非遗事实</th><th>东盟同源</th><th>反幻觉拒答</th><th>平均耗时</th><th>云端调用</th></tr></thead>
+          <tbody id="eval-body"></tbody>
+        </table>
       </div>
     </section>
 
@@ -594,6 +611,48 @@
         } catch (e) {}
       }
 
+      async function loadKgAndEval() {
+        try {
+          const r1 = await fetch("api/kg");
+          if (r1.ok) {
+            const j1 = await r1.json();
+            const dc = j1.dataset_card || {};
+            const ks = (j1.kg && j1.kg.stats) || {};
+            const cs = dc.ihchina_cleaning_stats || {};
+            $("kg-stats-bar").textContent =
+              `📚 权威非遗库：${dc.core_heritage_count || 24} 项“金木土石布”与东盟核心非遗 + ${cs.clean_kept || 33} 篇清洗后中国非遗网档案（剔除噪声/重复 ${(cs.noise_removed || 0) + (cs.dups_removed || 0)} 条）｜🕸️ 知识图谱：${ks.node_count || 0} 节点 / ${ks.edge_count || 0} 三元组 ｜ 🎯 QLoRA 微调集：${dc.sft_total_count || 544} 条（含 60 条反幻觉样本）`;
+          }
+          const r2 = await fetch("api/eval/summary");
+          if (r2.ok) {
+            const j2 = await r2.json();
+            const tb = $("eval-body"); tb.textContent = "";
+            (j2.summary || []).forEach((g) => {
+              const tr = document.createElement("tr");
+              [g.short_name, g.overall_acc + "%", g.fact_acc + "%", g.asean_acc + "%", g.anti_halluc_acc + "%", g.avg_latency_ms + "ms", g.cloud_calls + "次"].forEach((v) => {
+                const td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
+              });
+              tb.appendChild(tr);
+            });
+          }
+        } catch (e) {}
+      }
+
+      $("btn-rag-test").onclick = async () => {
+        const q = $("rag-test-q").value.trim() || "建水紫陶怎么做到无釉磨光的？";
+        const box = $("rag-test-out");
+        box.style.display = "block";
+        box.textContent = "检索中...";
+        try {
+          const r = await fetch("api/rag/query", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ query: q, top_k: 2 })
+          });
+          const j = await r.json();
+          const trStr = (j.triples || []).slice(0, 5).map((t) => `${t.source} —[${t.relation}]→ ${t.target}`).join(" ； ");
+          box.textContent = `⚡ 耗时 ${j.latency_ms}ms ｜ 命中：${(j.hits || []).map((h) => h.title).join("、") || "无"} ｜ 图谱三元组：${trStr || "无"} ｜ 端侧零碳回答：${j.offline_answer || ""}`;
+        } catch (e) { box.textContent = "检索失败"; }
+      };
+
       async function loadAll() {
         try {
           const r = await adminFetch("api/health");
@@ -618,6 +677,7 @@
         } catch (e) {}
         pollState();
         loadLogs();
+        loadKgAndEval();
       }
 
       $("btn-refresh-logs").onclick = loadLogs;
