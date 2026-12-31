@@ -1275,6 +1275,26 @@
       }
 
       async function handleVoiceQuery(q) {
+        // v6.3 优先检测安全轮式底盘语音行走口令（前进/后退/左转/右转/急停，防误触非遗问答）
+        if (state.hasBackend) {
+          try {
+            const cr = await fetch("api/chassis/voice", {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ text: q })
+            });
+            if (cr.ok) {
+              const cj = await cr.json();
+              if (cj.matched && cj.intent) {
+                if (state.view !== "ip") switchView("ip");
+                els.cloudMain.textContent = cj.intent.reply;
+                els.cloudSub.textContent = `🛞 底盘双模响应：${cj.intent.label} (${cj.chassis && cj.chassis.wire_packet || "STOP"})`;
+                enqueueSpeech(cj.intent.reply, "happy");
+                logEvent("语音控车", q, 15, (cj.chassis && cj.chassis.mode) || "chassis");
+                return;
+              }
+            }
+          } catch (e) {}
+        }
         // 语音快捷控制指令识别（直接用嘴切界面、换装、放剧场！）
         if (/变装|换装|穿衣服|试试衣服|民族服饰/.test(q)) { switchView("dress"); enqueueSpeech("好嘞！马上给你穿上云南民族盛装，转转头试试超贴合哦！", "happy"); return; }
         if (/放视频|非遗剧场|看剧场|多语/.test(q)) { switchView("theater"); startTheater(); return; }
@@ -1366,9 +1386,10 @@
             });
             if (rr.ok) {
               const rj = await rr.json();
-              if (rj.ok && rj.offline_answer && rj.top_score >= 12) {
+              if (rj.ok && rj.offline_answer && (rj.top_score >= 4.0 || (rj.fact_check && rj.fact_check.matched))) {
                 ans = rj.offline_answer;
-                kgBadge = ` · SQLite+图谱 ${rj.latency_ms}ms (${(rj.triples || []).length}条三元组)`;
+                const fcTag = (rj.fact_check && rj.fact_check.matched) ? ` · 反幻觉核查(${rj.fact_check.rule_id})` : "";
+                kgBadge = ` · SQLite+图谱 ${rj.latency_ms}ms (${(rj.triples || []).length}条三元组)${fcTag}`;
               }
             }
           } catch (e) {}
@@ -1756,6 +1777,8 @@
               } else if (msg.cmd === "plan_b") {
                 if (msg.value) enterPlanB("后台手动切方案B", true);
                 else exitPlanB(false);
+              } else if (msg.cmd === "chassis") {
+                showToast(`🛞 底盘动作：${msg.label || msg.action} (${msg.wire || "STOP"})`);
               } else if (msg.cmd === "config_updated" && msg.config) {
                 Object.assign(state.config, msg.config);
                 if (typeof msg.has_llm_key === "boolean") state.hasLlmKey = msg.has_llm_key;

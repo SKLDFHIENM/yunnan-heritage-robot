@@ -307,6 +307,32 @@
       </div>
     </section>
 
+    <!-- 3.2. 双模轮式底盘本地遥控 & 语音控车面板（v6.3 串口实机/离线仿真无缝双模） -->
+    <section class="panel">
+      <h2>🛞 双模轮式底盘遥控（语音指令 + 本地后台遥控 · 安全限速 ≤0.35m/s）</h2>
+      <div id="chassis-status-bar" style="font-size:13px;font-weight:700;color:#15803d;background:#f0fdf4;border:1px solid #bbf7d0;padding:10px 12px;border-radius:12px;">正在检测底盘串口与防蹭导向圈安全状态...</div>
+      <div class="row" style="align-items:center;gap:14px;flex-wrap:wrap;">
+        <div style="display:grid;grid-template-columns:repeat(3,88px);gap:8px;">
+          <div></div>
+          <button class="btn primary" data-chassis="forward" type="button">▲ 前进</button>
+          <div></div>
+          <button class="btn primary" data-chassis="left" type="button">◀ 左转</button>
+          <button class="btn" style="background:#dc2626;color:#fff;border-color:#dc2626;" data-chassis="stop" type="button">■ 急停</button>
+          <button class="btn primary" data-chassis="right" type="button">右转 ▶</button>
+          <div></div>
+          <button class="btn primary" data-chassis="backward" type="button">▼ 后退</button>
+          <div></div>
+        </div>
+        <div style="flex:1;min-width:240px;display:flex;flex-direction:column;gap:8px;">
+          <div class="row">
+            <input id="chassis-voice-q" style="flex:1;" type="text" placeholder="语音控车意图测试，如：小滇灵往前走 / 向左转 / 停下">
+            <button class="btn ok" id="btn-chassis-voice" type="button">🎙️ 语音控车</button>
+          </div>
+          <div id="chassis-log-box" style="font-size:12.5px;color:#334155;background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:8px 10px;min-height:54px;">等待底盘指令（内置 1.5s 看门狗超时自动刹车，无电路板时自动仿真演练）。</div>
+        </div>
+      </div>
+    </section>
+
     <!-- 3.5. 滇韵绿智 v6.0 云南非遗—东盟大模型数据库、知识图谱与 4 组消融实测看板 -->
     <section class="panel">
       <h2>🧠 滇韵绿智 · 云南非遗文旅大模型数据库 & 4 组消融实测看板</h2>
@@ -637,6 +663,47 @@
         } catch (e) {}
       }
 
+      async function refreshChassisStatus() {
+        try {
+          const r = await adminFetch("api/chassis/status");
+          if (!r.ok) return;
+          const j = await r.json();
+          const st = j.state || {};
+          const modeLabel = j.mode === "serial" ? `🔌 实机串口 (${j.port})` : "🧪 离线仿真演练模式（未接底盘电路板）";
+          $("chassis-status-bar").textContent = `${modeLabel} ｜ 当前动作：${st.label || "静止待命"} ｜ 限速 PWM≤${j.max_pwm || 160} ｜ 看门狗 ${j.watchdog_ms || 1500}ms ｜ ${st.skirt_guard || "Φ480防蹭导向圈"}`;
+          const hist = (j.history || []).slice(0, 3).map((h) => `[${h.ts}] ${h.label} (${h.wire} · ${h.source})`).join(" ； ");
+          if (hist) $("chassis-log-box").textContent = "最近指令帧：" + hist;
+        } catch (e) {}
+      }
+
+      document.querySelectorAll("[data-chassis]").forEach((btn) => {
+        btn.onclick = async () => {
+          const act = btn.getAttribute("data-chassis");
+          try {
+            const r = await adminFetch("api/chassis/cmd", {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ action: act, duration_ms: 1200, speed_pwm: 140 })
+            });
+            const j = await r.json();
+            showToast(j.ok ? `底盘已执行：${(j.state && j.state.label) || act} (${j.wire_packet})` : (j.error || "指令失败"));
+            refreshChassisStatus();
+          } catch (e) { showToast("底盘通信异常"); }
+        };
+      });
+
+      $("btn-chassis-voice").onclick = async () => {
+        const vt = $("chassis-voice-q").value.trim() || "小滇灵往前走";
+        try {
+          const r = await adminFetch("api/chassis/cmd", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ voice_text: vt })
+          });
+          const j = await r.json();
+          showToast(j.matched ? `语音控车命中：${j.intent.label} (${j.wire_packet})` : (j.message || "非行走口令"));
+          refreshChassisStatus();
+        } catch (e) { showToast("语音控车测试失败"); }
+      };
+
       $("btn-rag-test").onclick = async () => {
         const q = $("rag-test-q").value.trim() || "建水紫陶怎么做到无釉磨光的？";
         const box = $("rag-test-out");
@@ -678,6 +745,7 @@
         pollState();
         loadLogs();
         loadKgAndEval();
+        refreshChassisStatus();
       }
 
       $("btn-refresh-logs").onclick = loadLogs;

@@ -38,6 +38,13 @@ try:
 except Exception:
     HERITAGE_RAG = None
 
+try:
+    from chassis_controller import chassis_bridge
+    CHASSIS_CTRL = chassis_bridge.ChassisController()
+except Exception:
+    chassis_bridge = None
+    CHASSIS_CTRL = None
+
 # ================= v5.5 后台管理员会话鉴权（仅存加盐 SHA-256 哈希，零明文泄露） =================
 _ADMIN_PWD_SALT = "yn_heritage_admin_v55:"
 DEFAULT_ADMIN_PWD_HASH = "a093966b7dbb5b7ac7bddb9605eb8912632f038cee2d8150f0f6bf3e93caadaf"
@@ -712,11 +719,12 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
             out_cfg = {k: v for k, v in cfg.items() if k != "adminPasswordHash"} if is_admin else sanitize_public_config(cfg)
             self._send_json(200, {
                 "ok": True,
-                "version": "6.2",
+                "version": "6.3",
                 "authenticated": is_admin,
                 "has_llm_key": has_llm_key,
                 "kg_ready": bool(HERITAGE_RAG and HERITAGE_RAG.ready),
                 "kg_stats": HERITAGE_RAG.kg_stats if (HERITAGE_RAG and HERITAGE_RAG.ready) else {},
+                "chassis": CHASSIS_CTRL.get_status() if CHASSIS_CTRL else {"ok": False, "mode": "unavailable"},
                 "neural_tts": has_custom_tts or HAS_GEMINI_TTS or HAS_EDGE_TTS or pack_files > 0,
                 "custom_tts": has_custom_tts,
                 "gemini_tts": HAS_GEMINI_TTS,
@@ -728,6 +736,12 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
                 "config": out_cfg,
                 "recordings": list_recordings(),
             })
+            return
+        if self.path == "/api/chassis/status":
+            if CHASSIS_CTRL:
+                self._send_json(200, CHASSIS_CTRL.get_status())
+            else:
+                self._send_json(503, {"ok": False, "error": "底盘控制器未就绪"})
             return
         if self.path == "/api/kiosk/state":
             if not self._require_admin():
@@ -1021,6 +1035,12 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
             self._send_json(200, {"ok": True, "delivered": n})
             return
 
+        if self.path == "/api/chassis/status":
+            if CHASSIS_CTRL:
+                self._send_json(200, CHASSIS_CTRL.get_status())
+            else:
+                self._send_json(503, {"ok": False, "error": "底盘控制器未就绪"})
+            return
         if self.path == "/api/kiosk/state":
             data, err = self._read_json_body(max_bytes=32 * 1024)
             if err or not isinstance(data, dict):
@@ -1126,6 +1146,52 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
             self.wfile.write(audio_bytes)
             return
 
+        if self.path == "/api/chassis/cmd":
+            if not self._require_admin():
+                return
+            data, err = self._read_json_body(max_bytes=16 * 1024)
+            if err or not isinstance(data, dict):
+                self._send_json(400, {"ok": False, "error": err or "底盘指令格式错误"})
+                return
+            if not CHASSIS_CTRL:
+                self._send_json(503, {"ok": False, "error": "底盘控制器未就绪"})
+                return
+            voice_txt = str(data.get("voice_text", "")).strip()
+            if voice_txt and chassis_bridge:
+                intent = chassis_bridge.parse_voice_move_intent(voice_txt)
+                if not intent:
+                    self._send_json(200, {"ok": True, "matched": False, "message": "未识别为行走口令（已保护防误触）"})
+                    return
+                res = CHASSIS_CTRL.dispatch(intent["action"], duration_ms=data.get("duration_ms", 1200), speed_pwm=data.get("speed_pwm", 140), source="admin_voice")
+                res["matched"] = True
+                res["intent"] = intent
+                broadcast_control({"cmd": "chassis", "action": intent["action"], "label": intent["label"], "mode": res["mode"], "wire": res["wire_packet"]})
+                self._send_json(200, res)
+                return
+            action = str(data.get("action", "stop")).strip().lower()
+            res = CHASSIS_CTRL.dispatch(action, duration_ms=data.get("duration_ms", 1200), speed_pwm=data.get("speed_pwm", 140), source="admin_remote")
+            if res.get("ok"):
+                broadcast_control({"cmd": "chassis", "action": action, "label": res["state"]["label"], "mode": res["mode"], "wire": res["wire_packet"]})
+            self._send_json(200 if res.get("ok") else 400, res)
+            return
+
+        if self.path == "/api/chassis/voice":
+            data, err = self._read_json_body(max_bytes=8 * 1024)
+            if err or not isinstance(data, dict):
+                self._send_json(400, {"ok": False, "error": err or "参数错误"})
+                return
+            if not (CHASSIS_CTRL and chassis_bridge and CHASSIS_CTRL.voice_enabled):
+                self._send_json(200, {"ok": True, "matched": False})
+                return
+            intent = chassis_bridge.parse_voice_move_intent(data.get("text", ""))
+            if not intent:
+                self._send_json(200, {"ok": True, "matched": False})
+                return
+            res = CHASSIS_CTRL.dispatch(intent["action"], duration_ms=1100, speed_pwm=135, source="voice")
+            broadcast_control({"cmd": "chassis", "action": intent["action"], "label": intent["label"], "mode": res["mode"], "wire": res["wire_packet"]})
+            self._send_json(200, {"ok": True, "matched": True, "intent": intent, "chassis": res})
+            return
+
         if self.path == "/api/rag/query":
             data, err = self._read_json_body(max_bytes=32 * 1024)
             if err or not isinstance(data, dict):
@@ -1171,7 +1237,7 @@ def main():
     ensure_dirs()
     server = ThreadingHTTPServer(("0.0.0.0", port), HeritageRobotHandler)
     print("============================================================")
-    print("  滇韵绿智 v6.2 · 云南非遗数字文旅交互机器人服务已启动")
+    print("  滇韵绿智 v6.3 · 云南非遗数字文旅交互机器人服务已启动（含双模底盘总线）")
     print(f"  触屏交互地址: http://0.0.0.0:{port}/")
     print("  推荐浏览器: Windows 自带 Microsoft Edge（中文语音最稳）")
     print("  提示: 拖至外接触摸屏后按 F11 全屏，开启实时自由对话")
