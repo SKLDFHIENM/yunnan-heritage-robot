@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-云岭非遗 · 滇韵智灵多模态民族文化交互机器人 v2.0
+滇韵绿智 v6.2 · 云南非遗数字文旅交互机器人本地运行服务
 极简零依赖本地运行服务（仅使用 Python 3 标准库，无需 pip install）
 
 v2.0 新增能力：
@@ -610,7 +610,7 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
         super().end_headers()
 
     def log_message(self, fmt, *args):
-        sys.stdout.write("[滇韵智灵 v5.2] " + (fmt % args) + "\n")
+        sys.stdout.write("[滇韵绿智 v6.2] " + (fmt % args) + "\n")
         sys.stdout.flush()
 
     def _send_json(self, code, payload):
@@ -712,7 +712,7 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
             out_cfg = {k: v for k, v in cfg.items() if k != "adminPasswordHash"} if is_admin else sanitize_public_config(cfg)
             self._send_json(200, {
                 "ok": True,
-                "version": "6.0",
+                "version": "6.2",
                 "authenticated": is_admin,
                 "has_llm_key": has_llm_key,
                 "kg_ready": bool(HERITAGE_RAG and HERITAGE_RAG.ready),
@@ -813,8 +813,14 @@ class HeritageRobotHandler(SimpleHTTPRequestHandler):
         if not r.get("context"):
             return messages
         enriched = [dict(m) for m in messages]
+        fc_banner = ""
+        if r.get("fact_check") and r["fact_check"].get("matched"):
+            fc_banner = (
+                "【高优先级反幻觉指令】下方已检出用户提问含虚构非遗或事实错误前提，"
+                "你必须第一句直接礼貌否定并按权威纠偏结论作答，严禁顺着错误前提编造！\n"
+            )
         kg_note = (
-            "\n\n【后端 SQLite+知识图谱实时检索权威依据（严禁编造虚构非遗；若用户前提错误须先礼貌纠偏）】\n"
+            f"\n\n{fc_banner}【后端 7表 SQLite+127节点图谱实时检索权威依据（严格依据下方编号与事实作答）】\n"
             + r["context"]
         )
         if enriched[0].get("role") == "system":
@@ -1165,7 +1171,7 @@ def main():
     ensure_dirs()
     server = ThreadingHTTPServer(("0.0.0.0", port), HeritageRobotHandler)
     print("============================================================")
-    print("  云岭非遗 · 滇韵智灵多模态视觉对话机器人 v2.0 已启动")
+    print("  滇韵绿智 v6.2 · 云南非遗数字文旅交互机器人服务已启动")
     print(f"  触屏交互地址: http://0.0.0.0:{port}/")
     print("  推荐浏览器: Windows 自带 Microsoft Edge（中文语音最稳）")
     print("  提示: 拖至外接触摸屏后按 F11 全屏，开启实时自由对话")
